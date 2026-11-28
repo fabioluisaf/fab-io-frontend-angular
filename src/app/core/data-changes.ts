@@ -29,4 +29,10 @@ export class DataChanges {
   plannedGroupSaved(): void {
     this.plannedGroupsState.update((version) => version + 1);
   }
+
+  refreshAll(): void {
+    this.expenseSaved();
+    this.institutionSaved();
+    this.plannedGroupSaved();
+  }
 }

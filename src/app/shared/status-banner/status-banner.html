@@ -1,0 +1,19 @@
+@if (connectivity.offline()) {
+  <p class="banner offline" role="status">
+    <svg lucideCloudOff aria-hidden="true"></svg>
+    <span class="text"><strong>Sem conexão com o servidor.</strong> {{ lastSyncText() }}</span>
+  </p>
+}
+@if (accounts.viewingShared()) {
+  @let account = accounts.active();
+  <p class="banner shared" role="status">
+    <svg lucideUsers aria-hidden="true"></svg>
+    <span class="text">
+      Gastos de <strong>{{ account?.name }}</strong>
+      @if (!accounts.canEdit()) {
+        · somente leitura
+      }
+    </span>
+    <button type="button" class="action" (click)="backToOwnAccount()">Ver os meus</button>
+  </p>
+}

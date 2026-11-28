@@ -23,6 +23,7 @@
     aria-label="Criar"
     aria-haspopup="dialog"
     [attr.aria-expanded]="createOpen()"
+    [disabled]="createDisabled()"
     (click)="createRequested.emit()"
   >
     <svg lucidePlus aria-hidden="true"></svg>

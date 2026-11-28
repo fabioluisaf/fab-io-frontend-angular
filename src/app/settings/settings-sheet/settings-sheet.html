@@ -1,6 +1,12 @@
 <app-bottom-sheet label="Configurações" (closed)="onClosed()">
   <h2 class="title">Configurações</h2>
 
+  @defer (on idle) {
+    <app-account-section [active]="isOpen()" />
+  } @placeholder {
+    <p class="hint">Carregando sua conta…</p>
+  }
+
   <app-segmented-selector
     class="setting"
     label="Tema"

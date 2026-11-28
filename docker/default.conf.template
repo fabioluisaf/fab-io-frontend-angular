@@ -24,6 +24,13 @@ server {
         return 503 '{"message":"Backend indisponivel."}';
     }
 
+    # Service worker e manifesto precisam ser revalidados sempre, senão versões novas não chegam
+    location ~ ^/(ngsw-worker\.js|ngsw\.json|safety-worker\.js|worker-basic\.min\.js|manifest\.webmanifest)$ {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
     # Arquivos com hash no nome podem ficar em cache por muito tempo
     location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
         expires 1y;

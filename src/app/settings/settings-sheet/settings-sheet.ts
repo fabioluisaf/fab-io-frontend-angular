@@ -25,11 +25,13 @@ import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
+import { AccountSection } from '../account-section/account-section';
 import { BackupApi } from '../backup-api';
 
 @Component({
   selector: 'app-settings-sheet',
   imports: [
+    AccountSection,
     BottomSheet,
     SegmentedSelector,
     LucideAArrowDown,

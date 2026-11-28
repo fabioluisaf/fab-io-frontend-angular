@@ -65,6 +65,11 @@
   color: var(--color-text-inverse);
 }
 
+.control.create:disabled {
+  background-color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
 .control.create svg {
   inline-size: calc(var(--control-size) * 0.5);
   block-size: calc(var(--control-size) * 0.5);
@@ -79,7 +84,7 @@
     background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
   }
 
-  .control.create:hover {
+  .control.create:not(:disabled):hover {
     background-color: var(--color-primary-hover);
   }
 }

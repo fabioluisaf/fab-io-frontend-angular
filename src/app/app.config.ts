@@ -1,12 +1,17 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
+  isDevMode,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { AccountService } from './core/account';
+import { apiInterceptor } from './core/api-interceptor';
+import { AppUpdates } from './core/app-updates';
 import { provideAppLocale } from './core/locale';
 import { FontSizeService } from './core/font-size';
 import { ThemeService } from './core/theme';
@@ -19,8 +24,16 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(ThemeService);
       inject(FontSizeService);
+      inject(AppUpdates);
+      inject(AccountService)
+        .load()
+        .subscribe({ error: () => undefined });
     }),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([apiInterceptor])),
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
     provideRouter(
       routes,
       withComponentInputBinding(),

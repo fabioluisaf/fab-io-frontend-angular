@@ -34,6 +34,7 @@ export class ControlBar {
   protected readonly state = inject(ControlBarState);
 
   readonly createOpen = input(false);
+  readonly createDisabled = input(false);
   readonly settingsOpen = input(false);
   readonly createRequested = output<void>();
   readonly settingsRequested = output<void>();
