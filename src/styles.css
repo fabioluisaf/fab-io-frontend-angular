@@ -4,6 +4,7 @@
   --font-scale: 1;
 
   --safe-area-top: env(safe-area-inset-top, 0px);
+  --color-status-bar: #18151f;
 
   --motion-duration-fast: 150ms;
   --motion-duration-default: 200ms;
@@ -159,7 +160,7 @@ html {
   inset: 0 0 auto;
   z-index: 11;
   block-size: var(--safe-area-top);
-  background-color: var(--color-background);
+  background-color: var(--color-status-bar);
   pointer-events: none;
 }
 
