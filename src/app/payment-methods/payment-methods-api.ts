@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
-import { API_URL, ApiPage } from '../core/api';
+import { API_URL, ApiPage, MAX_PAGE_SIZE } from '../core/api';
 import { byPaymentTypeThenUsage, PaymentType } from '../expenses/expense';
 import { InstitutionDto, toInstitution } from '../expenses/institution-dto';
 import { NewPaymentMethod, PaymentMethod } from './payment-method';
@@ -15,8 +15,6 @@ interface PaymentMethodDto {
   diaFechamento: number | null;
   diaVencimento: number | null;
 }
-
-const PAGE_SIZE = 200;
 
 function toPaymentMethod(dto: PaymentMethodDto, usage: PaymentUsage): PaymentMethod {
   return {
@@ -38,7 +36,7 @@ export class PaymentMethodsApi {
   list(): Observable<PaymentMethod[]> {
     return forkJoin([
       this.http.get<ApiPage<PaymentMethodDto>>(`${API_URL}/metodos-pagamento`, {
-        params: new HttpParams().set('size', PAGE_SIZE),
+        params: new HttpParams().set('size', MAX_PAGE_SIZE),
       }),
       this.usage.counts(),
     ]).pipe(

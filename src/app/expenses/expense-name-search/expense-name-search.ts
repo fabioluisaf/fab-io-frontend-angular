@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { LucideSearch, LucideX } from '@lucide/angular';
 import { ExpenseFilters } from '../expense-filters';
+import { textValue } from '../../shared/input-value';
 
 const TYPING_DELAY_MS = 300;
 
@@ -32,14 +33,14 @@ export class ExpenseNameSearch {
   }
 
   protected onInput(event: Event): void {
-    const query = (event.target as HTMLInputElement).value;
+    const query = textValue(event);
     clearTimeout(this.pending);
     this.pending = setTimeout(() => this.filters.setName(query), TYPING_DELAY_MS);
   }
 
   protected onEnter(event: Event): void {
     clearTimeout(this.pending);
-    this.filters.setName((event.target as HTMLInputElement).value);
+    this.filters.setName(textValue(event));
   }
 
   protected clear(input: HTMLInputElement): void {

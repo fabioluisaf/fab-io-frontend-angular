@@ -8,11 +8,11 @@
       [id]="id + '-nome'"
       [maxLength]="maxTextLength"
       [value]="name()"
-      [attr.aria-invalid]="submitted() && nameError() ? true : null"
-      [attr.aria-describedby]="submitted() && nameError() ? id + '-nome-erro' : null"
+      [attr.aria-invalid]="submission.submitted() && nameError() ? true : null"
+      [attr.aria-describedby]="submission.submitted() && nameError() ? id + '-nome-erro' : null"
       (input)="name.set(textValue($event))"
     />
-    @if (submitted() && nameError(); as message) {
+    @if (submission.submitted() && nameError(); as message) {
       <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
     }
   </div>
@@ -119,13 +119,13 @@
     </button>
   </section>
 
-  @if (failed()) {
+  @if (submission.failed()) {
     <p class="form-error" role="alert">
       Não foi possível salvar o grupo. Confira os dados e tente de novo.
     </p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="saving()">
-    {{ saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar grupo' }}
+  <button type="submit" class="primary-button" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar grupo' }}
   </button>
 </form>

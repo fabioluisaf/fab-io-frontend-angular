@@ -13,8 +13,7 @@ import {
   LucidePencil,
   LucideTrash,
 } from '@lucide/angular';
-
-let nextId = 0;
+import { uniqueId } from '../unique-id';
 
 @Component({
   selector: 'app-actions-menu',
@@ -36,7 +35,7 @@ export class ActionsMenu {
   readonly realizeRequested = output<void>();
   readonly deleteRequested = output<void>();
 
-  protected readonly menuId = `acoes-${nextId++}`;
+  protected readonly menuId = uniqueId('acoes');
   protected readonly anchorName = `--${this.menuId}`;
   protected readonly open = signal(false);
 

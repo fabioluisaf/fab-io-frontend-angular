@@ -33,7 +33,7 @@
         [checked]="selected()"
         [attr.aria-label]="'Selecionar ' + item.name"
         (click)="$event.stopPropagation()"
-        (change)="selectedChange.emit($any($event.target).checked)"
+        (change)="selectedChange.emit(checkedValue($event))"
       />
     }
     <div class="body">

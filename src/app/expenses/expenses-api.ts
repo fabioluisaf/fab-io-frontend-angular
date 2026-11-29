@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable, switchMap } from 'rxjs';
-import { API_URL, ApiPage, ApiResponse, Page, toPage } from '../core/api';
+import { API_URL, ApiPage, ApiResponse, MAX_PAGE_SIZE, Page, toPage } from '../core/api';
 import {
   byPaymentTypeThenUsage,
   Expense,
@@ -100,14 +100,12 @@ interface PeriodDto {
   quantidade: number;
 }
 
-const TOTALS_PAGE_SIZE = 200;
-
 const LIST_URLS: Readonly<Record<ExpenseKind, string>> = {
   realized: `${API_URL}/gastos`,
   planned: `${API_URL}/gastos/planejados`,
 };
 
-function toIsoDate(date: string | null): string | null {
+function fromBrazilianDate(date: string | null): string | null {
   if (!date) {
     return null;
   }
@@ -153,7 +151,7 @@ function toMonthTotals(
 function toExpense(dto: ExpenseDto): Expense {
   return {
     id: dto.id,
-    date: toIsoDate(dto.data),
+    date: fromBrazilianDate(dto.data),
     name: dto.nome,
     amount: dto.valor,
     category: dto.categoria,
@@ -169,7 +167,7 @@ function toExpense(dto: ExpenseDto): Expense {
           purchaseAmount: dto.parcela.valorTotalCompra,
         }
       : null,
-    invoiceDueDate: toIsoDate(dto.dataVencimentoFatura ?? null),
+    invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
   };
 }
 
@@ -186,8 +184,29 @@ function withFilters(params: HttpParams, filters: readonly ExpenseFilter[]): Htt
   );
 }
 
-function parcelAmounts({ installmentAmounts }: NewExpense): { valoresParcelas?: number[] } {
-  return installmentAmounts ? { valoresParcelas: installmentAmounts } : {};
+function toBody(expense: NewExpense) {
+  return {
+    nome: expense.name,
+    categoria: expense.category,
+    metodoPagamentoId: expense.paymentMethodId,
+    data: expense.date,
+    descricao: expense.description,
+    faturaPeriodo: expense.invoicePeriod,
+    realizado: expense.realized,
+  };
+}
+
+function toExpenseBody(expense: NewExpense) {
+  return { ...toBody(expense), valor: expense.amount };
+}
+
+function toPurchaseBody(expense: NewExpense) {
+  return {
+    ...toBody(expense),
+    valorTotal: expense.amount,
+    quantidadeParcelas: expense.installments,
+    ...(expense.installmentAmounts ? { valoresParcelas: expense.installmentAmounts } : {}),
+  };
 }
 
 function monthParams(periodKey: string): HttpParams {
@@ -229,28 +248,10 @@ export class ExpensesApi {
   }
 
   create(expense: NewExpense): Observable<void> {
-    const common = {
-      nome: expense.name,
-      categoria: expense.category,
-      metodoPagamentoId: expense.paymentMethodId,
-      data: expense.date,
-      descricao: expense.description,
-      faturaPeriodo: expense.invoicePeriod,
-    };
     const request =
       expense.installments > 1
-        ? this.http.post(`${API_URL}/compras-parceladas`, {
-            ...common,
-            valorTotal: expense.amount,
-            quantidadeParcelas: expense.installments,
-            ...parcelAmounts(expense),
-            realizado: expense.realized,
-          })
-        : this.http.post(`${API_URL}/gastos`, {
-            ...common,
-            valor: expense.amount,
-            realizado: expense.realized,
-          });
+        ? this.http.post(`${API_URL}/compras-parceladas`, toPurchaseBody(expense))
+        : this.http.post(`${API_URL}/gastos`, toExpenseBody(expense));
     return request.pipe(map(() => undefined));
   }
 
@@ -268,7 +269,7 @@ export class ExpensesApi {
               amount: dados.valorTotal,
               category: dados.categoria,
               paymentMethodId: dados.metodoPagamento.id,
-              date: toIsoDate(first?.data ?? null),
+              date: fromBrazilianDate(first?.data ?? null),
               description: dados.descricao,
               realized: first?.realizado ?? true,
               installments: dados.quantidadeParcelas,
@@ -284,7 +285,7 @@ export class ExpensesApi {
         amount: dados.valor,
         category: dados.categoria,
         paymentMethodId: dados.metodoPagamento.id,
-        date: toIsoDate(dados.data),
+        date: fromBrazilianDate(dados.data),
         description: dados.descricao,
         realized: dados.realizado,
         installments: 1,
@@ -294,24 +295,10 @@ export class ExpensesApi {
   }
 
   update(expense: Expense, changes: NewExpense): Observable<void> {
-    const common = {
-      nome: changes.name,
-      categoria: changes.category,
-      metodoPagamentoId: changes.paymentMethodId,
-      data: changes.date,
-      descricao: changes.description,
-      faturaPeriodo: changes.invoicePeriod,
-      realizado: changes.realized,
-    };
     const purchaseId = expense.installment?.purchaseId;
     const request = purchaseId
-      ? this.http.put(`${API_URL}/compras-parceladas/${purchaseId}`, {
-          ...common,
-          valorTotal: changes.amount,
-          quantidadeParcelas: changes.installments,
-          ...parcelAmounts(changes),
-        })
-      : this.http.put(`${API_URL}/gastos/${expense.id}`, { ...common, valor: changes.amount });
+      ? this.http.put(`${API_URL}/compras-parceladas/${purchaseId}`, toPurchaseBody(changes))
+      : this.http.put(`${API_URL}/gastos/${expense.id}`, toExpenseBody(changes));
     return request.pipe(map(() => undefined));
   }
 
@@ -324,7 +311,7 @@ export class ExpensesApi {
   }
 
   listByInvoice(invoiceId: string): Observable<{ realized: Expense[]; planned: Expense[] }> {
-    const params = new HttpParams().set('faturaId', invoiceId).set('size', TOTALS_PAGE_SIZE);
+    const params = new HttpParams().set('faturaId', invoiceId).set('size', MAX_PAGE_SIZE);
     const load = (kind: ExpenseKind) =>
       this.http
         .get<ApiPage<ExpenseDto>>(LIST_URLS[kind], { params })
@@ -362,7 +349,7 @@ export class ExpensesApi {
   }
 
   getMonthTotals(periodKey: string): Observable<MonthTotals> {
-    const params = monthParams(periodKey).set('size', TOTALS_PAGE_SIZE);
+    const params = monthParams(periodKey).set('size', MAX_PAGE_SIZE);
     return forkJoin([
       this.http.get<ApiPage<CategoryTotalDto>>(`${API_URL}/gastos/totais/categoria`, { params }),
       this.http.get<ApiPage<PaymentTotalDto>>(`${API_URL}/gastos/totais/metodo-pagamento`, {

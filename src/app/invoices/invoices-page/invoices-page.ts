@@ -20,7 +20,7 @@ import { ExpenseCard } from '../../expenses/expense-card/expense-card';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { deleteConfirmation } from '../../expenses/delete-confirmation';
 import { realizeConfirmation } from '../../expenses/realize-confirmation';
-import { todayIsoDate } from '../../expenses/timeline';
+import { todayIsoDate } from '../../shared/iso-date';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { DragScroll } from '../../shared/drag-scroll';
@@ -40,6 +40,7 @@ import {
   isFiltering,
 } from '../invoice-entries';
 import { InvoicesApi } from '../invoices-api';
+import { textValue } from '../../shared/input-value';
 
 interface CardInvoices {
   cardId: string | null;
@@ -82,6 +83,7 @@ type SectionKey = 'installments' | 'undated' | 'plannedDays' | 'realizedDays';
   host: { '[class.selecting]': 'selectedExpenses().length > 0' },
 })
 export class InvoicesPage {
+  protected readonly textValue = textValue;
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
   private readonly invoicesApi = inject(InvoicesApi);
   private readonly expensesApi = inject(ExpensesApi);
@@ -224,10 +226,6 @@ export class InvoicesPage {
   protected clearFilters(): void {
     this.nameQuery.set('');
     this.chosenCategories.set([]);
-  }
-
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
   }
 
   protected selectMonth(month: string): void {

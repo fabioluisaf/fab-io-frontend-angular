@@ -27,10 +27,10 @@ import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-acti
 import { Expense, PAYMENT_TYPE_LABELS } from '../expense';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpensesApi } from '../expenses-api';
-import { todayIsoDate } from '../timeline';
+import { todayIsoDate } from '../../shared/iso-date';
 import { valueOr } from '../../shared/resource-value';
-
-let nextId = 0;
+import { uniqueId } from '../../shared/unique-id';
+import { checkedValue } from '../../shared/input-value';
 
 type InstallmentStatus = 'paid' | 'current' | 'future';
 
@@ -79,6 +79,7 @@ function isCut(element: HTMLElement | null): boolean {
   },
 })
 export class ExpenseCard {
+  protected readonly checkedValue = checkedValue;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly api = inject(ExpensesApi);
   private readonly locale = inject(LOCALE_ID);
@@ -94,7 +95,7 @@ export class ExpenseCard {
   readonly realizeRequested = output<void>();
   readonly deleteRequested = output<void>();
 
-  protected readonly detailsId = `gasto-detalhes-${nextId++}`;
+  protected readonly detailsId = uniqueId('gasto-detalhes');
   protected readonly expanded = signal(false);
   private readonly textCut = signal(false);
   private readonly installmentsRequested = signal(false);

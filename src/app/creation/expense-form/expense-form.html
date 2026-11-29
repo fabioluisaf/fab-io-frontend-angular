@@ -35,7 +35,7 @@
         [attr.aria-describedby]="id + '-valor-detalhe'"
         (input)="onAmountInput($event)"
         (pointerdown)="onAmountPointerDown($event)"
-        (focus)="onAmountFocus($event)"
+        (focus)="moveCaretToEnd($event)"
         (click)="onAmountClick($event)"
       />
       <p class="amount-detail" [id]="id + '-valor-detalhe'">
@@ -147,7 +147,7 @@
                     [id]="id + '-parcela-' + $index"
                     [value]="formatCents(cents)"
                     (input)="onParcelInput($index, $event)"
-                    (focus)="onParcelFocus($event)"
+                    (focus)="moveCaretToEnd($event)"
                   />
                 </li>
               }
@@ -234,14 +234,14 @@
       ></textarea>
     </div>
 
-    @if (failed()) {
+    @if (submission.failed()) {
       <p class="form-error" role="alert">
         Não foi possível salvar o gasto. Confira os dados e tente de novo.
       </p>
     }
 
-    <button type="submit" class="primary-button" [disabled]="saving()">
-      {{ saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar gasto' }}
+    <button type="submit" class="primary-button" [disabled]="submission.saving()">
+      {{ submission.saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar gasto' }}
     </button>
   </form>
 }

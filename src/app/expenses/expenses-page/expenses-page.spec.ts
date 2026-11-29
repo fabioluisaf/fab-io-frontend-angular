@@ -164,6 +164,7 @@ describe('ExpensesPage', () => {
     await fixture.whenStable();
 
     mediaListeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
+    await fixture.whenStable();
 
     expect(sheet().open).toBe(false);
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);

@@ -8,10 +8,10 @@ import {
   Injectable,
   input,
 } from '@angular/core';
+import { prefersReducedMotion } from './reduced-motion';
 
 export const SLIDING_INDICATOR_DURATION_MS = 420;
 const MEMORY_WINDOW_MS = 1000;
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 interface IndicatorBox {
   x: number;
@@ -195,6 +195,6 @@ export class SlidingIndicator {
   }
 
   private prefersReducedMotion(): boolean {
-    return this.host.ownerDocument.defaultView?.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+    return prefersReducedMotion(this.host.ownerDocument.defaultView);
   }
 }

@@ -1,22 +1,20 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
-  Injector,
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideBan, LucideImagePlus, LucidePipette, LucideX } from '@lucide/angular';
 import { ColorPicker } from '../../shared/color-picker/color-picker';
 import { prefersDarkText } from '../../payment-methods/payment-method-card/payment-method-card';
 import { InstitutionsApi, MAX_ICON_BYTES } from '../../payment-methods/institutions-api';
+import { uniqueId } from '../../shared/unique-id';
+import { textValue } from '../../shared/input-value';
+import { formSubmission, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 
-const MAX_TEXT_LENGTH = 255;
 const ACCEPTED_ICON_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
 export const INSTITUTION_COLORS: readonly string[] = [
@@ -31,8 +29,6 @@ export const INSTITUTION_COLORS: readonly string[] = [
 
 type Field = 'name' | 'icon';
 
-let nextId = 0;
-
 @Component({
   selector: 'app-institution-form',
   imports: [ColorPicker, LucideBan, LucideImagePlus, LucidePipette, LucideX],
@@ -41,14 +37,13 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InstitutionForm {
+  protected readonly textValue = textValue;
   private readonly api = inject(InstitutionsApi);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly saved = output<void>();
 
-  protected readonly id = `instituicao-${nextId++}`;
+  protected readonly id = uniqueId('instituicao');
   protected readonly maxTextLength = MAX_TEXT_LENGTH;
   protected readonly presetColors = INSTITUTION_COLORS;
   protected readonly defaultCustomColor = '#7C3AED';
@@ -59,10 +54,8 @@ export class InstitutionForm {
   protected readonly icon = signal<File | null>(null);
   protected readonly iconPreview = signal<string | null>(null);
   protected readonly iconRejected = signal<string | null>(null);
-  protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
+  protected readonly submission = formSubmission();
   protected readonly pickerOpen = signal(false);
-  protected readonly failed = signal(false);
 
   protected readonly customColor = computed(() => {
     const color = this.color();
@@ -84,11 +77,7 @@ export class InstitutionForm {
   }
 
   protected errorFor(field: Field): string | null {
-    return field === 'icon' || this.submitted() ? this.errors()[field] : null;
-  }
-
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
+    return field === 'icon' || this.submission.submitted() ? this.errors()[field] : null;
   }
 
   protected togglePicker(): void {
@@ -128,27 +117,15 @@ export class InstitutionForm {
   }
 
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     if (this.errors().name) {
-      afterNextRender(
-        () => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-        { injector: this.injector },
-      );
+      this.submission.focusFirstError();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
-    this.api
-      .create({ name: this.name().trim(), color: this.color(), icon: this.icon() })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.saved.emit(),
-        error: () => {
-          this.saving.set(false);
-          this.failed.set(true);
-        },
-      });
+    this.submission.send(
+      this.api.create({ name: this.name().trim(), color: this.color(), icon: this.icon() }),
+      () => this.saved.emit(),
+    );
   }
 
   private revokePreview(): void {

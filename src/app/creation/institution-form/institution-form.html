@@ -118,13 +118,13 @@
     </p>
   </div>
 
-  @if (failed()) {
+  @if (submission.failed()) {
     <p class="form-error" role="alert">
       Não foi possível salvar a instituição. Confira os dados e tente de novo.
     </p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="saving()">
-    {{ saving() ? 'Salvando…' : 'Salvar instituição' }}
+  <button type="submit" class="primary-button" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar instituição' }}
   </button>
 </form>

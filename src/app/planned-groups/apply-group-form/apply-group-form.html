@@ -83,7 +83,7 @@
               type="checkbox"
               class="check"
               [checked]="entry.selected"
-              (change)="toggleItem(index, checked($event))"
+              (change)="toggleItem(index, checkedValue($event))"
             />
             <span class="review-text">
               <span class="review-name">{{ item.name }}</span>
@@ -116,14 +116,14 @@
     }
   </section>
 
-  @if (failed()) {
+  @if (submission.failed()) {
     <p class="form-error" role="alert">
       Não foi possível criar os gastos. Confira os dados e tente de novo.
     </p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="saving()">
-    @if (saving()) {
+  <button type="submit" class="primary-button" [disabled]="submission.saving()">
+    @if (submission.saving()) {
       Criando…
     } @else if (selectedCount() === 1) {
       Criar 1 gasto planejado

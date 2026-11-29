@@ -1,4 +1,5 @@
 export const API_URL = '/api';
+export const MAX_PAGE_SIZE = 200;
 
 export interface ApiResponse<T> {
   dados: T;

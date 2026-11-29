@@ -13,6 +13,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { Invoice } from '../invoice';
 import { totalAmount } from '../../expenses/expense';
 import { valueOr } from '../../shared/resource-value';
+import { parseIsoDate } from '../../shared/iso-date';
 
 @Component({
   selector: 'app-invoice-brief',
@@ -34,10 +35,9 @@ export class InvoiceBrief {
     stream: ({ params }) => this.expensesApi.listByInvoice(params.id),
   });
 
-  protected readonly month = computed(() => {
-    const [year, month] = this.invoice().dueDate.split('-').map(Number);
-    return formatDate(new Date(year, month - 1, 1), 'MMMM', this.locale);
-  });
+  protected readonly month = computed(() =>
+    formatDate(parseIsoDate(this.invoice().dueDate), 'MMMM', this.locale),
+  );
   protected readonly plannedTotal = computed(
     () => this.invoice().total + totalAmount(valueOr(this.entries, null)?.planned ?? []),
   );

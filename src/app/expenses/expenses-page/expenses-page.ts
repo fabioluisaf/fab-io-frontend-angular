@@ -1,18 +1,16 @@
-import { CurrencyPipe, DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  effect,
   inject,
   Injector,
   input,
   linkedSignal,
   LOCALE_ID,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -39,14 +37,11 @@ import { ExpensesApi } from '../expenses-api';
 import { MonthStrip } from '../../shared/month-strip/month-strip';
 import { MonthInvoiceCard } from '../../invoices/month-invoice-card/month-invoice-card';
 import { MonthTotals } from '../month-totals/month-totals';
-import {
-  currentPeriodKey,
-  formatPeriodLabel,
-  monthRange,
-  periodKey,
-  UNDATED_PERIOD_KEY,
-} from '../timeline';
+import { currentPeriodKey, formatPeriodLabel, monthRange, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
+import { isoMonth } from '../../shared/iso-date';
+import { mediaMatches } from '../../shared/media-matches';
+import { onChange } from '../../shared/on-change';
 
 const WIDE_SCREEN_QUERY = '(min-width: 64rem)';
 const INVOICE_COLUMN_QUERY = '(min-width: 90rem)';
@@ -100,7 +95,7 @@ export class ExpensesPage {
   });
   protected readonly periodLabel = computed(() => formatPeriodLabel(this.period(), this.locale));
   protected readonly sheetOpen = signal(false);
-  protected readonly invoiceColumn = signal(false);
+  protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
   private readonly searchOpen = signal(false);
   protected readonly searchVisible = computed(
@@ -115,7 +110,7 @@ export class ExpensesPage {
     monthRange([
       ...valueOr(this.knownPeriods, [])
         .flat()
-        .map(({ year, month }) => (year && month ? periodKey(year, month) : UNDATED_PERIOD_KEY)),
+        .map(({ year, month }) => (year && month ? isoMonth(year, month) : UNDATED_PERIOD_KEY)),
       currentPeriodKey(),
       this.period(),
     ]),
@@ -155,36 +150,13 @@ export class ExpensesPage {
   });
 
   constructor() {
-    const view = inject(DOCUMENT).defaultView;
-    const wideScreen = view?.matchMedia(WIDE_SCREEN_QUERY);
-    const invoiceScreen = view?.matchMedia(INVOICE_COLUMN_QUERY);
-    const showInvoiceColumn = (event: { matches: boolean }) =>
-      this.invoiceColumn.set(event.matches);
-    if (invoiceScreen) {
-      showInvoiceColumn(invoiceScreen);
-    }
-    invoiceScreen?.addEventListener('change', showInvoiceColumn);
-    const closeSheetOnWideScreen = (event: MediaQueryListEvent) => {
-      if (event.matches) {
+    inject(DestroyRef).onDestroy(() => this.controlBar.show());
+    onChange(mediaMatches(WIDE_SCREEN_QUERY), (wide) => {
+      if (wide) {
         this.closeSheet();
       }
-    };
-    wideScreen?.addEventListener('change', closeSheetOnWideScreen);
-    inject(DestroyRef).onDestroy(() => {
-      wideScreen?.removeEventListener('change', closeSheetOnWideScreen);
-      invoiceScreen?.removeEventListener('change', showInvoiceColumn);
-      this.controlBar.show();
     });
-
-    const dataChanges = inject(DataChanges);
-    let seenExpenses = dataChanges.expenses();
-    effect(() => {
-      const version = dataChanges.expenses();
-      if (version !== seenExpenses) {
-        seenExpenses = version;
-        untracked(() => this.refreshSummaries());
-      }
-    });
+    onChange(this.dataVersion, () => this.refreshSummaries());
   }
 
   protected refreshSummaries(): void {

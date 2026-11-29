@@ -7,12 +7,11 @@ import {
   model,
 } from '@angular/core';
 import { Hsv, hexToHsv, hsvToHex, parseHex } from './hsv';
+import { uniqueId } from '../unique-id';
 
 const KEY_STEP = 0.02;
 const HUE_STEP = 3;
 const LARGE_STEP_FACTOR = 5;
-
-let nextId = 0;
 
 @Component({
   selector: 'app-color-picker',
@@ -24,7 +23,7 @@ export class ColorPicker {
   readonly value = model.required<string>();
   readonly label = input('Cor');
 
-  protected readonly id = `cor-${nextId++}`;
+  protected readonly id = uniqueId('cor');
   private readonly hsv = linkedSignal<string, Hsv>({
     source: this.value,
     computation: (hex, previous) =>

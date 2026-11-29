@@ -8,7 +8,6 @@ import {
   linkedSignal,
   LOCALE_ID,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import {
@@ -18,6 +17,8 @@ import {
   LucideChevronRight,
 } from '@lucide/angular';
 import { SlidingIndicator } from '../sliding-indicator';
+import { uniqueId } from '../unique-id';
+import { isoDate, isoMonth, parseIsoDate, todayIsoDate } from '../iso-date';
 
 export type DateFieldMode = 'date' | 'month';
 
@@ -42,20 +43,10 @@ interface ViewPosition {
 const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const CALENDAR_CELLS = 42;
 
-function pad(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-function isoDate(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 function positionOf(value: string): ViewPosition | null {
   const match = /^(\d{4})-(\d{2})/.exec(value);
   return match ? { year: Number(match[1]), month: Number(match[2]) - 1 } : null;
 }
-
-let nextId = 0;
 
 @Component({
   selector: 'app-date-field',
@@ -84,10 +75,10 @@ export class DateField {
   readonly startOpen = input(false);
   readonly valueChange = output<string>();
 
-  protected readonly id = `data-${nextId++}`;
+  protected readonly id = uniqueId('data');
   protected readonly weekdays = WEEKDAYS;
   protected readonly open = linkedSignal(() => this.startOpen());
-  protected readonly today = isoDate(new Date());
+  protected readonly today = todayIsoDate();
 
   protected readonly view = linkedSignal<string, ViewPosition>({
     source: () => this.value(),
@@ -108,12 +99,11 @@ export class DateField {
     if (this.mode() === 'month') {
       return this.formatMonth(position.year, position.month, 'long');
     }
-    const [year, month, day] = this.value().split('-').map(Number);
     return new Intl.DateTimeFormat(this.locale, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
-    }).format(new Date(year, month - 1, day));
+    }).format(parseIsoDate(this.value()));
   });
 
   protected readonly title = computed(() => {
@@ -143,7 +133,7 @@ export class DateField {
   protected readonly months = computed<CalendarMonth[]>(() => {
     const { year } = this.view();
     return Array.from({ length: 12 }, (_, month) => ({
-      value: `${year}-${pad(month + 1)}`,
+      value: isoMonth(year, month + 1),
       short: this.formatMonth(year, month, 'short').replace('.', ''),
       label: this.formatMonth(year, month, 'long'),
     }));

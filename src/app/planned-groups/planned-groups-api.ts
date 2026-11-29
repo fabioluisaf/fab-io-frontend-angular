@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { API_URL, ApiPage, ApiResponse } from '../core/api';
+import { API_URL, ApiPage, ApiResponse, MAX_PAGE_SIZE } from '../core/api';
 import { GroupApplication, NewPlannedGroup, PlannedGroup, PlannedGroupItem } from './planned-group';
 
 interface ItemDto {
@@ -19,7 +19,6 @@ interface PlannedGroupDto {
 }
 
 const URL = `${API_URL}/grupos-planejados`;
-const PAGE_SIZE = 200;
 
 function toItemDto({ name, amount, category, description }: PlannedGroupItem): ItemDto {
   return { nome: name, valor: amount, categoria: category, descricao: description };
@@ -49,7 +48,7 @@ export class PlannedGroupsApi {
 
   list(): Observable<PlannedGroup[]> {
     return this.http
-      .get<ApiPage<PlannedGroupDto>>(URL, { params: new HttpParams().set('size', PAGE_SIZE) })
+      .get<ApiPage<PlannedGroupDto>>(URL, { params: new HttpParams().set('size', MAX_PAGE_SIZE) })
       .pipe(map(({ dados }) => dados.map(toGroup)));
   }
 

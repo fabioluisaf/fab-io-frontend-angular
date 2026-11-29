@@ -22,8 +22,8 @@ import { PaymentMethod } from '../payment-method';
 import { PaymentMethodCard } from '../payment-method-card/payment-method-card';
 import { PaymentMethodsApi } from '../payment-methods-api';
 import { valueOr } from '../../shared/resource-value';
+import { prefersReducedMotion } from '../../shared/reduced-motion';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const REVEAL_DWELL_MS = 250;
 
 function mostUsed(methods: readonly PaymentMethod[]): PaymentMethod {
@@ -151,6 +151,6 @@ export class PaymentMethodsPage {
   }
 
   private prefersReducedMotion(): boolean {
-    return this.document.defaultView?.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+    return prefersReducedMotion(this.document.defaultView);
   }
 }

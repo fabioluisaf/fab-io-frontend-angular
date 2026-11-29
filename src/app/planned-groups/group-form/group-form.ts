@@ -3,25 +3,23 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   inject,
   Injector,
   input,
   linkedSignal,
-  LOCALE_ID,
   output,
-  signal,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCopy, LucidePlus, LucideTrash2 } from '@lucide/angular';
 import { ExpensesApi } from '../../expenses/expenses-api';
-import { centsFromInput, moveCaretToEnd } from '../amount-input';
+import { centsFormatter, centsFromInput, moveCaretToEnd, toCents } from '../../shared/amount-input';
 import { PlannedGroup, PlannedGroupItem } from '../planned-group';
 import { PlannedGroupsApi } from '../planned-groups-api';
 import { valueOr } from '../../shared/resource-value';
-
-const MAX_TEXT_LENGTH = 255;
+import { uniqueId } from '../../shared/unique-id';
+import { textValue } from '../../shared/input-value';
+import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 
 interface DraftItem {
   key: number;
@@ -39,14 +37,13 @@ interface ItemErrors {
 
 type ItemField = keyof Omit<DraftItem, 'key'>;
 
-let nextId = 0;
 let nextKey = 0;
 
 function toDraft(item: PlannedGroupItem): DraftItem {
   return {
     key: nextKey++,
     name: item.name,
-    amountCents: Math.round(item.amount * 100),
+    amountCents: toCents(item.amount),
     category: item.category,
     description: item.description ?? '',
   };
@@ -64,20 +61,17 @@ function emptyItem(): DraftItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupForm {
+  protected readonly textValue = textValue;
   private readonly api = inject(PlannedGroupsApi);
   private readonly expensesApi = inject(ExpensesApi);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly currency = new Intl.NumberFormat(inject(LOCALE_ID), {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  protected readonly formatCents = centsFormatter();
 
   readonly group = input<PlannedGroup | null>(null);
   readonly saved = output<void>();
 
-  protected readonly id = `grupo-${nextId++}`;
+  protected readonly id = uniqueId('grupo');
   protected readonly maxTextLength = MAX_TEXT_LENGTH;
   protected readonly editing = computed(() => this.group() !== null);
 
@@ -89,9 +83,7 @@ export class GroupForm {
     const group = this.group();
     return group ? group.items.map(toDraft) : [emptyItem()];
   });
-  protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly submission = formSubmission();
 
   protected readonly totalText = computed(() =>
     this.formatCents(this.items().reduce((sum, { amountCents }) => sum + amountCents, 0)),
@@ -107,16 +99,11 @@ export class GroupForm {
     })),
   );
   private readonly invalid = computed(
-    () =>
-      !!this.nameError() || this.itemErrors().some((errors) => Object.values(errors).some(Boolean)),
+    () => !!this.nameError() || this.itemErrors().some(hasErrors),
   );
 
-  protected formatCents(cents: number): string {
-    return this.currency.format(cents / 100);
-  }
-
   protected errorFor(index: number, field: keyof ItemErrors): string | null {
-    return this.submitted() ? (this.itemErrors()[index]?.[field] ?? null) : null;
+    return this.submission.submitted() ? (this.itemErrors()[index]?.[field] ?? null) : null;
   }
 
   protected itemError(index: number): string | null {
@@ -125,10 +112,6 @@ export class GroupForm {
       this.errorFor(index, 'amount') ??
       this.errorFor(index, 'category')
     );
-  }
-
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
   }
 
   protected updateItem(index: number, field: ItemField, value: string | number): void {
@@ -172,17 +155,11 @@ export class GroupForm {
   }
 
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     if (this.invalid()) {
-      afterNextRender(
-        () => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-        { injector: this.injector },
-      );
+      this.submission.focusFirstError();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
     const changes = {
       name: this.name().trim(),
       items: this.items().map((item) => ({
@@ -193,14 +170,9 @@ export class GroupForm {
       })),
     };
     const editing = this.group();
-    (editing ? this.api.update(editing.id, changes) : this.api.create(changes))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.saved.emit(),
-        error: () => {
-          this.saving.set(false);
-          this.failed.set(true);
-        },
-      });
+    this.submission.send(
+      editing ? this.api.update(editing.id, changes) : this.api.create(changes),
+      () => this.saved.emit(),
+    );
   }
 }

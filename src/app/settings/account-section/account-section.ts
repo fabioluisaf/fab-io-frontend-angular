@@ -17,11 +17,11 @@ import { tap } from 'rxjs';
 import { Account, AccountPermission, AccountService } from '../../core/account';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Share, SharePermission, SharingApi } from '../sharing-api';
+import { uniqueId } from '../../shared/unique-id';
+import { textValue } from '../../shared/input-value';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const COPIED_FEEDBACK_MS = 2000;
-
-let nextId = 0;
 
 @Component({
   selector: 'app-account-section',
@@ -31,6 +31,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountSection {
+  protected readonly textValue = textValue;
   protected readonly accounts = inject(AccountService);
   private readonly sharingApi = inject(SharingApi);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,7 +41,7 @@ export class AccountSection {
 
   readonly active = input(false);
 
-  protected readonly id = `conta-${nextId++}`;
+  protected readonly id = uniqueId('conta');
   protected readonly permissionOptions: { value: SharePermission; label: string }[] = [
     { value: 'LEITURA', label: 'Só ver' },
     { value: 'EDICAO', label: 'Ver e editar' },
@@ -157,10 +158,6 @@ export class AccountSection {
             ),
           ),
     });
-  }
-
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
   }
 
   private upsert(share: Share): void {

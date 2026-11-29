@@ -16,6 +16,8 @@ import {
 } from '@angular/core';
 import { DragScroll } from '../drag-scroll';
 import { HorizontalWheelScroll } from '../horizontal-wheel-scroll';
+import { parseIsoDate } from '../iso-date';
+import { prefersReducedMotion } from '../reduced-motion';
 
 interface MonthOption {
   key: string;
@@ -61,8 +63,8 @@ export class MonthStrip {
   protected readonly years = computed(() => {
     const groups: YearGroup[] = [];
     for (const key of this.months()) {
-      const [year, month] = key.split('-').map(Number);
-      const date = new Date(year, month - 1, 1);
+      const date = parseIsoDate(key);
+      const year = date.getFullYear();
       const option = {
         key,
         label: formatDate(date, 'MMM', this.locale).replaceAll('.', ''),
@@ -120,7 +122,7 @@ export class MonthStrip {
     if (!button) {
       return;
     }
-    const liquid = animate && !this.view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const liquid = animate && !prefersReducedMotion(this.view);
     indicator.classList.toggle('moving', liquid);
     indicator.style.translate = `${button.offsetLeft}px ${button.offsetTop}px`;
     indicator.style.inlineSize = `${button.offsetWidth}px`;

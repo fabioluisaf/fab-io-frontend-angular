@@ -1,5 +1,6 @@
 import { formatDate } from '@angular/common';
 import { inject, LOCALE_ID, Pipe, PipeTransform } from '@angular/core';
+import { parseIsoDate } from '../shared/iso-date';
 
 @Pipe({ name: 'dayLabel' })
 export class DayLabelPipe implements PipeTransform {
@@ -9,8 +10,7 @@ export class DayLabelPipe implements PipeTransform {
     if (!isoDate) {
       return 'Sem data definida';
     }
-    const [year, month, day] = isoDate.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
+    const date = parseIsoDate(isoDate);
     const dayMonthYear = formatDate(date, "dd 'de' MMM 'de' y", this.locale).replaceAll('.', '');
     const weekday = formatDate(date, 'EEEE', this.locale);
     return `${dayMonthYear} — ${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}`;

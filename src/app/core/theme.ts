@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable } from '@angular/core';
+import { mediaMatches } from '../shared/media-matches';
 import { storedChoice } from './stored-choice';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -11,8 +12,7 @@ const LIGHT_SCHEME_QUERY = '(prefers-color-scheme: light)';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  private readonly lightScheme = this.document.defaultView?.matchMedia?.(LIGHT_SCHEME_QUERY);
-  private readonly systemPrefersLight = signal(this.lightScheme?.matches ?? false);
+  private readonly systemPrefersLight = mediaMatches(LIGHT_SCHEME_QUERY);
   private readonly choice = storedChoice<ThemePreference>(
     THEME_STORAGE_KEY,
     ['system', 'light', 'dark'],
@@ -29,11 +29,6 @@ export class ThemeService {
   });
 
   constructor() {
-    const followSystem = (event: MediaQueryListEvent) => this.systemPrefersLight.set(event.matches);
-    this.lightScheme?.addEventListener?.('change', followSystem);
-    inject(DestroyRef).onDestroy(() =>
-      this.lightScheme?.removeEventListener?.('change', followSystem),
-    );
     effect(() => (this.document.documentElement.dataset['theme'] = this.theme()));
   }
 

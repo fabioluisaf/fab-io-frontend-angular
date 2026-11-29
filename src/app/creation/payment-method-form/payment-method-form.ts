@@ -1,19 +1,14 @@
 import { NgOptimizedImage } from '@angular/common';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
-  ElementRef,
   inject,
-  Injector,
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import {
   LucideArrowLeftRight,
   LucideBarcode,
@@ -37,8 +32,9 @@ import {
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { valueOr } from '../../shared/resource-value';
-
-const MAX_TEXT_LENGTH = 255;
+import { uniqueId } from '../../shared/unique-id';
+import { textValue } from '../../shared/input-value';
+import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 
 type Field = 'institution' | 'name' | 'closingDay' | 'dueDay';
 
@@ -46,8 +42,6 @@ function parseDay(value: string): number | null {
   const day = Number(value);
   return value !== '' && Number.isInteger(day) && day >= 1 && day <= 31 ? day : null;
 }
-
-let nextId = 0;
 
 @Component({
   selector: 'app-payment-method-form',
@@ -66,18 +60,16 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentMethodForm {
+  protected readonly textValue = textValue;
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
   private readonly institutionsApi = inject(InstitutionsApi);
   private readonly dataChanges = inject(DataChanges);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly method = input<PaymentMethod | null>(null);
   readonly saved = output<void>();
   readonly institutionRequested = output<void>();
 
-  protected readonly id = `metodo-${nextId++}`;
+  protected readonly id = uniqueId('metodo');
   protected readonly maxTextLength = MAX_TEXT_LENGTH;
   protected readonly typeOptions: SelectorOption<PaymentType>[] = PAYMENT_TYPE_ORDER.map(
     (type) => ({ value: type, label: PAYMENT_TYPE_LABELS[type] }),
@@ -105,9 +97,7 @@ export class PaymentMethodForm {
   protected readonly typedName = linkedSignal<string | null>(() => this.method()?.name ?? null);
   protected readonly closingDay = linkedSignal(() => this.method()?.closingDay?.toString() ?? '');
   protected readonly dueDay = linkedSignal(() => this.method()?.dueDay?.toString() ?? '');
-  protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly submission = formSubmission();
 
   protected readonly loadedInstitutions = computed(() => valueOr(this.institutions, []));
   protected readonly institutionsLoaded = computed(() => this.institutions.hasValue());
@@ -147,26 +137,16 @@ export class PaymentMethodForm {
   }));
 
   protected errorFor(field: Field): string | null {
-    return this.submitted() ? this.errors()[field] : null;
-  }
-
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement).value;
+    return this.submission.submitted() ? this.errors()[field] : null;
   }
 
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     const institutionId = this.institutionId();
-    if (Object.values(this.errors()).some(Boolean) || !institutionId) {
-      afterNextRender(
-        () => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-        { injector: this.injector },
-      );
+    if (hasErrors(this.errors()) || !institutionId) {
+      this.submission.focusFirstError();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
     const changes = {
       paymentType: this.paymentType(),
       institutionId,
@@ -175,17 +155,11 @@ export class PaymentMethodForm {
       dueDay: this.isCredit() ? parseDay(this.dueDay()) : null,
     };
     const editing = this.method();
-    (editing
-      ? this.paymentMethodsApi.update(editing, changes)
-      : this.paymentMethodsApi.create(changes)
-    )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.saved.emit(),
-        error: () => {
-          this.saving.set(false);
-          this.failed.set(true);
-        },
-      });
+    this.submission.send(
+      editing
+        ? this.paymentMethodsApi.update(editing, changes)
+        : this.paymentMethodsApi.create(changes),
+      () => this.saved.emit(),
+    );
   }
 }

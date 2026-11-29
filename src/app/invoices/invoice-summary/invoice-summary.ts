@@ -7,7 +7,7 @@ import {
   input,
   LOCALE_ID,
 } from '@angular/core';
-import { todayIsoDate } from '../../expenses/timeline';
+import { parseIsoDate, todayIsoDate } from '../../shared/iso-date';
 import { Invoice, invoiceStatus, InvoiceStatus } from '../invoice';
 
 const STATUS_LABELS: Readonly<Record<InvoiceStatus, string>> = {
@@ -15,11 +15,6 @@ const STATUS_LABELS: Readonly<Record<InvoiceStatus, string>> = {
   closed: 'Fechada',
   past: 'Encerrada',
 };
-
-function isoToDate(iso: string): Date {
-  const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day);
-}
 
 @Component({
   selector: 'app-invoice-summary',
@@ -40,12 +35,13 @@ export class InvoiceSummary {
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly status = computed(() => invoiceStatus(this.invoice(), this.today));
   protected readonly title = computed(
-    () => `Fatura de ${formatDate(isoToDate(this.invoice().dueDate), "MMMM 'de' y", this.locale)}`,
+    () =>
+      `Fatura de ${formatDate(parseIsoDate(this.invoice().dueDate), "MMMM 'de' y", this.locale)}`,
   );
   protected readonly closingDay = computed(() => this.dayOf(this.invoice().closingDate));
   protected readonly dueDay = computed(() => this.dayOf(this.invoice().dueDate));
 
   private dayOf(iso: string): string {
-    return formatDate(isoToDate(iso), "d 'de' MMM", this.locale).replace('.', '');
+    return formatDate(parseIsoDate(iso), "d 'de' MMM", this.locale).replace('.', '');
   }
 }

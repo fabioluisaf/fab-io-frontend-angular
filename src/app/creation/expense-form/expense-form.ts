@@ -1,22 +1,18 @@
 import { CurrencyPipe } from '@angular/common';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   linkedSignal,
-  LOCALE_ID,
   output,
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import {
   LucideCheck,
   LucideChevronDown,
@@ -39,26 +35,21 @@ import {
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { valueOr } from '../../shared/resource-value';
+import { uniqueId } from '../../shared/unique-id';
+import { textValue } from '../../shared/input-value';
+import {
+  centsFormatter,
+  centsFromInput,
+  moveCaretToEnd,
+  placeCaretAtEnd,
+  toCents,
+} from '../../shared/amount-input';
+import { todayIsoDate } from '../../shared/iso-date';
+import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 
-const MAX_AMOUNT_DIGITS = 13;
 const MAX_INSTALLMENTS = 1000;
-const MAX_TEXT_LENGTH = 255;
 
 type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
-
-function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
-function moveCaretToEnd(input: HTMLInputElement): void {
-  const end = input.value.length;
-  input.setSelectionRange(end, end);
-}
-
-let nextId = 0;
 
 @Component({
   selector: 'app-expense-form',
@@ -80,21 +71,18 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExpenseForm {
+  protected readonly textValue = textValue;
+  protected readonly moveCaretToEnd = moveCaretToEnd;
   private readonly expensesApi = inject(ExpensesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly currency = new Intl.NumberFormat(inject(LOCALE_ID), {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  protected readonly formatCents = centsFormatter();
 
   readonly expense = input<Expense | null>(null);
   readonly copyOf = input<Expense | null>(null);
   readonly saved = output<void>();
 
-  protected readonly id = `gasto-${nextId++}`;
+  protected readonly id = uniqueId('gasto');
   protected readonly kindOptions: SelectorOption<ExpenseKind>[] = [
     { value: 'realized', label: 'Realizado' },
     { value: 'planned', label: 'Planejado' },
@@ -118,14 +106,12 @@ export class ExpenseForm {
   protected readonly amountCents = signal(0);
   protected readonly name = signal('');
   protected readonly kind = signal<ExpenseKind>('realized');
-  protected readonly date = signal(today());
+  protected readonly date = signal(todayIsoDate());
   protected readonly installments = signal(1);
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');
-  protected readonly submitted = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
+  protected readonly submission = formSubmission();
 
   protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
   protected readonly methodsFailed = computed(() => this.methods.status() === 'error');
@@ -162,7 +148,7 @@ export class ExpenseForm {
     this.allCategories().filter((option) => matchesText(option, this.category())),
   );
 
-  protected readonly amountText = computed(() => this.currency.format(this.amountCents() / 100));
+  protected readonly amountText = computed(() => this.formatCents(this.amountCents()));
   protected readonly isCredit = computed(() => this.selectedMethod()?.paymentType === 'CREDITO');
   protected readonly installmentsAvailable = computed(() =>
     this.editing() ? this.editingPurchase() : this.isCredit(),
@@ -226,34 +212,23 @@ export class ExpenseForm {
   }
 
   protected errorFor(field: Field): string | null {
-    return this.submitted() ? this.errors()[field] : null;
+    return this.submission.submitted() ? this.errors()[field] : null;
   }
 
   protected onAmountInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digits = input.value.replace(/\D/g, '').slice(0, MAX_AMOUNT_DIGITS);
-    this.amountCents.set(Number(digits || '0'));
+    this.amountCents.set(centsFromInput(input.value));
     this.customParcelCents.set(null);
     input.value = this.amountText();
   }
 
-  protected formatCents(cents: number): string {
-    return this.currency.format(cents / 100);
-  }
-
   protected onParcelInput(index: number, event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digits = input.value.replace(/\D/g, '').slice(0, MAX_AMOUNT_DIGITS);
     const parcels = [...this.parcelCents()];
-    parcels[index] = Number(digits || '0');
+    parcels[index] = centsFromInput(input.value);
     this.customParcelCents.set(parcels);
     this.amountCents.set(parcels.reduce((sum, cents) => sum + cents, 0));
     input.value = this.formatCents(parcels[index]);
-  }
-
-  protected onParcelFocus(event: FocusEvent): void {
-    const input = event.target as HTMLInputElement;
-    requestAnimationFrame(() => moveCaretToEnd(input));
   }
 
   protected splitParcelsEvenly(): void {
@@ -264,15 +239,10 @@ export class ExpenseForm {
     this.caretToEndOnClick = event.target !== this.host.ownerDocument.activeElement;
   }
 
-  protected onAmountFocus(event: FocusEvent): void {
-    const input = event.target as HTMLInputElement;
-    requestAnimationFrame(() => moveCaretToEnd(input));
-  }
-
   protected onAmountClick(event: MouseEvent): void {
     if (this.caretToEndOnClick) {
       this.caretToEndOnClick = false;
-      moveCaretToEnd(event.target as HTMLInputElement);
+      placeCaretAtEnd(event.target as HTMLInputElement);
     }
   }
 
@@ -281,23 +251,13 @@ export class ExpenseForm {
     this.customParcelCents.set(null);
   }
 
-  protected textValue(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLTextAreaElement).value;
-  }
-
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     const method = this.methodId();
-    if (Object.values(this.errors()).some(Boolean) || !method) {
-      afterNextRender(
-        () => this.host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-        { injector: this.injector },
-      );
+    if (hasErrors(this.errors()) || !method) {
+      this.submission.focusFirstError();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
     const description = this.description().trim();
     const editing = this.expense();
     const changes: NewExpense = {
@@ -314,19 +274,14 @@ export class ExpenseForm {
         ? this.parcelCents().map((cents) => cents / 100)
         : null,
     };
-    (editing ? this.expensesApi.update(editing, changes) : this.expensesApi.create(changes))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.saved.emit(),
-        error: () => {
-          this.saving.set(false);
-          this.failed.set(true);
-        },
-      });
+    this.submission.send(
+      editing ? this.expensesApi.update(editing, changes) : this.expensesApi.create(changes),
+      () => this.saved.emit(),
+    );
   }
 
   private apply(draft: NewExpense): void {
-    this.amountCents.set(Math.round(draft.amount * 100));
+    this.amountCents.set(toCents(draft.amount));
     this.name.set(draft.name);
     this.kind.set(draft.realized ? 'realized' : 'planned');
     this.date.set(this.copying() ? '' : (draft.date ?? ''));
@@ -334,7 +289,7 @@ export class ExpenseForm {
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
     this.category.set(draft.category);
     this.description.set(draft.description ?? '');
-    const parcels = draft.installmentAmounts?.map((amount) => Math.round(amount * 100)) ?? null;
+    const parcels = draft.installmentAmounts?.map(toCents) ?? null;
     this.customParcelCents.set(
       parcels && parcels.length > 1 && !isEvenSplit(parcels) ? parcels : null,
     );

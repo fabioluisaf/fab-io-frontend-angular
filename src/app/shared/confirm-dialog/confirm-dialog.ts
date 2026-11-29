@@ -12,6 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { BackdropClick } from '../backdrop-click';
+import { uniqueId } from '../unique-id';
 
 export interface ConfirmRequest {
   title: string;
@@ -22,8 +23,6 @@ export interface ConfirmRequest {
   tone?: 'danger' | 'success';
   run: () => Observable<unknown>;
 }
-
-let nextId = 0;
 
 @Component({
   selector: 'app-confirm-dialog',
@@ -37,8 +36,8 @@ export class ConfirmDialog {
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
-  protected readonly titleId = `confirmacao-titulo-${nextId}`;
-  protected readonly messageId = `confirmacao-mensagem-${nextId++}`;
+  protected readonly titleId = uniqueId('confirmacao-titulo');
+  protected readonly messageId = uniqueId('confirmacao-mensagem');
   protected readonly request = signal<ConfirmRequest | null>(null);
   protected readonly running = signal(false);
   protected readonly failed = signal(false);

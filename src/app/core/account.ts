@@ -4,6 +4,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable, tap } from 'rxjs';
 import { ActiveAccount } from './active-account';
 import { API_URL, ApiResponse } from './api';
+import { BrowserStorage } from './browser-storage';
 
 export type AccountPermission = 'DONO' | 'EDICAO' | 'LEITURA';
 
@@ -32,6 +33,7 @@ export class AccountService {
   private readonly http = inject(HttpClient);
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly activeAccount = inject(ActiveAccount);
+  private readonly storage = inject(BrowserStorage);
   private readonly userState = signal<CurrentUser | null>(this.readStoredUser());
   private readonly apiVersionState = signal<string | null>(null);
 
@@ -57,7 +59,7 @@ export class AccountService {
       map((response) => toCurrentUser(response.dados)),
       tap((user) => {
         this.userState.set(user);
-        this.storeUser(user);
+        this.storage.set(STORAGE_KEY, JSON.stringify(user));
         const selected = this.activeAccount.id();
         if (selected && !user.accounts.some((account) => account.id === selected)) {
           this.select(user.id);
@@ -76,17 +78,9 @@ export class AccountService {
     this.window?.location.reload();
   }
 
-  private storeUser(user: CurrentUser): void {
-    try {
-      this.window?.localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    } catch {
-      return;
-    }
-  }
-
   private readStoredUser(): CurrentUser | null {
+    const stored = this.storage.get(STORAGE_KEY);
     try {
-      const stored = this.window?.localStorage.getItem(STORAGE_KEY);
       return stored ? (JSON.parse(stored) as CurrentUser) : null;
     } catch {
       return null;

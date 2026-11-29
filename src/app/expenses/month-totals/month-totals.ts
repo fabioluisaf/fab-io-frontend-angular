@@ -9,6 +9,7 @@ import {
   TotalLine,
 } from '../expense';
 import { TotalRow } from './total-row';
+import { uniqueId } from '../../shared/unique-id';
 
 interface FilterRow<T extends TotalLine> {
   key: string;
@@ -17,8 +18,6 @@ interface FilterRow<T extends TotalLine> {
   active: boolean;
   selectable: boolean;
 }
-
-let nextId = 0;
 
 function largestPlanned(lines: readonly TotalLine[]): number {
   return Math.max(0, ...lines.map((line) => line.planned));
@@ -32,7 +31,7 @@ function largestPlanned(lines: readonly TotalLine[]): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MonthTotals {
-  protected readonly idPrefix = `totais-${nextId++}`;
+  protected readonly idPrefix = uniqueId('totais');
   readonly totals = input.required<MonthTotalsData>();
   readonly periodLabel = input.required<string>();
   readonly kind = input<ExpenseKind>('realized');

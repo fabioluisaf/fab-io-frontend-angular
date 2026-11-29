@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { API_URL } from './api';
+import { BrowserStorage } from './browser-storage';
 import { DataChanges } from './data-changes';
 
 const STORAGE_KEY = 'ultima-sincronizacao';
@@ -10,6 +11,7 @@ const RETRY_INTERVAL_MS = 20_000;
 export class Connectivity {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly dataChanges = inject(DataChanges);
+  private readonly storage = inject(BrowserStorage);
   private readonly offlineState = signal(false);
   private readonly lastSyncState = signal<Date | null>(this.readLastSync());
   private retryTimer: ReturnType<typeof setInterval> | undefined;
@@ -31,7 +33,7 @@ export class Connectivity {
   markOnline(): void {
     const now = new Date();
     this.lastSyncState.set(now);
-    this.storeLastSync(now);
+    this.storage.set(STORAGE_KEY, now.toISOString());
     if (this.offlineState()) {
       this.offlineState.set(false);
       this.stopRetrying();
@@ -66,21 +68,9 @@ export class Connectivity {
     this.retryTimer = undefined;
   }
 
-  private storeLastSync(date: Date): void {
-    try {
-      this.window?.localStorage.setItem(STORAGE_KEY, date.toISOString());
-    } catch {
-      return;
-    }
-  }
-
   private readLastSync(): Date | null {
-    try {
-      const stored = this.window?.localStorage.getItem(STORAGE_KEY);
-      const date = stored ? new Date(stored) : null;
-      return date && !Number.isNaN(date.getTime()) ? date : null;
-    } catch {
-      return null;
-    }
+    const stored = this.storage.get(STORAGE_KEY);
+    const date = stored ? new Date(stored) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
   }
 }

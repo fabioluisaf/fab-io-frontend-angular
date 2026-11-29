@@ -31,15 +31,11 @@ import { ExpenseCard } from '../expense-card/expense-card';
 import { ExpensesApi } from '../expenses-api';
 import { realizeConfirmation } from '../realize-confirmation';
 import { groupByDay } from '../group-by-day';
-import {
-  buildTimeline,
-  formatMonthTitle,
-  todayIsoDate,
-  toScrubberMarks,
-  UNDATED_PERIOD_KEY,
-} from '../timeline';
+import { buildTimeline, formatMonthTitle, toScrubberMarks, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
 import { deleteConfirmation } from '../delete-confirmation';
+import { todayIsoDate } from '../../shared/iso-date';
+import { onChange } from '../../shared/on-change';
 
 const PAGE_SIZE = 50;
 const SCROLL_CLASS = 'timeline-scroll';
@@ -125,16 +121,9 @@ export class ExpenseList {
       cancelAnimationFrame(this.activePeriodFrame);
     });
 
-    let seenExpenses = this.dataChanges.expenses();
-    effect(() => {
-      const version = this.dataChanges.expenses();
-      if (version !== seenExpenses) {
-        seenExpenses = version;
-        untracked(() => {
-          this.restartFromTop();
-          this.periods.reload();
-        });
-      }
+    onChange(this.dataChanges.expenses, () => {
+      this.restartFromTop();
+      this.periods.reload();
     });
     effect(() => {
       const filters = this.filters();

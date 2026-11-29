@@ -21,7 +21,7 @@ import { AccountService } from '../../core/account';
 import { WEB_VERSION } from '../../core/app-version';
 import { FontSize, FontSizeService } from '../../core/font-size';
 import { ThemePreference, ThemeService } from '../../core/theme';
-import { todayIsoDate } from '../../expenses/timeline';
+import { todayIsoDate } from '../../shared/iso-date';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import {
   SegmentedSelector,

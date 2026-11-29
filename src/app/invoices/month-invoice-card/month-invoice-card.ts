@@ -19,6 +19,7 @@ import { cardSelection } from '../card-selection';
 import { InvoiceBrief } from '../invoice-brief/invoice-brief';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
 import { InvoicesApi } from '../invoices-api';
+import { parseIsoDate } from '../../shared/iso-date';
 
 @Component({
   selector: 'app-month-invoice-card',
@@ -79,8 +80,7 @@ export class MonthInvoiceCard {
   protected readonly plannedTotal = computed(() =>
     totalAmount(valueOr(this.entries, null)?.planned ?? []),
   );
-  protected readonly monthLabel = computed(() => {
-    const [year, month] = this.period().split('-').map(Number);
-    return formatDate(new Date(year, month - 1, 1), "MMMM 'de' y", this.locale);
-  });
+  protected readonly monthLabel = computed(() =>
+    formatDate(parseIsoDate(this.period()), "MMMM 'de' y", this.locale),
+  );
 }

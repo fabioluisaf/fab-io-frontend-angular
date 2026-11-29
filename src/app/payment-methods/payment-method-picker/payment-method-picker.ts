@@ -4,8 +4,7 @@ import { PAYMENT_TYPE_LABELS } from '../../expenses/expense';
 import { DragScroll } from '../../shared/drag-scroll';
 import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
 import { PaymentMethod } from '../payment-method';
-
-let nextId = 0;
+import { uniqueId } from '../../shared/unique-id';
 
 @Component({
   selector: 'app-payment-method-picker',
@@ -21,6 +20,6 @@ export class PaymentMethodPicker {
   readonly invalid = input(false);
   readonly valueChange = output<string>();
 
-  protected readonly name = `metodo-${nextId++}`;
+  protected readonly name = uniqueId('metodo');
   protected readonly typeLabels = PAYMENT_TYPE_LABELS;
 }
