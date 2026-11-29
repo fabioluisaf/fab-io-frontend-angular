@@ -2,7 +2,7 @@
   --thumb-height: 2.25rem;
 
   position: fixed;
-  inset-block: var(--timeline-scrubber-top, 1rem)
+  inset-block: var(--timeline-scrubber-top, calc(1rem + var(--safe-area-top)))
     var(--timeline-scrubber-clearance, var(--control-bar-clearance));
   inset-inline-end: 0;
   z-index: 5;

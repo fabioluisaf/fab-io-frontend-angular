@@ -26,6 +26,11 @@ import { StatusBanner } from './shared/status-banner/status-banner';
     <app-settings-sheet #settings />
   `,
   styles: `
+    :host {
+      display: block;
+      padding-block-start: var(--safe-area-top);
+    }
+
     .content {
       padding-block-end: var(--control-bar-clearance);
     }

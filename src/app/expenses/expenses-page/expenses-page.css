@@ -8,7 +8,9 @@
   --filter-bar-space: 0rem;
   --search-space: 0rem;
   --list-top-offset: calc(3.75rem + var(--filter-bar-space) + var(--search-space));
-  --timeline-scrubber-top: calc(4.75rem + var(--filter-bar-space) + var(--search-space));
+  --timeline-scrubber-top: calc(
+    4.75rem + var(--filter-bar-space) + var(--search-space) + var(--safe-area-top)
+  );
   --timeline-scrubber-clearance: calc(var(--control-bar-clearance) + var(--mini-player-height));
 
   padding-block-end: var(--mini-player-height);
@@ -16,7 +18,7 @@
 
 .list-header {
   position: sticky;
-  inset-block-start: 0.75rem;
+  inset-block-start: calc(0.75rem + var(--safe-area-top));
   z-index: 6;
   display: grid;
   gap: 0.5rem;
@@ -192,10 +194,10 @@
     --totals-surface: var(--color-totals);
 
     position: sticky;
-    inset-block-start: 1rem;
+    inset-block-start: calc(1rem + var(--safe-area-top));
     display: block;
     align-self: start;
-    max-block-size: calc(100dvh - var(--control-bar-clearance) - 3rem);
+    max-block-size: calc(100dvh - var(--control-bar-clearance) - 3rem - var(--safe-area-top));
     margin-block-start: 1rem;
     padding: 1.25rem;
     overflow-y: auto;
@@ -221,7 +223,7 @@
 
   .invoice-panel {
     position: sticky;
-    inset-block-start: 1rem;
+    inset-block-start: calc(1rem + var(--safe-area-top));
     display: block;
     align-self: start;
     margin-block-start: 1rem;

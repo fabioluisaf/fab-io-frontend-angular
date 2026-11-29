@@ -11,6 +11,7 @@
   inline-size: 100%;
   max-inline-size: 40rem;
   block-size: 60dvh;
+  max-block-size: calc(100dvh - 1.5rem - var(--safe-area-top));
   margin: 0 auto;
   padding: 0;
   border: 1px solid var(--sheet-border);
@@ -34,7 +35,7 @@
 }
 
 .sheet.expanded {
-  block-size: calc(100dvh - 1.5rem);
+  block-size: calc(100dvh - 1.5rem - var(--safe-area-top));
 }
 
 .sheet.dragging {
