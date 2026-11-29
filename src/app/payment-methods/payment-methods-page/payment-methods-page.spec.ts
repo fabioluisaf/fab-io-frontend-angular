@@ -138,7 +138,7 @@ describe('PaymentMethodsPage', () => {
 
     responses[0].error(new Error('offline'));
     await settle(fixture);
-    element.querySelector<HTMLButtonElement>('.retry')!.click();
+    element.querySelector<HTMLButtonElement>('.inline-retry')!.click();
     TestBed.tick();
     fixture.detectChanges();
     responses[1].next([method('a', 'Pix caixa')]);

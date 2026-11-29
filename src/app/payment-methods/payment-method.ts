@@ -1,4 +1,5 @@
-import { Institution, PaymentType } from '../expenses/expense';
+import { Institution } from './institution';
+import { PaymentType } from './payment-type';
 
 export interface PaymentMethod {
   id: string;

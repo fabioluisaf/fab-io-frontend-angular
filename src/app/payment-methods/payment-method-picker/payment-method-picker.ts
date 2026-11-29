@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { PAYMENT_TYPE_LABELS } from '../../expenses/expense';
+import { PAYMENT_TYPE_LABELS } from '../payment-type';
 import { DragScroll } from '../../shared/drag-scroll';
 import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
 import { PaymentMethod } from '../payment-method';

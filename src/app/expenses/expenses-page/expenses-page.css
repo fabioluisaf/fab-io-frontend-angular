@@ -97,21 +97,12 @@
 }
 
 .sheet .month-strip {
+  --fade-inset: calc(100% + 1px) 0 auto;
+
   inset-block-start: -0.25rem;
   z-index: 3;
   margin-block-start: -0.25rem;
   padding-block-start: 0.25rem;
-}
-
-.sheet .month-strip::after {
-  content: '';
-  position: absolute;
-  inset: calc(100% + 1px) 0 auto;
-  block-size: var(--sheet-fade-size);
-  background: linear-gradient(var(--sheet-background), transparent);
-  opacity: var(--sheet-fade-opacity);
-  transition: opacity var(--motion-duration-fast) ease;
-  pointer-events: none;
 }
 
 .stale {
@@ -174,17 +165,6 @@
 .totals-feedback {
   margin: 0;
   color: var(--color-text-muted);
-}
-
-.retry {
-  margin-inline-start: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
 }
 
 @media (min-width: 64rem) {
@@ -268,8 +248,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stale,
-  .sheet .month-strip::after {
+  .stale {
     transition: none;
   }
 }

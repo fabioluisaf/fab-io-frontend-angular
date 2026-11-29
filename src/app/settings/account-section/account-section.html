@@ -18,13 +18,13 @@
         }
       </button>
     </div>
-    <p class="hint" aria-live="polite">
+    <p class="field-hint" aria-live="polite">
       {{
         copied() ? 'ID copiado.' : 'Envie esse ID para quem vai compartilhar os gastos com você.'
       }}
     </p>
   } @else {
-    <p class="hint">Carregando sua conta…</p>
+    <p class="field-hint">Carregando sua conta…</p>
   }
 </section>
 
@@ -56,14 +56,14 @@
 
   @switch (sharesState()) {
     @case ('loading') {
-      <p class="hint">Carregando…</p>
+      <p class="field-hint">Carregando…</p>
     }
     @case ('failed') {
-      <p class="hint">Não foi possível carregar com quem você compartilha.</p>
+      <p class="field-hint">Não foi possível carregar com quem você compartilha.</p>
     }
     @case ('ready') {
       @if (shares().length === 0) {
-        <p class="hint">Você ainda não compartilha seus gastos com ninguém.</p>
+        <p class="field-hint">Você ainda não compartilha seus gastos com ninguém.</p>
       } @else {
         <ul class="list">
           @for (share of shares(); track share.userId) {

@@ -4,7 +4,7 @@
   @defer (on idle) {
     <app-account-section [active]="isOpen()" />
   } @placeholder {
-    <p class="hint">Carregando sua conta…</p>
+    <p class="field-hint">Carregando sua conta…</p>
   }
 
   <app-segmented-selector
@@ -64,7 +64,7 @@
       <svg lucideDownload aria-hidden="true"></svg>
       {{ backupState() === 'loading' ? 'Gerando backup…' : 'Baixar backup' }}
     </button>
-    <p class="hint">Um arquivo .zip com uma planilha CSV de cada tabela.</p>
+    <p class="field-hint">Um arquivo .zip com uma planilha CSV de cada tabela.</p>
     @if (backupState() === 'failed') {
       <p class="form-error" role="alert">Não foi possível gerar o backup. Tente de novo.</p>
     }

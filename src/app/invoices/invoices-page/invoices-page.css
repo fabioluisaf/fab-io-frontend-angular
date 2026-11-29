@@ -65,31 +65,6 @@
   border-color: var(--color-primary);
 }
 
-.search-icon {
-  flex-shrink: 0;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  color: var(--color-text-muted);
-}
-
-.search-input {
-  flex: 1;
-  min-inline-size: 0;
-  padding: 0.625rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-}
-
-.search-input:focus {
-  outline: none;
-}
-
-.search-input::placeholder {
-  color: var(--color-text-muted);
-}
-
 .category-chips {
   display: flex;
   gap: 0.375rem;
@@ -188,24 +163,6 @@
 
 .day + .day {
   margin-block-start: 1.25rem;
-}
-
-.day-label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 0.75rem;
-  color: var(--color-text-muted);
-  font-size: calc(0.875rem * var(--font-scale));
-  font-style: italic;
-  font-weight: 400;
-}
-
-.day-label::after {
-  content: '';
-  flex: 1;
-  block-size: 1px;
-  background-color: var(--color-border);
 }
 
 .entry-list {

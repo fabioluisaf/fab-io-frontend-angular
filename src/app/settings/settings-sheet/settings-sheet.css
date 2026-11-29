@@ -24,13 +24,6 @@ svg {
   gap: 0.5rem;
 }
 
-.section-title {
-  margin: 0 0 0.25rem;
-  color: var(--color-text-muted);
-  font-size: calc(0.875rem * var(--font-scale));
-  font-weight: 600;
-}
-
 .backup-button {
   display: inline-flex;
   align-items: center;
@@ -56,12 +49,6 @@ svg {
 .backup-button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-}
-
-.hint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: calc(0.8125rem * var(--font-scale));
 }
 
 .versions {

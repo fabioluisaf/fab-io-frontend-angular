@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PaymentMethod } from '../payment-method';
-import { PaymentMethodCard, prefersDarkText } from './payment-method-card';
+import { prefersDarkText } from '../../shared/color-contrast';
+import { PaymentMethodCard } from './payment-method-card';
 
 function method(overrides: Partial<PaymentMethod> = {}): PaymentMethod {
   return {

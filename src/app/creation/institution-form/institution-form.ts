@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { LucideBan, LucideImagePlus, LucidePipette, LucideX } from '@lucide/angular';
 import { ColorPicker } from '../../shared/color-picker/color-picker';
-import { prefersDarkText } from '../../payment-methods/payment-method-card/payment-method-card';
+import { prefersDarkText } from '../../shared/color-contrast';
 import { InstitutionsApi, MAX_ICON_BYTES } from '../../payment-methods/institutions-api';
 import { uniqueId } from '../../shared/unique-id';
 import { textValue } from '../../shared/input-value';

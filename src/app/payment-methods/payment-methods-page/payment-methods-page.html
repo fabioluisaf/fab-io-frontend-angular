@@ -104,7 +104,7 @@
 } @else if (methods.error()) {
   <p class="status">
     Não foi possível carregar os métodos de pagamento.
-    <button type="button" class="retry" (click)="methods.reload()">Tentar de novo</button>
+    <button type="button" class="inline-retry" (click)="methods.reload()">Tentar de novo</button>
   </p>
 } @else {
   <p class="status" aria-live="polite">Carregando…</p>

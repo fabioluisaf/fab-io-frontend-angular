@@ -2,8 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 import { API_URL, ApiPage, MAX_PAGE_SIZE } from '../core/api';
-import { byPaymentTypeThenUsage, PaymentType } from '../expenses/expense';
-import { InstitutionDto, toInstitution } from '../expenses/institution-dto';
+import { byPaymentTypeThenUsage, PaymentType } from './payment-type';
+import { InstitutionDto, toInstitution } from './institution';
 import { NewPaymentMethod, PaymentMethod } from './payment-method';
 import { PaymentUsage, PaymentUsageApi } from './payment-usage-api';
 

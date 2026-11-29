@@ -1,5 +1,11 @@
 import { API_URL } from '../core/api';
-import { Institution } from './expense';
+
+export interface Institution {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  color: string | null;
+}
 
 export interface InstitutionDto {
   id: string;

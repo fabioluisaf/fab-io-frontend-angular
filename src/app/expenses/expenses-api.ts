@@ -2,8 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable, switchMap } from 'rxjs';
 import { API_URL, ApiPage, ApiResponse, MAX_PAGE_SIZE, Page, toPage } from '../core/api';
+import { byPaymentTypeThenUsage, PaymentType } from '../payment-methods/payment-type';
 import {
-  byPaymentTypeThenUsage,
   Expense,
   ExpenseFilter,
   FilteredTotals,
@@ -12,11 +12,10 @@ import {
   InstallmentPart,
   MonthTotals,
   NewExpense,
-  PaymentType,
   TotalLine,
 } from './expense';
 import { PaymentUsage, PaymentUsageApi } from '../payment-methods/payment-usage-api';
-import { InstitutionDto, toInstitution } from './institution-dto';
+import { InstitutionDto, toInstitution } from '../payment-methods/institution';
 import { parsePeriodKey } from './timeline';
 
 interface ExpenseDto {

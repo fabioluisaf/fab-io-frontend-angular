@@ -113,21 +113,12 @@
 }
 
 .sheet-fade {
+  --fade-inset: 0 -1.25rem auto;
+
   position: sticky;
   inset-block-start: -0.25rem;
   z-index: 2;
   block-size: 0;
-}
-
-.sheet-fade::after {
-  content: '';
-  position: absolute;
-  inset: 0 -1.25rem auto;
-  block-size: var(--sheet-fade-size);
-  background: linear-gradient(var(--sheet-background), transparent);
-  opacity: var(--sheet-fade-opacity);
-  transition: opacity var(--motion-duration-fast) ease;
-  pointer-events: none;
 }
 
 .sheet-body::-webkit-scrollbar {
@@ -157,8 +148,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .sheet::backdrop,
-  .sheet-fade::after {
+  .sheet::backdrop {
     transition: none;
   }
 }

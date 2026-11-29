@@ -24,7 +24,8 @@ import {
   LucideTrash2,
 } from '@lucide/angular';
 import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-actions';
-import { Expense, PAYMENT_TYPE_LABELS } from '../expense';
+import { Expense } from '../expense';
+import { PAYMENT_TYPE_LABELS } from '../../payment-methods/payment-type';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpensesApi } from '../expenses-api';
 import { todayIsoDate } from '../../shared/iso-date';

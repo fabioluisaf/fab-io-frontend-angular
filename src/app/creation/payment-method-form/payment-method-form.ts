@@ -17,12 +17,12 @@ import {
   LucideWallet,
 } from '@lucide/angular';
 import { DataChanges } from '../../core/data-changes';
+import { Institution } from '../../payment-methods/institution';
 import {
-  Institution,
   PAYMENT_TYPE_LABELS,
   PAYMENT_TYPE_ORDER,
   PaymentType,
-} from '../../expenses/expense';
+} from '../../payment-methods/payment-type';
 import { InstitutionsApi } from '../../payment-methods/institutions-api';
 import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodCard } from '../../payment-methods/payment-method-card/payment-method-card';

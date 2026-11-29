@@ -90,7 +90,7 @@
 
 <ng-template #totalsContent>
   <app-month-strip
-    class="month-strip"
+    class="month-strip fade-edge"
     label="Mês dos totais"
     [months]="months()"
     [selected]="period()"
@@ -117,7 +117,7 @@
   } @else if (totals.error()) {
     <p class="totals-feedback">
       Não foi possível carregar os totais.
-      <button type="button" class="retry" (click)="totals.reload()">Tentar novamente</button>
+      <button type="button" class="inline-retry" (click)="totals.reload()">Tentar novamente</button>
     </p>
   } @else {
     <p class="totals-feedback">Carregando totais…</p>

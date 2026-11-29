@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_URL, ApiPage } from '../core/api';
-import { Institution } from '../expenses/expense';
-import { InstitutionDto, toInstitution } from '../expenses/institution-dto';
+import { Institution } from './institution';
+import { InstitutionDto, toInstitution } from './institution';
 
 export const MAX_ICON_BYTES = 1024 * 1024;
 

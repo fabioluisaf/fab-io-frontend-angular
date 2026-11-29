@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { Institution } from '../../expenses/expense';
+import { Institution } from '../../payment-methods/institution';
 import { InstitutionsApi } from '../../payment-methods/institutions-api';
 import { NewPaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
