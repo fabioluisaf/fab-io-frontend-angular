@@ -1,6 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject } from 'rxjs';
 import { ControlBarState } from '../../control-bar/control-bar-state';
+import { AccountService } from '../../core/account';
+import { WEB_VERSION } from '../../core/app-version';
 import { FontSizeService } from '../../core/font-size';
 import { ThemeService } from '../../core/theme';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
@@ -87,6 +90,25 @@ describe('SettingsSheet', () => {
 
     expect(TestBed.inject(FontSizeService).size()).toBe('large');
     expect(fontSize.querySelector('label.active')?.textContent?.trim()).toBe('Grande');
+  });
+
+  it('should show the web version and the API version once known', async () => {
+    const apiVersion = signal<string | null>(null);
+    const accounts = { apiVersion, user: signal(null), load: () => new Subject() };
+    TestBed.configureTestingModule({
+      providers: [{ provide: AccountService, useValue: accounts }],
+    });
+    const fixture = await render();
+    const versions = () =>
+      [...fixture.nativeElement.querySelectorAll('.versions dd')].map((item: HTMLElement) =>
+        item.textContent?.trim(),
+      );
+
+    expect(versions()).toEqual([WEB_VERSION, 'Indisponível']);
+
+    apiVersion.set('2.3.0');
+    fixture.detectChanges();
+    expect(versions()).toEqual([WEB_VERSION, '2.3.0']);
   });
 
   it('should download the backup zip named with today', async () => {

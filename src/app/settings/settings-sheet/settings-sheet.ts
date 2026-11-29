@@ -17,6 +17,8 @@ import {
   LucideSunMoon,
 } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
+import { AccountService } from '../../core/account';
+import { WEB_VERSION } from '../../core/app-version';
 import { FontSize, FontSizeService } from '../../core/font-size';
 import { ThemePreference, ThemeService } from '../../core/theme';
 import { todayIsoDate } from '../../expenses/timeline';
@@ -49,6 +51,8 @@ import { BackupApi } from '../backup-api';
 export class SettingsSheet {
   protected readonly themes = inject(ThemeService);
   protected readonly fontSizes = inject(FontSizeService);
+  protected readonly apiVersion = inject(AccountService).apiVersion;
+  protected readonly webVersion = WEB_VERSION;
   private readonly controlBar = inject(ControlBarState);
   private readonly backupApi = inject(BackupApi);
   private readonly destroyRef = inject(DestroyRef);

@@ -64,6 +64,24 @@ svg {
   font-size: calc(0.8125rem * var(--font-scale));
 }
 
+.versions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: calc(0.875rem * var(--font-scale));
+}
+
+.versions dt {
+  color: var(--color-text-muted);
+}
+
+.versions dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (hover: hover) {
   .backup-button:not(:disabled):hover {
     border-color: var(--color-primary);

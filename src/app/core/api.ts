@@ -2,6 +2,7 @@ export const API_URL = '/api';
 
 export interface ApiResponse<T> {
   dados: T;
+  versao?: string;
 }
 
 export interface ApiPage<T> extends ApiResponse<T[]> {

@@ -45,8 +45,9 @@ describe('AccountService', () => {
   it('should load the user, keep a copy for offline use and start on the own account', () => {
     const accounts = setup();
     accounts.load().subscribe();
-    http.expectOne('/api/me').flush({ dados: me });
+    http.expectOne('/api/me').flush({ dados: me, versao: '2.3.0' });
 
+    expect(accounts.apiVersion()).toBe('2.3.0');
     expect(accounts.user()).toEqual({
       id: 'eu',
       name: 'Fábio',

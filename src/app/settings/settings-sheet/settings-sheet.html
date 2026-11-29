@@ -69,4 +69,14 @@
       <p class="form-error" role="alert">Não foi possível gerar o backup. Tente de novo.</p>
     }
   </section>
+
+  <section aria-labelledby="configuracoes-versao">
+    <h3 class="section-title" id="configuracoes-versao">Versão</h3>
+    <dl class="versions">
+      <dt>Front</dt>
+      <dd>{{ webVersion }}</dd>
+      <dt>Back</dt>
+      <dd>{{ apiVersion() ?? 'Indisponível' }}</dd>
+    </dl>
+  </section>
 </app-bottom-sheet>

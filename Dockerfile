@@ -8,7 +8,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build -- --configuration production
+# Versão mostrada nas Configurações, gravada no próprio build
+ARG VERSAO=0.0.0-des
+RUN npm run build -- --configuration production --define "APP_VERSION='$VERSAO'"
 
 # ---------- Runtime ----------
 # Variante oficial do nginx que roda com usuário comum (não root) e escuta na porta 8080

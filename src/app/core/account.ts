@@ -33,8 +33,10 @@ export class AccountService {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly activeAccount = inject(ActiveAccount);
   private readonly userState = signal<CurrentUser | null>(this.readStoredUser());
+  private readonly apiVersionState = signal<string | null>(null);
 
   readonly user = this.userState.asReadonly();
+  readonly apiVersion = this.apiVersionState.asReadonly();
   readonly active = computed(() => {
     const user = this.userState();
     if (!user) {
@@ -51,6 +53,7 @@ export class AccountService {
 
   load(): Observable<CurrentUser> {
     return this.http.get<ApiResponse<CurrentUserDto>>(`${API_URL}/me`).pipe(
+      tap((response) => this.apiVersionState.set(response.versao ?? null)),
       map((response) => toCurrentUser(response.dados)),
       tap((user) => {
         this.userState.set(user);
