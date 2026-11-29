@@ -2,6 +2,8 @@
   --sheet-duration: 300ms;
   --sheet-background: var(--color-floating);
   --sheet-border: var(--color-floating-border);
+  --sheet-fade-size: 2rem;
+  --sheet-fade-opacity: 0;
 }
 
 .sheet {
@@ -101,8 +103,31 @@
   box-sizing: border-box;
   min-block-size: 0;
   padding: 0.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  outline: none;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.sheet-body.scrolled {
+  --sheet-fade-opacity: 1;
+}
+
+.sheet-fade {
+  position: sticky;
+  inset-block-start: -0.25rem;
+  z-index: 2;
+  block-size: 0;
+}
+
+.sheet-fade::after {
+  content: '';
+  position: absolute;
+  inset: 0 -1.25rem auto;
+  block-size: var(--sheet-fade-size);
+  background: linear-gradient(var(--sheet-background), transparent);
+  opacity: var(--sheet-fade-opacity);
+  transition: opacity var(--motion-duration-fast) ease;
+  pointer-events: none;
 }
 
 .sheet-body::-webkit-scrollbar {
@@ -132,7 +157,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sheet,
-  .sheet::backdrop {
+  .sheet::backdrop,
+  .sheet-fade::after {
     transition: none;
   }
 }

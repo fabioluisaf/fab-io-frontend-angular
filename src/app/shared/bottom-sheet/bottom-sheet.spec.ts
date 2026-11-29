@@ -62,6 +62,30 @@ describe('BottomSheet', () => {
     await fixture.whenStable();
   }
 
+  it('should start with the focus on the content instead of the handle', () => {
+    const body = element.querySelector<HTMLElement>('.sheet-body')!;
+
+    expect(body.hasAttribute('autofocus')).toBe(true);
+    expect(body.tabIndex).toBe(-1);
+    expect(handle().hasAttribute('autofocus')).toBe(false);
+  });
+
+  it('should fade the top of the content only while it is scrolled', async () => {
+    const body = element.querySelector<HTMLElement>('.sheet-body')!;
+    const scrollTo = async (position: number) => {
+      body.scrollTop = position;
+      body.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+    };
+    expect(body.classList).not.toContain('scrolled');
+
+    await scrollTo(40);
+    expect(body.classList).toContain('scrolled');
+
+    await scrollTo(0);
+    expect(body.classList).not.toContain('scrolled');
+  });
+
   it('should show the projected content without a close button and report when it closes', async () => {
     expect(dialog().getAttribute('aria-label')).toBe('Totais do mês');
     expect(element.querySelector('.sheet-body .content')?.textContent).toBe('Conteúdo');
@@ -84,7 +108,9 @@ describe('BottomSheet', () => {
       dialog().dispatchEvent(
         new MouseEvent('pointerdown', { bubbles: true, clientX: downX, clientY: downY }),
       );
-      dialog().dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: upX, clientY: upY }));
+      dialog().dispatchEvent(
+        new MouseEvent('click', { bubbles: true, clientX: upX, clientY: upY }),
+      );
     };
 
     click([200, 500], [200, 500]);

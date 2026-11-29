@@ -30,6 +30,7 @@ export class BottomSheet {
   private readonly view = inject(DOCUMENT).defaultView;
   private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   readonly label = input.required<string>();
   readonly closed = output<void>();
@@ -37,11 +38,18 @@ export class BottomSheet {
   protected readonly expanded = signal(false);
   protected readonly dragging = signal(false);
   protected readonly height = signal<number | null>(null);
+  protected readonly scrolled = signal(false);
 
   open(): void {
     this.expanded.set(false);
     this.height.set(null);
-    afterNextRender(() => this.dialog().nativeElement.showModal(), { injector: this.injector });
+    afterNextRender(
+      () => {
+        this.dialog().nativeElement.showModal();
+        this.updateScrolled();
+      },
+      { injector: this.injector },
+    );
   }
 
   expand(): void {
@@ -51,6 +59,10 @@ export class BottomSheet {
 
   close(): void {
     this.dialog().nativeElement.close();
+  }
+
+  protected updateScrolled(): void {
+    this.scrolled.set(this.body().nativeElement.scrollTop > 0);
   }
 
   protected toggleSize(): void {
