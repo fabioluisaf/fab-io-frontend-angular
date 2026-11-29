@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.1
+- Correção no app instalado no iPhone: as páginas, a barra de Gastos, a barra lateral de rolagem e os painéis abertos por inteiro não ficam mais embaixo do relógio e da bateria. Uma faixa escura fixa atrás do relógio o mantém legível ao rolar e no tema claro.
+
 ## 2.4.0
 - Precisa da API 2.3.0.
 - O app pode ser instalado no celular e no computador (PWA), com ícone próprio. A instalação e o uso offline exigem HTTPS, como no endereço `.ts.net`.
