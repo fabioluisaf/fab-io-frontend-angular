@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#18151f" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Gastos" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script>
       try {
         const stored = localStorage.getItem('tema');
@@ -29,6 +29,7 @@
     </script>
   </head>
   <body>
+    <div class="status-bar-band" aria-hidden="true"></div>
     <app-root></app-root>
   </body>
 </html>

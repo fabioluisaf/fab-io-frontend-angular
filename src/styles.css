@@ -4,7 +4,6 @@
   --font-scale: 1;
 
   --safe-area-top: env(safe-area-inset-top, 0px);
-  --color-status-bar: #18151f;
 
   --motion-duration-fast: 150ms;
   --motion-duration-default: 200ms;
@@ -142,17 +141,25 @@ body {
   height: 100%;
 }
 
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --safe-area-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    }
+  }
+}
+
 html {
+  background-color: var(--color-background);
   scroll-padding-block-start: var(--safe-area-top);
 }
 
-body::before {
-  content: '';
+.status-bar-band {
   position: fixed;
   inset: 0 0 auto;
   z-index: 11;
   block-size: var(--safe-area-top);
-  background-color: var(--color-status-bar);
+  background-color: var(--color-background);
   pointer-events: none;
 }
 
