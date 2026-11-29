@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.1
+- App instalado no iPhone: o conteúdo fica 12px mais baixo, e a barra de status padrão com uma faixa sólida no topo busca evitar o desfoque do iOS sobre a barra de Gastos. Para a nova barra de status valer, é preciso remover o ícone e adicionar o app de novo à Tela de Início.
+
 ## 2.5.0
 - Configurações mostram a versão do front que está rodando no aparelho e a versão do back.
 - Inclui a correção da 2.4.1, que não chegou a ser publicada em produção.
