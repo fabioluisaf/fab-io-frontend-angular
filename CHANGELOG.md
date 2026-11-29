@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0
+- Configurações mostram a versão do front que está rodando no aparelho e a versão do back.
+- Inclui a correção da 2.4.1, que não chegou a ser publicada em produção.
+
 ## 2.4.1
 - Correção no app instalado no iPhone: as páginas, a barra de Gastos, a barra lateral de rolagem e os painéis abertos por inteiro não ficam mais embaixo do relógio e da bateria. Uma faixa escura fixa atrás do relógio o mantém legível ao rolar e no tema claro.
 
