@@ -38,6 +38,8 @@ import {
   toScrubberMarks,
   UNDATED_PERIOD_KEY,
 } from '../timeline';
+import { valueOr } from '../../shared/resource-value';
+import { deleteConfirmation } from '../delete-confirmation';
 
 const PAGE_SIZE = 50;
 const SCROLL_CLASS = 'timeline-scroll';
@@ -101,11 +103,9 @@ export class ExpenseList {
     params: () => ({ kind: this.kind(), filters: this.filters() }),
     stream: ({ params }) => this.api.listPeriods(params.kind, params.filters),
   });
-  private readonly timeline = computed(() =>
-    buildTimeline(this.periods.value() ?? [], this.locale),
-  );
+  private readonly timeline = computed(() => buildTimeline(valueOr(this.periods, []), this.locale));
   protected readonly marks = computed(() => {
-    const total = (this.periods.value() ?? []).reduce((sum, period) => sum + period.count, 0);
+    const total = valueOr(this.periods, []).reduce((sum, period) => sum + period.count, 0);
     return toScrubberMarks(this.timeline(), total);
   });
 
@@ -168,17 +168,11 @@ export class ExpenseList {
   }
 
   protected confirmDelete(expense: Expense): void {
-    const installment = expense.installment;
-    this.confirmDialog().open({
-      title: 'Excluir gasto?',
-      message: installment
-        ? `"${expense.name}" e as ${installment.count} parcelas da compra serão excluídos.`
-        : `"${expense.name}" será excluído.`,
-      confirmLabel: 'Excluir',
-      runningLabel: 'Excluindo…',
-      errorMessage: 'Não foi possível excluir o gasto. Tente novamente.',
-      run: () => this.api.delete(expense).pipe(tap(() => this.removeExpense(expense))),
-    });
+    this.confirmDialog().open(
+      deleteConfirmation(expense, () =>
+        this.api.delete(expense).pipe(tap(() => this.removeExpense(expense))),
+      ),
+    );
   }
 
   protected retry(): void {

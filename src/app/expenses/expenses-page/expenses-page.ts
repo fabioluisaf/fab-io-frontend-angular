@@ -46,6 +46,7 @@ import {
   periodKey,
   UNDATED_PERIOD_KEY,
 } from '../timeline';
+import { valueOr } from '../../shared/resource-value';
 
 const WIDE_SCREEN_QUERY = '(min-width: 64rem)';
 const INVOICE_COLUMN_QUERY = '(min-width: 90rem)';
@@ -112,7 +113,7 @@ export class ExpensesPage {
   });
   protected readonly months = computed(() =>
     monthRange([
-      ...(this.knownPeriods.value() ?? [])
+      ...valueOr(this.knownPeriods, [])
         .flat()
         .map(({ year, month }) => (year && month ? periodKey(year, month) : UNDATED_PERIOD_KEY)),
       currentPeriodKey(),
@@ -129,7 +130,7 @@ export class ExpensesPage {
     MonthTotalsData | undefined
   >({
     source: () => ({
-      value: this.totals.hasValue() ? this.totals.value() : undefined,
+      value: valueOr(this.totals, undefined),
       failed: this.totals.status() === 'error',
     }),
     computation: ({ value, failed }, previous) => (failed ? undefined : (value ?? previous?.value)),
@@ -148,7 +149,7 @@ export class ExpensesPage {
     FilteredTotals | undefined,
     FilteredTotals | undefined
   >({
-    source: () => (this.filteredTotals.hasValue() ? this.filteredTotals.value() : undefined),
+    source: () => valueOr(this.filteredTotals, undefined),
     computation: (value, previous) =>
       value ?? (this.filters().length > 0 ? previous?.value : undefined),
   });

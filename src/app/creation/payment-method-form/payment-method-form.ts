@@ -36,6 +36,7 @@ import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
+import { valueOr } from '../../shared/resource-value';
 
 const MAX_TEXT_LENGTH = 255;
 
@@ -108,9 +109,7 @@ export class PaymentMethodForm {
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
 
-  protected readonly loadedInstitutions = computed(() =>
-    this.institutions.hasValue() ? this.institutions.value() : [],
-  );
+  protected readonly loadedInstitutions = computed(() => valueOr(this.institutions, []));
   protected readonly institutionsLoaded = computed(() => this.institutions.hasValue());
   protected readonly institutionsFailed = computed(() => this.institutions.status() === 'error');
   protected readonly institution = computed(

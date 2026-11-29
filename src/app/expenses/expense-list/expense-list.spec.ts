@@ -75,6 +75,17 @@ describe('ExpenseList', () => {
     );
   }
 
+  it('should still list the expenses when the months cannot be loaded', async () => {
+    listPeriods.mockReturnValue(throwError(() => new Error()));
+    list.mockReturnValue(
+      of({ items: [buildExpense({ id: 'a', date: '2026-11-19' })], hasNext: false }),
+    );
+
+    const element: HTMLElement = (await render()).nativeElement;
+
+    expect(dayLabels(element)).toEqual(['19 de nov de 2026 — Quinta-feira']);
+  });
+
   it('should load older pages while the end of the list is visible and group expenses by day', async () => {
     list
       .mockReturnValueOnce(

@@ -15,22 +15,21 @@ import { tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
 import { DayLabelPipe } from '../../expenses/day-label-pipe';
-import { Expense } from '../../expenses/expense';
+import { Expense, totalAmount } from '../../expenses/expense';
 import { ExpenseCard } from '../../expenses/expense-card/expense-card';
 import { ExpensesApi } from '../../expenses/expenses-api';
+import { deleteConfirmation } from '../../expenses/delete-confirmation';
 import { realizeConfirmation } from '../../expenses/realize-confirmation';
 import { todayIsoDate } from '../../expenses/timeline';
-import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { DragScroll } from '../../shared/drag-scroll';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
+import { lastLoadedValue, valueOr } from '../../shared/resource-value';
+import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
 import { MonthStrip } from '../../shared/month-strip/month-strip';
+import { cardSelection } from '../card-selection';
 import { currentInvoice, Invoice } from '../invoice';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
 import {
@@ -42,14 +41,19 @@ import {
 } from '../invoice-entries';
 import { InvoicesApi } from '../invoices-api';
 
-interface InvoiceEntries {
-  realized: Expense[];
-  planned: Expense[];
-}
-
 interface CardInvoices {
   cardId: string | null;
   invoices: Invoice[] | undefined;
+}
+
+function withMember<T>(set: ReadonlySet<T>, member: T, present: boolean): ReadonlySet<T> {
+  const next = new Set(set);
+  if (present) {
+    next.add(member);
+  } else {
+    next.delete(member);
+  }
+  return next;
 }
 
 type SectionKey = 'installments' | 'undated' | 'plannedDays' | 'realizedDays';
@@ -95,31 +99,14 @@ export class InvoicesPage {
     stream: () => this.paymentMethodsApi.list(),
   });
 
-  private readonly shownMethods = linkedSignal<
-    PaymentMethod[] | undefined,
-    PaymentMethod[] | undefined
-  >({
-    source: () => (this.methods.hasValue() ? this.methods.value() : undefined),
-    computation: (methods, previous) => methods ?? previous?.value,
-  });
+  private readonly shownMethods = lastLoadedValue(this.methods);
 
   protected readonly methodsLoaded = computed(() => this.shownMethods() !== undefined);
-  protected readonly cards = computed(() =>
-    (this.shownMethods() ?? [])
-      .filter(({ paymentType }) => paymentType === 'CREDITO')
-      .sort((a, b) => b.usageCount - a.usageCount),
-  );
-  protected readonly cardOptions = computed<SelectorOption[]>(() =>
-    this.cards().map(({ id, name }) => ({ value: id, label: name })),
-  );
-  protected readonly cardId = linkedSignal<PaymentMethod[], string | null>({
-    source: () => this.cards(),
-    computation: (cards, previous) =>
-      cards.find(({ id }) => id === previous?.value)?.id ?? cards[0]?.id ?? null,
-  });
-  protected readonly card = computed(
-    () => this.cards().find(({ id }) => id === this.cardId()) ?? null,
-  );
+  private readonly selection = cardSelection(() => this.shownMethods() ?? []);
+  protected readonly cards = this.selection.cards;
+  protected readonly cardOptions = this.selection.options;
+  protected readonly cardId = this.selection.cardId;
+  protected readonly card = this.selection.card;
 
   private readonly invoices = rxResource({
     params: () => {
@@ -132,7 +119,7 @@ export class InvoicesPage {
   private readonly shownInvoices = linkedSignal<CardInvoices, Invoice[] | undefined>({
     source: () => ({
       cardId: this.cardId(),
-      invoices: this.invoices.hasValue() ? this.invoices.value() : undefined,
+      invoices: valueOr(this.invoices, undefined),
     }),
     computation: ({ cardId, invoices }, previous) =>
       invoices ?? (previous?.source.cardId === cardId ? previous.value : undefined),
@@ -167,21 +154,13 @@ export class InvoicesPage {
     stream: ({ params }) => this.expensesApi.listByInvoice(params.id),
   });
 
-  private readonly shownEntries = linkedSignal<
-    InvoiceEntries | undefined,
-    InvoiceEntries | undefined
-  >({
-    source: () => (this.entries.hasValue() ? this.entries.value() : undefined),
-    computation: (entries, previous) => entries ?? previous?.value,
-  });
+  private readonly shownEntries = lastLoadedValue(this.entries);
 
   protected readonly entriesLoaded = computed(() => this.shownEntries() !== undefined);
   protected readonly entriesStale = computed(() => this.entries.isLoading());
   protected readonly realized = computed(() => this.shownEntries()?.realized ?? []);
   protected readonly planned = computed(() => this.shownEntries()?.planned ?? []);
-  protected readonly plannedTotal = computed(() =>
-    this.planned().reduce((sum, expense) => sum + expense.amount, 0),
-  );
+  protected readonly plannedTotal = computed(() => totalAmount(this.planned()));
 
   protected readonly allEntries = computed(() => [...this.realized(), ...this.planned()]);
   protected readonly categories = computed(() => categoriesOf(this.allEntries()));
@@ -210,15 +189,7 @@ export class InvoicesPage {
     if (open === this.isOpen(section)) {
       return;
     }
-    this.openSections.update((current) => {
-      const next = new Set(current);
-      if (open) {
-        next.add(section);
-      } else {
-        next.delete(section);
-      }
-      return next;
-    });
+    this.openSections.update((current) => withMember(current, section, open));
   }
 
   private readonly selectedIds = linkedSignal<string | null, ReadonlySet<string>>({
@@ -228,24 +199,14 @@ export class InvoicesPage {
   protected readonly selectedExpenses = computed(() =>
     this.allEntries().filter(({ id }) => this.selectedIds().has(id)),
   );
-  protected readonly selectedTotal = computed(() =>
-    this.selectedExpenses().reduce((sum, { amount }) => sum + amount, 0),
-  );
+  protected readonly selectedTotal = computed(() => totalAmount(this.selectedExpenses()));
 
   protected isSelected(expense: Expense): boolean {
     return this.selectedIds().has(expense.id);
   }
 
   protected setSelected(expense: Expense, selected: boolean): void {
-    this.selectedIds.update((current) => {
-      const next = new Set(current);
-      if (selected) {
-        next.add(expense.id);
-      } else {
-        next.delete(expense.id);
-      }
-      return next;
-    });
+    this.selectedIds.update((current) => withMember(current, expense.id, selected));
   }
 
   protected clearSelection(): void {
@@ -287,16 +248,10 @@ export class InvoicesPage {
   }
 
   protected confirmDelete(expense: Expense): void {
-    const installment = expense.installment;
-    this.confirmDialog().open({
-      title: 'Excluir gasto?',
-      message: installment
-        ? `"${expense.name}" e as ${installment.count} parcelas da compra serão excluídos.`
-        : `"${expense.name}" será excluído.`,
-      confirmLabel: 'Excluir',
-      runningLabel: 'Excluindo…',
-      errorMessage: 'Não foi possível excluir o gasto. Tente novamente.',
-      run: () => this.expensesApi.delete(expense).pipe(tap(() => this.dataChanges.expenseSaved())),
-    });
+    this.confirmDialog().open(
+      deleteConfirmation(expense, () =>
+        this.expensesApi.delete(expense).pipe(tap(() => this.dataChanges.expenseSaved())),
+      ),
+    );
   }
 }

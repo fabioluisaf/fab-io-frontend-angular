@@ -10,6 +10,14 @@ export interface PaymentMethod {
   usageCount: number;
 }
 
+export function isCreditCard({ paymentType }: PaymentMethod): boolean {
+  return paymentType === 'CREDITO';
+}
+
+export function mostUsedFirst(methods: readonly PaymentMethod[]): PaymentMethod[] {
+  return [...methods].sort((a, b) => b.usageCount - a.usageCount);
+}
+
 export interface NewPaymentMethod {
   paymentType: PaymentType;
   institutionId: string;

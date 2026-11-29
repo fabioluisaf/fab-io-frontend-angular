@@ -19,6 +19,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { centsFromInput, moveCaretToEnd } from '../amount-input';
 import { PlannedGroup, PlannedGroupItem } from '../planned-group';
 import { PlannedGroupsApi } from '../planned-groups-api';
+import { valueOr } from '../../shared/resource-value';
 
 const MAX_TEXT_LENGTH = 255;
 
@@ -81,9 +82,7 @@ export class GroupForm {
   protected readonly editing = computed(() => this.group() !== null);
 
   private readonly categories = rxResource({ stream: () => this.expensesApi.listCategories() });
-  protected readonly categoryOptions = computed(() =>
-    this.categories.hasValue() ? this.categories.value() : [],
-  );
+  protected readonly categoryOptions = computed(() => valueOr(this.categories, []));
 
   protected readonly name = linkedSignal(() => this.group()?.name ?? '');
   protected readonly items = linkedSignal<DraftItem[]>(() => {

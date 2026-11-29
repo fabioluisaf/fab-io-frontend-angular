@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { provideAppLocale } from '../../core/locale';
 import { ExpenseList } from '../expense-list/expense-list';
@@ -60,6 +60,21 @@ describe('ExpensesPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     restoreDialogs();
+  });
+
+  it('should keep working when the months with expenses cannot be loaded', async () => {
+    fixture.destroy();
+    vi.spyOn(TestBed.inject(ExpensesApi), 'listPeriods').mockReturnValue(
+      throwError(() => new Error()),
+    );
+
+    const page = TestBed.createComponent(ExpensesPage);
+    await page.whenStable();
+
+    expect(page.nativeElement.querySelector('.mini-player-label')?.textContent).toContain(
+      'Total de',
+    );
+    expect(page.nativeElement.querySelectorAll('aside app-month-strip .month')).toHaveLength(1);
   });
 
   function sheet(): HTMLDialogElement {

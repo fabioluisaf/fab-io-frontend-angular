@@ -1,4 +1,4 @@
-import { Expense } from '../expenses/expense';
+import { Expense, totalAmount } from '../expenses/expense';
 import { ExpenseDay, groupByDay } from '../expenses/group-by-day';
 import { matchesText } from '../shared/text-search';
 
@@ -52,16 +52,12 @@ function oldestFirst(a: Expense, b: Expense): number {
   return (a.date ?? '').localeCompare(b.date ?? '') || byName(a, b);
 }
 
-function sumOf(expenses: readonly Expense[]): number {
-  return expenses.reduce((sum, { amount }) => sum + amount, 0);
-}
-
 function listGroup(expenses: Expense[]): EntryGroup<Expense[]> {
-  return { items: expenses, count: expenses.length, total: sumOf(expenses) };
+  return { items: expenses, count: expenses.length, total: totalAmount(expenses) };
 }
 
 function dayGroup(expenses: Expense[]): EntryGroup<ExpenseDay[]> {
-  return { items: groupByDay(expenses), count: expenses.length, total: sumOf(expenses) };
+  return { items: groupByDay(expenses), count: expenses.length, total: totalAmount(expenses) };
 }
 
 export function groupInvoiceEntries(expenses: readonly Expense[]): InvoiceGroups {

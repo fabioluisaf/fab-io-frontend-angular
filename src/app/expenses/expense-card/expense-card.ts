@@ -28,6 +28,7 @@ import { Expense, PAYMENT_TYPE_LABELS } from '../expense';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpensesApi } from '../expenses-api';
 import { todayIsoDate } from '../timeline';
+import { valueOr } from '../../shared/resource-value';
 
 let nextId = 0;
 
@@ -122,7 +123,7 @@ export class ExpenseCard {
   protected readonly installmentsFailed = computed(() => !!this.installmentParts.error());
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly installments = computed(() => {
-    const parts = this.installmentParts.hasValue() ? this.installmentParts.value() : [];
+    const parts = valueOr(this.installmentParts, []);
     const isPaid = (dueDate: string | null) => !!dueDate && dueDate <= this.today;
     const current = parts.find((part) => !isPaid(part.invoiceDueDate));
     return parts.map((part) => ({

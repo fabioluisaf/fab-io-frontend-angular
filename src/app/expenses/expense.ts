@@ -69,6 +69,10 @@ export interface Expense {
   invoiceDueDate: string | null;
 }
 
+export function totalAmount(expenses: readonly Pick<Expense, 'amount'>[]): number {
+  return expenses.reduce((sum, { amount }) => sum + amount, 0);
+}
+
 export interface TotalLine {
   id: string;
   label: string;

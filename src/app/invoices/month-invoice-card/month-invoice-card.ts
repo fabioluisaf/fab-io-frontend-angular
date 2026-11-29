@@ -5,19 +5,17 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
   LOCALE_ID,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { DataChanges } from '../../core/data-changes';
 import { ExpensesApi } from '../../expenses/expenses-api';
-import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
+import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
+import { valueOr } from '../../shared/resource-value';
+import { totalAmount } from '../../expenses/expense';
+import { cardSelection } from '../card-selection';
 import { InvoiceBrief } from '../invoice-brief/invoice-brief';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
 import { InvoicesApi } from '../invoices-api';
@@ -43,22 +41,11 @@ export class MonthInvoiceCard {
     stream: () => this.paymentMethodsApi.list(),
   });
 
-  protected readonly cards = computed(() =>
-    (this.methods.hasValue() ? this.methods.value() : [])
-      .filter(({ paymentType }) => paymentType === 'CREDITO')
-      .sort((a, b) => b.usageCount - a.usageCount),
-  );
-  protected readonly cardOptions = computed<SelectorOption[]>(() =>
-    this.cards().map(({ id, name }) => ({ value: id, label: name })),
-  );
-  protected readonly cardId = linkedSignal<PaymentMethod[], string | null>({
-    source: () => this.cards(),
-    computation: (cards, previous) =>
-      cards.find(({ id }) => id === previous?.value)?.id ?? cards[0]?.id ?? null,
-  });
-  protected readonly card = computed(
-    () => this.cards().find(({ id }) => id === this.cardId()) ?? null,
-  );
+  private readonly selection = cardSelection(() => valueOr(this.methods, []));
+  protected readonly cards = this.selection.cards;
+  protected readonly cardOptions = this.selection.options;
+  protected readonly cardId = this.selection.cardId;
+  protected readonly card = this.selection.card;
 
   private readonly invoices = rxResource({
     params: () => {
@@ -69,9 +56,7 @@ export class MonthInvoiceCard {
   });
 
   protected readonly invoicesLoaded = computed(() => this.invoices.hasValue());
-  private readonly invoiceList = computed(() =>
-    this.invoices.hasValue() ? this.invoices.value() : [],
-  );
+  private readonly invoiceList = computed(() => valueOr(this.invoices, []));
   private readonly invoiceIndex = computed(() =>
     this.invoiceList().findIndex(({ dueDate }) => dueDate.startsWith(this.period())),
   );
@@ -92,10 +77,7 @@ export class MonthInvoiceCard {
   });
 
   protected readonly plannedTotal = computed(() =>
-    (this.entries.hasValue() ? this.entries.value().planned : []).reduce(
-      (sum, { amount }) => sum + amount,
-      0,
-    ),
+    totalAmount(valueOr(this.entries, null)?.planned ?? []),
   );
   protected readonly monthLabel = computed(() => {
     const [year, month] = this.period().split('-').map(Number);

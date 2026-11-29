@@ -26,7 +26,7 @@ import {
 } from '@lucide/angular';
 import { Expense, ExpenseKind, NewExpense } from '../../expenses/expense';
 import { ExpensesApi } from '../../expenses/expenses-api';
-import { PaymentMethod } from '../../payment-methods/payment-method';
+import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { DateField } from '../../shared/date-field/date-field';
@@ -38,6 +38,7 @@ import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
+import { valueOr } from '../../shared/resource-value';
 
 const MAX_AMOUNT_DIGITS = 13;
 const MAX_INSTALLMENTS = 1000;
@@ -126,11 +127,7 @@ export class ExpenseForm {
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
 
-  protected readonly methodsByUsage = computed(() =>
-    this.methods.hasValue()
-      ? [...this.methods.value()].sort((a, b) => b.usageCount - a.usageCount)
-      : [],
-  );
+  protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
   protected readonly methodsFailed = computed(() => this.methods.status() === 'error');
   protected readonly methodId = linkedSignal<
     { methods: PaymentMethod[]; preferred: string | null },
@@ -138,7 +135,7 @@ export class ExpenseForm {
   >({
     source: () => ({
       methods: this.methodsByUsage(),
-      preferred: this.original.hasValue() ? this.original.value().paymentMethodId : null,
+      preferred: valueOr(this.original, null)?.paymentMethodId ?? null,
     }),
     computation: ({ methods, preferred }, previous) => {
       const available = (id: string | null | undefined) =>
@@ -156,11 +153,9 @@ export class ExpenseForm {
     () => this.methodsByUsage().find(({ id }) => id === this.methodId()) ?? null,
   );
   protected readonly allCategories = computed(() =>
-    this.categories.hasValue()
-      ? [...this.categories.value()].sort((a, b) =>
-          a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }),
-        )
-      : [],
+    [...valueOr(this.categories, [])].sort((a, b) =>
+      a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }),
+    ),
   );
 
   protected readonly suggestedCategories = computed(() =>
@@ -177,7 +172,7 @@ export class ExpenseForm {
   );
   protected readonly visibleMethods = computed(() =>
     this.editingPurchase() || this.effectiveInstallments() > 1
-      ? this.methodsByUsage().filter(({ paymentType }) => paymentType === 'CREDITO')
+      ? this.methodsByUsage().filter(isCreditCard)
       : this.methodsByUsage(),
   );
   protected readonly dateOptional = computed(

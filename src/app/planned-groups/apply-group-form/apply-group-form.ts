@@ -16,7 +16,7 @@ import {
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideCalendar, LucideCreditCard } from '@lucide/angular';
 import { todayIsoDate } from '../../expenses/timeline';
-import { PaymentMethod } from '../../payment-methods/payment-method';
+import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { DateField } from '../../shared/date-field/date-field';
@@ -27,6 +27,7 @@ import {
 import { centsFromInput, moveCaretToEnd } from '../amount-input';
 import { PlannedGroup } from '../planned-group';
 import { PlannedGroupsApi } from '../planned-groups-api';
+import { valueOr } from '../../shared/resource-value';
 
 export type ApplyDestination = 'invoice' | 'date';
 
@@ -76,12 +77,8 @@ export class ApplyGroupForm {
   protected readonly failed = signal(false);
 
   protected readonly visibleMethods = computed(() => {
-    const methods = this.methods.hasValue()
-      ? [...this.methods.value()].sort((a, b) => b.usageCount - a.usageCount)
-      : [];
-    return this.destination() === 'invoice'
-      ? methods.filter(({ paymentType }) => paymentType === 'CREDITO')
-      : methods;
+    const methods = mostUsedFirst(valueOr(this.methods, []));
+    return this.destination() === 'invoice' ? methods.filter(isCreditCard) : methods;
   });
   protected readonly methodId = linkedSignal<PaymentMethod[], string | null>({
     source: () => this.visibleMethods(),

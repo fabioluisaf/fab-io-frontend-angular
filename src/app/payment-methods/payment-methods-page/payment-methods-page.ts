@@ -21,6 +21,7 @@ import { SwipeActions } from '../../shared/swipe-actions/swipe-actions';
 import { PaymentMethod } from '../payment-method';
 import { PaymentMethodCard } from '../payment-method-card/payment-method-card';
 import { PaymentMethodsApi } from '../payment-methods-api';
+import { valueOr } from '../../shared/resource-value';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const REVEAL_DWELL_MS = 250;
@@ -53,7 +54,7 @@ export class PaymentMethodsPage {
   protected readonly expanded = signal(false);
   protected readonly animating = signal(false);
 
-  private readonly loaded = computed(() => (this.methods.hasValue() ? this.methods.value() : []));
+  private readonly loaded = computed(() => valueOr(this.methods, []));
   protected readonly principal = computed(() => {
     const methods = this.loaded();
     if (methods.length === 0) {
