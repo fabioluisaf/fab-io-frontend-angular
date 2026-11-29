@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+- Precisa da API 2.3.0.
+- O app pode ser instalado no celular e no computador (PWA), com ícone próprio. A instalação e o uso offline exigem HTTPS, como no endereço `.ts.net`.
+- Leitura offline: sem conexão com o servidor, o app mostra os últimos dados vistos no aparelho e avisa quando foi a última atualização. Quando a conexão volta, ele se atualiza sozinho. Criar gastos fica bloqueado enquanto está offline.
+- Configurações com a seção da conta: ID do usuário com botão de copiar, compartilhamento dos gastos com outras pessoas (só ver ou ver e editar) e troca entre a própria conta e as compartilhadas.
+- Aviso no topo ao ver os gastos de outra pessoa; em conta só de leitura, o botão de criar fica bloqueado.
+
 ## 2.3.1
 - Correção no Safari (iPhone, iPad e Mac): as abas Faturas e Métodos de pagamento não abriam porque a animação de troca de tela travava a página. Nesses navegadores a troca agora é direta, sem animação; no Chrome, Edge e Android continua igual.
 
