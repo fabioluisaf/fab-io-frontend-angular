@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0
+- Precisa da API 2.5.0.
+- Planejamento reúne em Planejados os gastos únicos e os recorrentes, por data (com o total de cada mês e os recorrentes dos próximos 12 meses) ou por grupo. O topo mostra o total dos próximos 30 dias e o custo mensal dos recorrentes. `/gastos/planejados` agora leva ao Planejamento, onde a busca e os filtros da tela de Gastos não se aplicam.
+- Grupos com nome livre para organizar gastos planejados avulsos e recorrentes, com o total por mês e o total dos gastos únicos.
+- Planejar (antes Recorrente) cria gastos que acontecem uma vez ou se repetem por semana, mês ou ano. O semanal aceita vários dias, como quarta e sábado, ou segunda a sexta a cada 3 semanas, e avisa quando a primeira vez cai em outra data.
+- Tornar um grupo planejado recorrente permite escolher a repetição e os dias, e mantém o nome do grupo no Planejamento.
+- Os cards de recorrentes mostram a descrição, os dias da semana e a data de fim. A Previsão mostra as descrições e também lista os gastos planejados uma vez.
+- A tela de Gastos mostra só os realizados, com a busca por nome sempre visível no lugar do seletor e do botão de busca.
+- Mais contraste no ícone de "Outra cor" no cadastro de instituição, e avisos do Sonar resolvidos.
+
 ## 2.6.0
 - Precisa da API 2.4.0.
 - Planejamento, nova tela na barra, com Recorrentes e Previsão. Um número no ícone mostra quantos recorrentes esperam uma ação.
