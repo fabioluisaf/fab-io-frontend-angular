@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.2
+- Painéis (Configurações, Criar, Totais e edição): ao rolar, o conteúdo some aos poucos no topo em vez de ser cortado, abaixo da alça ou do cabeçalho fixo. A alça não aparece mais com contorno ao abrir; pelo teclado, o contorno continua.
+- App instalado no iPhone: volta a barra de status que mantém o desfoque do iOS no topo, com os 12px a mais da 2.5.1 e uma faixa sempre escura atrás do relógio. Quem reinstalou o app com a 2.5.1 precisa remover o ícone e adicioná-lo de novo.
+- Correção: a tela de Gastos não quebra mais quando a busca dos meses falha.
+- Refatoração interna: lógica dos formulários, datas, valores, armazenamento e estilos repetidos em código compartilhado.
+
 ## 2.5.1
 - App instalado no iPhone: o conteúdo fica 12px mais baixo, e a barra de status padrão com uma faixa sólida no topo busca evitar o desfoque do iOS sobre a barra de Gastos. Para a nova barra de status valer, é preciso remover o ícone e adicionar o app de novo à Tela de Início.
 
