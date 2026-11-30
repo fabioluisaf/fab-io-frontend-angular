@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LucideTrash2, LucideUserPlus } from '@lucide/angular';
+import { LucideTrash, LucideUserPlus } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { AccountService } from '../../core/account';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
@@ -20,7 +20,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 @Component({
   selector: 'app-sharing-section',
-  imports: [ConfirmDialog, LucideTrash2, LucideUserPlus],
+  imports: [ConfirmDialog, LucideTrash, LucideUserPlus],
   templateUrl: './sharing-section.html',
   styleUrl: './sharing-section.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

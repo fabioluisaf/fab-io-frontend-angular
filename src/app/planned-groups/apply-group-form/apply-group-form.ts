@@ -96,29 +96,38 @@ export class ApplyGroupForm {
   );
 
   protected readonly errors = computed(() => ({
-    method: this.methodId()
-      ? null
-      : this.destination() === 'invoice'
-        ? 'Cadastre um cartão de crédito para lançar numa fatura.'
-        : 'Escolha o método de pagamento.',
-    target:
-      this.destination() === 'invoice'
-        ? this.invoiceMonth()
-          ? null
-          : 'Escolha o mês da fatura.'
-        : this.date()
-          ? null
-          : 'Escolha a data.',
-    items:
-      this.selectedCount() === 0
-        ? 'Marque pelo menos um gasto.'
-        : this.review().some(({ selected, amountCents }) => selected && amountCents === 0)
-          ? 'Informe o valor dos gastos marcados.'
-          : null,
+    method: this.methodError(),
+    target: this.targetError(),
+    items: this.itemsError(),
   }));
 
   protected errorFor(field: 'method' | 'target' | 'items'): string | null {
     return this.submission.submitted() ? this.errors()[field] : null;
+  }
+
+  private methodError(): string | null {
+    if (this.methodId()) {
+      return null;
+    }
+    return this.destination() === 'invoice'
+      ? 'Cadastre um cartão de crédito para lançar numa fatura.'
+      : 'Escolha o método de pagamento.';
+  }
+
+  private targetError(): string | null {
+    if (this.destination() === 'invoice') {
+      return this.invoiceMonth() ? null : 'Escolha o mês da fatura.';
+    }
+    return this.date() ? null : 'Escolha a data.';
+  }
+
+  private itemsError(): string | null {
+    if (this.selectedCount() === 0) {
+      return 'Marque pelo menos um gasto.';
+    }
+    return this.review().some(({ selected, amountCents }) => selected && amountCents === 0)
+      ? 'Informe o valor dos gastos marcados.'
+      : null;
   }
 
   protected toggleItem(index: number, selected: boolean): void {

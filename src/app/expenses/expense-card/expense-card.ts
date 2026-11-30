@@ -21,7 +21,7 @@ import {
   LucideCircleDot,
   LucideCopy,
   LucidePencil,
-  LucideTrash2,
+  LucideTrash,
   LucideZap,
 } from '@lucide/angular';
 import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-actions';
@@ -65,7 +65,7 @@ function isCut(element: HTMLElement | null): boolean {
     LucideCircleDot,
     LucideCopy,
     LucidePencil,
-    LucideTrash2,
+    LucideTrash,
     LucideZap,
     SwipeAction,
     SwipeActions,

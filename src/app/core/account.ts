@@ -70,7 +70,7 @@ export class AccountService {
 
   select(accountId: string): void {
     const user = this.userState();
-    const next = user && accountId === user.id ? null : accountId;
+    const next = accountId === user?.id ? null : accountId;
     if (next === this.activeAccount.id()) {
       return;
     }

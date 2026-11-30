@@ -34,22 +34,30 @@ export function hexToHsv(hex: string): Hsv {
   };
 }
 
+function sectorChannels(sector: number, chroma: number, second: number): number[] {
+  if (sector < 1) {
+    return [chroma, second, 0];
+  }
+  if (sector < 2) {
+    return [second, chroma, 0];
+  }
+  if (sector < 3) {
+    return [0, chroma, second];
+  }
+  if (sector < 4) {
+    return [0, second, chroma];
+  }
+  if (sector < 5) {
+    return [second, 0, chroma];
+  }
+  return [chroma, 0, second];
+}
+
 export function hsvToHex({ hue, saturation, value }: Hsv): string {
   const chroma = value * saturation;
   const sector = (hue % 360) / 60;
   const second = chroma * (1 - Math.abs((sector % 2) - 1));
-  const [red, green, blue] =
-    sector < 1
-      ? [chroma, second, 0]
-      : sector < 2
-        ? [second, chroma, 0]
-        : sector < 3
-          ? [0, chroma, second]
-          : sector < 4
-            ? [0, second, chroma]
-            : sector < 5
-              ? [second, 0, chroma]
-              : [chroma, 0, second];
+  const [red, green, blue] = sectorChannels(sector, chroma, second);
   const offset = value - chroma;
   return `#${[red, green, blue]
     .map((channel) =>

@@ -16,9 +16,6 @@
     ),
     color-mix(in srgb, var(--card-color) 12%, var(--color-surface));
   box-shadow: var(--shadow-floating);
-}
-
-.summary {
   animation: summary-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 

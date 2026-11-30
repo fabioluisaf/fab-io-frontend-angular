@@ -254,7 +254,7 @@ export class ExpenseList {
       view.scrollY + view.innerHeight >= this.document.documentElement.scrollHeight - 1 &&
       !this.hasOlder();
     const safeAreaTop =
-      parseFloat(view.getComputedStyle(this.document.documentElement).scrollPaddingTop) || 0;
+      Number.parseFloat(view.getComputedStyle(this.document.documentElement).scrollPaddingTop) || 0;
     const activeLine = ACTIVE_LINE_PX + safeAreaTop;
     let index = this.dayElements().findIndex(
       ({ nativeElement }) => nativeElement.getBoundingClientRect().bottom > activeLine,

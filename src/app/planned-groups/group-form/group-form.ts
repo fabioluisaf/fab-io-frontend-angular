@@ -11,7 +11,7 @@ import {
   output,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideCopy, LucidePlus, LucideTrash2 } from '@lucide/angular';
+import { LucideCopy, LucidePlus, LucideTrash } from '@lucide/angular';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { centsFormatter, centsFromInput, moveCaretToEnd, toCents } from '../../shared/amount-input';
 import { PlannedGroup, PlannedGroupItem } from '../planned-group';
@@ -55,7 +55,7 @@ function emptyItem(): DraftItem {
 
 @Component({
   selector: 'app-group-form',
-  imports: [LucideCopy, LucidePlus, LucideTrash2],
+  imports: [LucideCopy, LucidePlus, LucideTrash],
   templateUrl: './group-form.html',
   styleUrl: './group-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

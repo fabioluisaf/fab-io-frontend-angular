@@ -123,8 +123,7 @@ export class RecurringForm {
   private readonly scheduleChanged = computed(() => {
     const recurring = this.recurring();
     return (
-      !recurring ||
-      recurring.frequency !== this.frequency() ||
+      recurring?.frequency !== this.frequency() ||
       recurring.interval !== this.interval() ||
       this.start() !== this.initialStart()
     );
