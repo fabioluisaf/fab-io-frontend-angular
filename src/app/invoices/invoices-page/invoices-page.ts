@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
+import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,35 +10,35 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideChevronDown, LucideSearch } from '@lucide/angular';
+import { LucideSearch } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
-import { DayLabelPipe } from '../../expenses/day-label-pipe';
+import { CategoryChips } from '../../expenses/category-chips/category-chips';
 import { Expense, totalAmount } from '../../expenses/expense';
-import { ExpenseCard } from '../../expenses/expense-card/expense-card';
+import {
+  categoriesOf,
+  entryTotals,
+  expenseSections,
+  filterEntries,
+  isFiltering,
+} from '../../expenses/expense-groups';
+import { ExpenseSections } from '../../expenses/expense-sections/expense-sections';
+import { expenseSelection } from '../../expenses/expense-selection';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { deleteConfirmation } from '../../expenses/delete-confirmation';
+import { SelectionTotal } from '../../expenses/selection-total/selection-total';
 import { realizeConfirmation } from '../../expenses/realize-confirmation';
 import { todayIsoDate } from '../../shared/iso-date';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-import { DragScroll } from '../../shared/drag-scroll';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
-import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
 import { lastLoadedValue, valueOr } from '../../shared/resource-value';
 import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
 import { MonthStrip } from '../../shared/month-strip/month-strip';
 import { cardSelection } from '../card-selection';
 import { currentInvoice, Invoice } from '../invoice';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
-import {
-  categoriesOf,
-  entryTotals,
-  filterEntries,
-  groupInvoiceEntries,
-  isFiltering,
-} from '../invoice-entries';
 import { InvoicesApi } from '../invoices-api';
 import { textValue } from '../../shared/input-value';
 
@@ -47,40 +47,24 @@ interface CardInvoices {
   invoices: Invoice[] | undefined;
 }
 
-function withMember<T>(set: ReadonlySet<T>, member: T, present: boolean): ReadonlySet<T> {
-  const next = new Set(set);
-  if (present) {
-    next.add(member);
-  } else {
-    next.delete(member);
-  }
-  return next;
-}
-
-type SectionKey = 'installments' | 'undated' | 'plannedDays' | 'realizedDays';
-
 @Component({
   selector: 'app-invoices-page',
   imports: [
+    CategoryChips,
     ConfirmDialog,
-    CurrencyPipe,
-    DayLabelPipe,
-    DragScroll,
-    ExpenseCard,
+    ExpenseSections,
     FilteredTotal,
-    HorizontalWheelScroll,
     InvoiceSummary,
-    LucideChevronDown,
     LucideSearch,
-    NgOptimizedImage,
-    NgTemplateOutlet,
     MonthStrip,
+    NgOptimizedImage,
     SegmentedSelector,
+    SelectionTotal,
   ],
   templateUrl: './invoices-page.html',
   styleUrl: './invoices-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.selecting]': 'selectedExpenses().length > 0' },
+  host: { '[class.selecting]': 'selectedExpenses.count() > 0' },
 })
 export class InvoicesPage {
   protected readonly textValue = textValue;
@@ -178,42 +162,10 @@ export class InvoicesPage {
     filterEntries(this.allEntries(), this.entryFilter()),
   );
   protected readonly filteredTotals = computed(() => entryTotals(this.filteredEntries()));
-  protected readonly groups = computed(() => groupInvoiceEntries(this.filteredEntries()));
+  protected readonly sections = computed(() => expenseSections(this.filteredEntries()));
 
-  private readonly openSections = signal<ReadonlySet<SectionKey>>(new Set());
-
-  protected isOpen(section: SectionKey): boolean {
-    return this.openSections().has(section);
-  }
-
-  protected sectionToggled(section: SectionKey, event: Event): void {
-    const open = (event.target as HTMLDetailsElement).open;
-    if (open === this.isOpen(section)) {
-      return;
-    }
-    this.openSections.update((current) => withMember(current, section, open));
-  }
-
-  private readonly selectedIds = linkedSignal<string | null, ReadonlySet<string>>({
-    source: () => this.invoiceId(),
-    computation: () => new Set<string>(),
-  });
-  protected readonly selectedExpenses = computed(() =>
-    this.allEntries().filter(({ id }) => this.selectedIds().has(id)),
-  );
-  protected readonly selectedTotal = computed(() => totalAmount(this.selectedExpenses()));
-
-  protected isSelected(expense: Expense): boolean {
-    return this.selectedIds().has(expense.id);
-  }
-
-  protected setSelected(expense: Expense, selected: boolean): void {
-    this.selectedIds.update((current) => withMember(current, expense.id, selected));
-  }
-
-  protected clearSelection(): void {
-    this.selectedIds.set(new Set());
-  }
+  protected readonly openSections = signal<ReadonlySet<string>>(new Set());
+  protected readonly selectedExpenses = expenseSelection(this.allEntries, this.invoiceId);
 
   protected toggleCategory(category: string): void {
     this.chosenCategories.update((current) =>

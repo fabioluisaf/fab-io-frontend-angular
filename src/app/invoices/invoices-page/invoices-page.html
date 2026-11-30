@@ -71,20 +71,11 @@
               />
             </label>
             @if (categories().length > 1) {
-              <ul class="category-chips" role="list" appHorizontalWheelScroll appDragScroll>
-                @for (category of categories(); track category) {
-                  <li>
-                    <button
-                      type="button"
-                      class="category-chip"
-                      [attr.aria-pressed]="selectedCategories().includes(category)"
-                      (click)="toggleCategory(category)"
-                    >
-                      {{ category }}
-                    </button>
-                  </li>
-                }
-              </ul>
+              <app-category-chips
+                [categories]="categories()"
+                [selected]="selectedCategories()"
+                (toggled)="toggleCategory($event)"
+              />
             }
             @if (filtering()) {
               <app-filtered-total
@@ -99,130 +90,28 @@
           @if (filteredEntries().length === 0) {
             <p class="status">Nenhum gasto encontrado.</p>
           }
-          @let entryGroups = groups();
-          @if (entryGroups.installments.count > 0) {
-            <ng-container
-              [ngTemplateOutlet]="listSection"
-              [ngTemplateOutletContext]="{
-                $implicit: entryGroups.installments,
-                title: 'Parcelas',
-                key: 'installments',
-              }"
-            />
-          }
-          @if (entryGroups.undated.count > 0) {
-            <ng-container
-              [ngTemplateOutlet]="listSection"
-              [ngTemplateOutletContext]="{
-                $implicit: entryGroups.undated,
-                title: 'Planejados sem data',
-                key: 'undated',
-              }"
-            />
-          }
-          @if (entryGroups.plannedDays.count > 0) {
-            <ng-container
-              [ngTemplateOutlet]="daySection"
-              [ngTemplateOutletContext]="{
-                $implicit: entryGroups.plannedDays,
-                title: 'Planejados com data',
-                key: 'plannedDays',
-              }"
-            />
-          }
-          @if (entryGroups.realizedDays.count > 0) {
-            <ng-container
-              [ngTemplateOutlet]="daySection"
-              [ngTemplateOutletContext]="{
-                $implicit: entryGroups.realizedDays,
-                title: 'Realizados',
-                key: 'realizedDays',
-              }"
-            />
-          }
+          <app-expense-sections
+            [sections]="sections()"
+            [(openSections)]="openSections"
+            [(selectedIds)]="selectedExpenses.ids"
+            (editRequested)="editRequests.editExpense($event)"
+            (copyRequested)="editRequests.copyExpense($event)"
+            (realizeRequested)="confirmRealize($event)"
+            (deleteRequested)="confirmDelete($event)"
+          />
         }
       </div>
     }
   }
 }
 
-<ng-template #sectionTitle let-group let-title="title">
-  <summary class="entries-title">
-    <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
-    <span class="entries-name">{{ title }}</span>
-    <span class="entries-total">{{ group.total | currency }}</span>
-    <span class="entries-count">{{ group.count }}</span>
-  </summary>
-</ng-template>
-
-<ng-template #listSection let-group let-title="title" let-key="key">
-  <details class="entries" [open]="isOpen(key)" (toggle)="sectionToggled(key, $event)">
-    <ng-container
-      [ngTemplateOutlet]="sectionTitle"
-      [ngTemplateOutletContext]="{ $implicit: group, title }"
-    />
-    <ul class="entry-list" role="list">
-      @for (expense of group.items; track expense.id) {
-        <li>
-          <ng-container
-            [ngTemplateOutlet]="entryCard"
-            [ngTemplateOutletContext]="{ $implicit: expense }"
-          />
-        </li>
-      }
-    </ul>
-  </details>
-</ng-template>
-
-<ng-template #daySection let-group let-title="title" let-key="key">
-  <details class="entries" [open]="isOpen(key)" (toggle)="sectionToggled(key, $event)">
-    <ng-container
-      [ngTemplateOutlet]="sectionTitle"
-      [ngTemplateOutletContext]="{ $implicit: group, title }"
-    />
-    @for (day of group.items; track day.key) {
-      <section class="day" [attr.aria-label]="day.date | dayLabel">
-        <h3 class="day-label">{{ day.date | dayLabel }}</h3>
-        <ul class="entry-list" role="list">
-          @for (expense of day.expenses; track expense.id) {
-            <li>
-              <ng-container
-                [ngTemplateOutlet]="entryCard"
-                [ngTemplateOutletContext]="{ $implicit: expense }"
-              />
-            </li>
-          }
-        </ul>
-      </section>
-    }
-  </details>
-</ng-template>
-
-<ng-template #entryCard let-expense>
-  <app-expense-card
-    invoiceView
-    selectable
-    [expense]="expense"
-    [selected]="isSelected(expense)"
-    (selectedChange)="setSelected(expense, $event)"
-    (editRequested)="editRequests.editExpense(expense)"
-    (copyRequested)="editRequests.copyExpense(expense)"
-    (realizeRequested)="confirmRealize(expense)"
-    (deleteRequested)="confirmDelete(expense)"
+@if (selectedExpenses.count(); as count) {
+  <app-selection-total
+    class="selection"
+    [count]="count"
+    [total]="selectedExpenses.total()"
+    (cleared)="selectedExpenses.clear()"
   />
-</ng-template>
-
-@if (selectedExpenses().length > 0) {
-  <section class="selection" aria-label="Gastos selecionados">
-    <p class="selection-text" aria-live="polite">
-      <span class="selection-label">
-        {{ selectedExpenses().length }}
-        {{ selectedExpenses().length === 1 ? 'selecionado' : 'selecionados' }}
-      </span>
-      <span class="selection-total">{{ selectedTotal() | currency }}</span>
-    </p>
-    <button type="button" class="selection-clear" (click)="clearSelection()">Limpar</button>
-  </section>
 }
 
 <app-confirm-dialog />

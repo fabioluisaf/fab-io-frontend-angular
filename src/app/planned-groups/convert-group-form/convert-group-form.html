@@ -1,0 +1,71 @@
+<form class="form" novalidate (submit)="save($event)">
+  <p class="field-hint">
+    Cada item passa a se repetir todo mês. Depois, dá para mudar a repetição, o método e o valor de
+    cada um em Planejamento.
+  </p>
+
+  <div class="field">
+    <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
+    <app-payment-method-picker
+      [methods]="methodsByUsage()"
+      [value]="methodId()"
+      [labelledBy]="id + '-metodo'"
+      (valueChange)="methodId.set($event)"
+    />
+  </div>
+
+  <ul class="items" role="list">
+    @for (item of items(); track item.key) {
+      <li class="item">
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="item.selected"
+            [disabled]="item.amount <= 0"
+            (change)="change(item.key, { selected: checkedValue($event) })"
+          />
+          <span class="item-name">{{ item.name }}</span>
+          <strong>{{ item.amount | currency }}</strong>
+        </label>
+        @if (item.selected) {
+          <app-date-field
+            label="Primeira data"
+            [value]="item.date"
+            (valueChange)="change(item.key, { date: $event })"
+          />
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="item.estimated"
+              (change)="change(item.key, { estimated: checkedValue($event) })"
+            />
+            <span>O valor muda (confirmar a cada mês)</span>
+          </label>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (canDeleteGroup()) {
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="deleteGroup()"
+        (change)="deleteGroup.set(checkedValue($event))"
+      />
+      <span>Excluir o grupo depois</span>
+    </label>
+  }
+
+  @if (submission.failed()) {
+    <p class="form-error" role="alert">Não foi possível transformar o grupo. Tente de novo.</p>
+  }
+
+  <button
+    type="submit"
+    class="primary-button"
+    [disabled]="submission.saving() || selected().length === 0 || !methodId()"
+  >
+    {{ submission.saving() ? 'Salvando…' : 'Tornar recorrentes (' + selected().length + ')' }}
+  </button>
+</form>

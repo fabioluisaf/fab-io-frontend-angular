@@ -7,47 +7,6 @@
   color: var(--color-text-muted);
 }
 
-.amount {
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  padding-block: 0.5rem 0.25rem;
-}
-
-.amount-input {
-  box-sizing: border-box;
-  inline-size: 100%;
-  padding: 0.25rem 0;
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: calc(2.5rem * var(--font-scale));
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-align: center;
-  transition: border-color var(--motion-duration-fast) ease;
-}
-
-.amount-input:focus-visible {
-  outline: none;
-  border-block-end-color: var(--color-primary);
-}
-
-.amount-input[aria-invalid='true'] {
-  border-block-end-color: var(--color-danger);
-}
-
-.amount-detail {
-  min-block-size: 1.25rem;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: calc(0.875rem * var(--font-scale));
-  font-variant-numeric: tabular-nums;
-}
-
 .choices {
   --selector-background: var(--color-surface-alt);
   --selector-border: var(--color-border);
@@ -59,69 +18,6 @@
   flex-shrink: 0;
   inline-size: 1.125rem;
   block-size: 1.125rem;
-}
-
-.categories {
-  display: flex;
-  gap: 0.5rem;
-  margin-inline: -1.25rem;
-  padding: 0.125rem 1.25rem 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.categories::-webkit-scrollbar {
-  display: none;
-}
-
-.categories .chip {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.stepper {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  padding: 0.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  background-color: var(--color-surface-alt);
-}
-
-.stepper-button {
-  display: grid;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: 9999px;
-  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
-  color: var(--color-primary);
-  cursor: pointer;
-}
-
-.stepper-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.stepper-button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.stepper-button svg {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-}
-
-.stepper-value {
-  font-size: calc(1rem * var(--font-scale));
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  text-align: center;
 }
 
 .field-hint:empty {
@@ -211,10 +107,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .parcels-toggle {
-    transition: none;
-  }
-
-  .amount-input {
     transition: none;
   }
 }

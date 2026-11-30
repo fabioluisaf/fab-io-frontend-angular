@@ -1,11 +1,12 @@
 import { Injectable, signal } from '@angular/core';
 import { Expense } from '../expenses/expense';
-import { PaymentMethod } from '../payment-methods/payment-method';
+import { Recurring, RecurringSuggestion } from '../recurring/recurring';
 
 export type EditRequest =
   | { kind: 'expense'; expense: Expense }
   | { kind: 'copy-expense'; expense: Expense }
-  | { kind: 'payment-method'; method: PaymentMethod };
+  | { kind: 'recurring'; recurring: Recurring }
+  | { kind: 'new-recurring'; suggestion: RecurringSuggestion | null };
 
 @Injectable({ providedIn: 'root' })
 export class EditRequests {
@@ -21,8 +22,12 @@ export class EditRequests {
     this.pending.set({ kind: 'copy-expense', expense });
   }
 
-  editPaymentMethod(method: PaymentMethod): void {
-    this.pending.set({ kind: 'payment-method', method });
+  editRecurring(recurring: Recurring): void {
+    this.pending.set({ kind: 'recurring', recurring });
+  }
+
+  newRecurring(suggestion: RecurringSuggestion | null = null): void {
+    this.pending.set({ kind: 'new-recurring', suggestion });
   }
 
   consume(): void {

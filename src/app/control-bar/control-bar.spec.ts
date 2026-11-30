@@ -17,7 +17,7 @@ describe('ControlBar', () => {
 
     expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
       'Gastos',
-      'Métodos de pagamento',
+      'Planejamento',
       'Criar',
       'Faturas',
       'Configurações',
@@ -43,15 +43,24 @@ describe('ControlBar', () => {
     expect(host.hasAttribute('inert')).toBe(false);
   });
 
+  it('should show how many recurring dates need the user', () => {
+    const fixture = TestBed.createComponent(ControlBar);
+    fixture.detectChanges();
+    const planning: HTMLElement = fixture.nativeElement.querySelector('[href="/planejamento"]');
+    expect(planning.querySelector('.badge')).toBeNull();
+
+    fixture.componentRef.setInput('pendingCount', 2);
+    fixture.detectChanges();
+    expect(planning.querySelector('.badge')?.textContent).toBe('2');
+    expect(planning.getAttribute('aria-label')).toBe('Planejamento, 2 para resolver');
+  });
+
   it('should navigate to the sections and keep the actions as buttons', () => {
     const fixture = TestBed.createComponent(ControlBar);
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('a[aria-label="Gastos"]')?.getAttribute('href')).toBe('/gastos');
-    expect(
-      element.querySelector('a[aria-label="Métodos de pagamento"]')?.getAttribute('href'),
-    ).toBe('/metodos-pagamento');
     expect(element.querySelector('a[aria-label="Faturas"]')?.getAttribute('href')).toBe('/faturas');
     expect(
       [...element.querySelectorAll<HTMLButtonElement>('button.control')].map(

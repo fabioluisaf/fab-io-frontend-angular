@@ -12,6 +12,7 @@ import {
   LucideLandmark,
   LucideLayers,
   LucideReceiptText,
+  LucideRepeat,
   LucideWalletCards,
 } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
@@ -23,16 +24,18 @@ import {
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { GroupsPanel } from '../../planned-groups/groups-panel/groups-panel';
+import { RecurringForm } from '../../recurring/recurring-form/recurring-form';
 import { ExpenseForm } from '../expense-form/expense-form';
 import { InstitutionForm } from '../institution-form/institution-form';
 import { PaymentMethodForm } from '../payment-method-form/payment-method-form';
 
-export type CreationTab = 'expense' | 'payment-method' | 'institution' | 'group';
+export type CreationTab = 'expense' | 'recurring' | 'payment-method' | 'institution' | 'group';
 
 const EDIT_TITLES: Readonly<Record<EditRequest['kind'], string>> = {
   expense: 'Editar gasto',
   'copy-expense': 'Copiar gasto',
-  'payment-method': 'Editar método',
+  recurring: 'Editar recorrente',
+  'new-recurring': 'Novo recorrente',
 };
 
 @Component({
@@ -45,8 +48,10 @@ const EDIT_TITLES: Readonly<Record<EditRequest['kind'], string>> = {
     LucideLandmark,
     LucideLayers,
     LucideReceiptText,
+    LucideRepeat,
     LucideWalletCards,
     PaymentMethodForm,
+    RecurringForm,
     SegmentedSelector,
   ],
   templateUrl: './creation-sheet.html',
@@ -76,9 +81,10 @@ export class CreationSheet {
   protected readonly visited = signal<ReadonlySet<CreationTab>>(new Set());
   protected readonly tabs: SelectorOption<CreationTab>[] = [
     { value: 'expense', label: 'Gasto' },
+    { value: 'recurring', label: 'Recorrente' },
+    { value: 'group', label: 'Grupo' },
     { value: 'payment-method', label: 'Método' },
     { value: 'institution', label: 'Instituição' },
-    { value: 'group', label: 'Grupo' },
   ];
 
   constructor() {
@@ -106,7 +112,7 @@ export class CreationSheet {
     if (kind === 'expense' || kind === 'copy-expense') {
       this.dataChanges.expenseSaved();
     } else {
-      this.dataChanges.paymentMethodSaved();
+      this.dataChanges.recurringSaved();
     }
     this.sheet().close();
   }
@@ -128,6 +134,11 @@ export class CreationSheet {
 
   protected expenseSaved(): void {
     this.dataChanges.expenseSaved();
+    this.sheet().close();
+  }
+
+  protected recurringSaved(): void {
+    this.dataChanges.recurringSaved();
     this.sheet().close();
   }
 

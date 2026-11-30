@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideCalendarClock,
+  LucideChartColumn,
   LucidePlus,
   LucideReceiptText,
   LucideSettings,
-  LucideWalletCards,
 } from '@lucide/angular';
 import { SlidingIndicator } from '../shared/sliding-indicator';
 import { ControlBarState } from './control-bar-state';
@@ -16,10 +16,10 @@ import { ControlBarState } from './control-bar-state';
     RouterLink,
     RouterLinkActive,
     LucideCalendarClock,
+    LucideChartColumn,
     LucidePlus,
     LucideReceiptText,
     LucideSettings,
-    LucideWalletCards,
     SlidingIndicator,
   ],
   templateUrl: './control-bar.html',
@@ -33,6 +33,7 @@ import { ControlBarState } from './control-bar-state';
 export class ControlBar {
   protected readonly state = inject(ControlBarState);
 
+  readonly pendingCount = input(0);
   readonly createOpen = input(false);
   readonly createDisabled = input(false);
   readonly settingsOpen = input(false);

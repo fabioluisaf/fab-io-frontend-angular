@@ -6,7 +6,8 @@
   [class.dragging]="dragging()"
   [style.block-size.px]="height()"
   (close)="onClosed()"
-  (appBackdropClick)="close()"
+  (cancel)="onCancel($event)"
+  (appBackdropClick)="dismiss()"
 >
   <button
     type="button"

@@ -62,6 +62,12 @@
             {{ item.institution.name }} · {{ paymentLabel() }}
           </li>
         }
+        @if (item.autoLaunched) {
+          <li class="tag">
+            <svg lucideZap size="14" aria-hidden="true"></svg>
+            Automático
+          </li>
+        }
       </ul>
 
       @if (item.description; as description) {

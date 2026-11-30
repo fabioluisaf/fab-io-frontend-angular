@@ -4,6 +4,7 @@ import { ControlBar } from './control-bar/control-bar';
 import { AccountService } from './core/account';
 import { Connectivity } from './core/connectivity';
 import { CreationSheet } from './creation/creation-sheet/creation-sheet';
+import { RecurringStore } from './recurring/recurring-store';
 import { SettingsSheet } from './settings/settings-sheet/settings-sheet';
 import { StatusBanner } from './shared/status-banner/status-banner';
 
@@ -16,6 +17,7 @@ import { StatusBanner } from './shared/status-banner/status-banner';
       <router-outlet />
     </main>
     <app-control-bar
+      [pendingCount]="recurring.pendingCount()"
       [createOpen]="creation.isOpen()"
       [createDisabled]="createDisabled()"
       [settingsOpen]="settings.isOpen()"
@@ -40,6 +42,7 @@ import { StatusBanner } from './shared/status-banner/status-banner';
 export class App {
   private readonly accounts = inject(AccountService);
   private readonly connectivity = inject(Connectivity);
+  protected readonly recurring = inject(RecurringStore);
 
   protected readonly createDisabled = computed(
     () => !this.accounts.canEdit() || this.connectivity.offline(),

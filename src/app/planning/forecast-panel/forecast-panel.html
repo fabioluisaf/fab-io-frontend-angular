@@ -1,0 +1,92 @@
+@if (shown()) {
+  <dl class="totals">
+    <div>
+      <dt>Próximos 12 meses</dt>
+      <dd>{{ hasEstimates() ? '~' : '' }}{{ total() | currency }}</dd>
+    </div>
+    <div>
+      <dt>Média por mês</dt>
+      <dd>{{ hasEstimates() ? '~' : '' }}{{ average() | currency }}</dd>
+    </div>
+    @if (highest(); as month) {
+      <div>
+        <dt>Mês mais alto</dt>
+        <dd>{{ month.title }}</dd>
+      </div>
+    }
+  </dl>
+
+  <ul class="legend" aria-label="Legenda">
+    @for (part of parts; track part.key) {
+      <li><span class="swatch" [class]="part.key"></span>{{ part.label }}</li>
+    }
+  </ul>
+
+  <ol class="months">
+    @for (month of months(); track month.month) {
+      <li>
+        <details class="month">
+          <summary>
+            <span class="month-heading">
+              <span class="month-name">{{ month.title }}</span>
+              <strong>{{ month.estimated ? '~' : '' }}{{ month.total | currency }}</strong>
+            </span>
+            <span class="bar" aria-hidden="true">
+              @for (segment of month.segments; track segment.key) {
+                <span
+                  class="segment"
+                  [class]="segment.key"
+                  [style.flex-basis.%]="segment.share"
+                  [title]="segment.label + ': ' + (segment.amount | currency)"
+                ></span>
+              }
+            </span>
+            @for (item of month.yearly; track item.name + item.date) {
+              <span class="yearly">
+                Anual: {{ item.name }} · {{ item.estimated ? '~' : '' }}{{ item.amount | currency }}
+              </span>
+            }
+          </summary>
+
+          <table class="breakdown">
+            <tbody>
+              @for (part of parts; track part.key) {
+                <tr>
+                  <th scope="row">
+                    <span class="swatch" [class]="part.key"></span>{{ part.label }}
+                  </th>
+                  <td>{{ month[part.key] | currency }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (month.items.length > 0) {
+            <h4 class="section-title">Recorrentes previstos</h4>
+            <ul class="items" role="list">
+              @for (item of month.items; track item.name + item.date) {
+                <li>
+                  <span class="item-name">{{ item.name }}</span>
+                  <span class="item-date">{{ item.date | date: 'dd/MM' }}</span>
+                  <span>{{ item.estimated ? '~' : '' }}{{ item.amount | currency }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </details>
+      </li>
+    }
+  </ol>
+  <p class="field-hint">
+    Gastos no crédito entram no mês em que a fatura vence.
+    @if (hasEstimates()) {
+      O <strong>~</strong> indica que há valores estimados.
+    }
+  </p>
+} @else if (forecast.error()) {
+  <p class="status" role="alert">
+    Não foi possível carregar a previsão.
+    <button type="button" class="inline-retry" (click)="forecast.reload()">Tentar de novo</button>
+  </p>
+} @else {
+  <p class="status" aria-live="polite">Carregando…</p>
+}

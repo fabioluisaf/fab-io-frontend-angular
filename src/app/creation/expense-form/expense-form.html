@@ -23,31 +23,17 @@
       </p>
     </app-date-field>
 
-    <div class="amount">
-      <label class="visually-hidden" [for]="id + '-valor'">Valor</label>
-      <input
-        class="amount-input"
-        inputmode="numeric"
-        autocomplete="off"
-        [id]="id + '-valor'"
-        [value]="amountText()"
-        [attr.aria-invalid]="errorFor('amount') ? true : null"
-        [attr.aria-describedby]="id + '-valor-detalhe'"
-        (input)="onAmountInput($event)"
-        (pointerdown)="onAmountPointerDown($event)"
-        (focus)="moveCaretToEnd($event)"
-        (click)="onAmountClick($event)"
-      />
-      <p class="amount-detail" [id]="id + '-valor-detalhe'">
-        @if (errorFor('amount'); as message) {
-          <span class="field-error">{{ message }}</span>
-        } @else if (parcelsAdjusted()) {
-          em {{ effectiveInstallments() }}x com valores ajustados
-        } @else if (effectiveInstallments() > 1) {
-          em {{ effectiveInstallments() }}x de {{ installmentAmount() | currency }}
-        }
-      </p>
-    </div>
+    <app-amount-field
+      [cents]="amountCents()"
+      [error]="errorFor('amount')"
+      (centsChange)="changeAmount($event)"
+    >
+      @if (parcelsAdjusted()) {
+        em {{ effectiveInstallments() }}x com valores ajustados
+      } @else if (effectiveInstallments() > 1) {
+        em {{ effectiveInstallments() }}x de {{ installmentAmount() | currency }}
+      }
+    </app-amount-field>
 
     <app-segmented-selector
       class="choices"
@@ -184,43 +170,11 @@
       </app-date-field>
     }
 
-    <div class="field">
-      <label class="field-label" [for]="id + '-categoria'">Categoria</label>
-      <input
-        class="field-input"
-        autocomplete="off"
-        placeholder="Ex.: Casa"
-        [id]="id + '-categoria'"
-        [maxLength]="maxTextLength"
-        [value]="category()"
-        [attr.aria-invalid]="errorFor('category') ? true : null"
-        [attr.aria-describedby]="errorFor('category') ? id + '-categoria-erro' : null"
-        (input)="category.set(textValue($event))"
-      />
-      @if (errorFor('category'); as message) {
-        <p class="field-error" [id]="id + '-categoria-erro'">{{ message }}</p>
-      }
-      @if (suggestedCategories().length > 0) {
-        <div
-          class="categories"
-          role="group"
-          aria-label="Categorias já usadas"
-          appHorizontalWheelScroll
-          appDragScroll
-        >
-          @for (option of suggestedCategories(); track option) {
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="option === category()"
-              (click)="category.set(option)"
-            >
-              {{ option }}
-            </button>
-          }
-        </div>
-      }
-    </div>
+    <app-category-field
+      [value]="category()"
+      [error]="errorFor('category')"
+      (valueChange)="category.set($event)"
+    />
 
     <div class="field">
       <label class="field-label" [for]="id + '-descricao'">Descrição (opcional)</label>

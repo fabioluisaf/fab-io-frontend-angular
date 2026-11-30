@@ -31,6 +31,14 @@
               <svg lucideListPlus aria-hidden="true"></svg>
               Aplicar
             </button>
+            <button
+              type="button"
+              class="apply"
+              [attr.aria-label]="'Tornar ' + group.name + ' recorrente'"
+              (click)="show({ kind: 'convert', group })"
+            >
+              <svg lucideRepeat aria-hidden="true"></svg>
+            </button>
             <app-actions-menu
               [label]="'Ações de ' + group.name"
               (editRequested)="show({ kind: 'edit', group })"
@@ -62,6 +70,8 @@
   @for (group of viewGroups(); track group.id) {
     @if (current.kind === 'edit') {
       <app-group-form [group]="group" (saved)="onSaved()" />
+    } @else if (current.kind === 'convert') {
+      <app-convert-group-form [group]="group" (converted)="onConverted()" />
     } @else {
       <app-apply-group-form [group]="group" (applied)="onApplied()" />
     }

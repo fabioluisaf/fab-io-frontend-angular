@@ -69,6 +69,10 @@
   --payment-ted-border: #e39a8d;
   --payment-ted-hover: #583632;
   --color-focus: #a77bd0;
+  --color-chart-1: #338ced;
+  --color-chart-2: #e76624;
+  --color-chart-3: #00a888;
+  --color-chart-4: #9887ef;
   --color-disabled: #746c7d;
 }
 
@@ -134,6 +138,10 @@
   --payment-ted-border: #c87568;
   --payment-ted-hover: #f5dcd6;
   --color-focus: #663399;
+  --color-chart-1: #257de0;
+  --color-chart-2: #f47230;
+  --color-chart-3: #00b894;
+  --color-chart-4: #6a4ce2;
   --color-disabled: #b8b2c0;
 }
 
@@ -355,6 +363,65 @@ html {
   }
 }
 
+.slide-view[hidden] {
+  display: none;
+}
+
+.slide-view.forward {
+  animation: slide-view-forward 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.slide-view.back {
+  animation: slide-view-back 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes slide-view-forward {
+  from {
+    opacity: 0;
+    translate: 1.5rem 0;
+  }
+}
+
+@keyframes slide-view-back {
+  from {
+    opacity: 0;
+    translate: -1.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-view.forward,
+  .slide-view.back {
+    animation: none;
+  }
+}
+
+.back-link {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.25rem;
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-link svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.back-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .section-title {
   margin: 0 0 0.25rem;
   color: var(--color-text-muted);
@@ -501,6 +568,51 @@ textarea.field-input {
   background-color: color-mix(in srgb, var(--color-danger) 14%, transparent);
   color: var(--color-danger);
   font-size: calc(0.875rem * var(--font-scale));
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background-color: var(--color-surface-alt);
+}
+
+.stepper-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.stepper-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.stepper-button svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.stepper-value {
+  font-size: calc(1rem * var(--font-scale));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
 }
 
 .chip-row {

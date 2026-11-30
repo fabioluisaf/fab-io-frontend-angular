@@ -1,0 +1,114 @@
+<div class="top">
+  <dl class="costs">
+    <div>
+      <dt>Por mês</dt>
+      <dd>{{ yearly() / 12 | currency }}</dd>
+    </div>
+    <div>
+      <dt>Por ano</dt>
+      <dd>{{ yearly() | currency }}</dd>
+    </div>
+  </dl>
+  <button type="button" class="chip add" (click)="editRequests.newRecurring()">
+    <svg lucidePlus aria-hidden="true"></svg>
+    Novo recorrente
+  </button>
+</div>
+
+@if (store.failed()) {
+  <p class="status" role="alert">
+    Não foi possível carregar os recorrentes.
+    <button type="button" class="inline-retry" (click)="store.reload()">Tentar de novo</button>
+  </p>
+}
+
+@if (pending().length > 0) {
+  <section class="group" aria-labelledby="recorrentes-pendentes">
+    <h3 class="group-title attention" id="recorrentes-pendentes">
+      Precisa de você
+      <span class="count">{{ pending().length }}</span>
+    </h3>
+    <ul class="list" role="list">
+      @for (occurrence of pending(); track occurrence.recurring.id + occurrence.date) {
+        <li><app-pending-occurrence-card [occurrence]="occurrence" /></li>
+      }
+    </ul>
+  </section>
+}
+
+@if (upcoming().length > 0) {
+  <details class="upcoming">
+    <summary class="group-title">
+      <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+      Próximos 30 dias
+      <span class="count">{{ upcoming().length }}</span>
+    </summary>
+    <ul class="list" role="list">
+      @for (occurrence of upcoming(); track occurrence.recurring.id + occurrence.date) {
+        <li><app-pending-occurrence-card [occurrence]="occurrence" /></li>
+      }
+    </ul>
+  </details>
+}
+
+@if (suggestions().length > 0) {
+  <section class="group" aria-labelledby="recorrentes-sugestoes">
+    <h3 class="group-title" id="recorrentes-sugestoes">
+      <svg lucideSparkles aria-hidden="true"></svg>
+      Sugestões pelo histórico
+      <span class="count">{{ suggestions().length }}</span>
+    </h3>
+    <ul class="list" role="list">
+      @for (suggestion of suggestions(); track suggestion.name) {
+        <li class="suggestion">
+          <div class="suggestion-summary">
+            <span class="suggestion-name">{{ suggestion.name }}</span>
+            <strong>
+              {{ suggestion.estimated ? '~' : '' }}{{ suggestion.amount | currency }}
+            </strong>
+          </div>
+          <p class="suggestion-details">
+            {{ describeFrequency(suggestion.frequency, 1) }} · apareceu {{ suggestion.times }} vezes
+            · próxima em {{ suggestion.nextDate | date: 'dd/MM/yyyy' }}
+          </p>
+          <div class="chip-row">
+            <button type="button" class="chip" (click)="editRequests.newRecurring(suggestion)">
+              Adicionar
+            </button>
+            <button type="button" class="chip" (click)="dismiss(suggestion)">Dispensar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@for (group of groups(); track group.frequency) {
+  <section class="group" [attr.aria-label]="group.label">
+    <h3 class="group-title">
+      {{ group.label }}
+      <span class="count">{{ group.items.length }}</span>
+    </h3>
+    <ul class="list" role="list">
+      @for (recurring of group.items; track recurring.id) {
+        <li>
+          <app-recurring-card
+            [recurring]="recurring"
+            (editRequested)="editRequests.editRecurring(recurring)"
+            (deleteRequested)="confirmDelete(recurring)"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+} @empty {
+  @if (store.loaded()) {
+    <p class="status">
+      Nenhum recorrente ainda. Cadastre o que se repete, como internet, academia ou seguro.
+    </p>
+  } @else if (!store.failed()) {
+    <p class="status" aria-live="polite">Carregando…</p>
+  }
+}
+
+<app-confirm-dialog />

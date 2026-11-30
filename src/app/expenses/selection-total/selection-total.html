@@ -1,0 +1,7 @@
+<p class="selection-text" aria-live="polite">
+  <span class="selection-label">
+    {{ count() }} {{ count() === 1 ? 'selecionado' : 'selecionados' }}
+  </span>
+  <span class="selection-total">{{ total() | currency }}</span>
+</p>
+<button type="button" class="selection-clear" (click)="cleared.emit()">Limpar</button>

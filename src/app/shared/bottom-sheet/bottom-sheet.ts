@@ -15,6 +15,8 @@ import { ContainScroll } from '../contain-scroll';
 import { SheetHandle } from '../sheet-handle';
 import { BackdropClick } from '../backdrop-click';
 
+export type CloseReason = 'escape' | 'dismiss';
+
 const HALF_RATIO = 0.6;
 const CLOSE_RATIO = 0.75;
 const FULL_GAP_PX = 24;
@@ -33,6 +35,7 @@ export class BottomSheet {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   readonly label = input.required<string>();
+  readonly closeGuard = input<((reason: CloseReason) => boolean) | null>(null);
   readonly closed = output<void>();
 
   protected readonly expanded = signal(false);
@@ -61,6 +64,33 @@ export class BottomSheet {
     this.dialog().nativeElement.close();
   }
 
+  scrollTop(): number {
+    return this.body().nativeElement.scrollTop;
+  }
+
+  scrollTo(top: number): void {
+    this.body().nativeElement.scrollTop = top;
+    this.updateScrolled();
+  }
+
+  focus(): void {
+    this.body().nativeElement.focus({ preventScroll: true });
+  }
+
+  protected dismiss(): void {
+    if (this.canClose('dismiss')) {
+      this.close();
+    } else {
+      this.height.set(null);
+    }
+  }
+
+  protected onCancel(event: Event): void {
+    if (event.target === this.dialog().nativeElement && !this.canClose('escape')) {
+      event.preventDefault();
+    }
+  }
+
   protected updateScrolled(): void {
     this.scrolled.set(this.body().nativeElement.scrollTop > 0);
   }
@@ -80,7 +110,7 @@ export class BottomSheet {
     const half = viewport * HALF_RATIO;
     const full = viewport - FULL_GAP_PX;
     if (height < half * CLOSE_RATIO) {
-      afterNextRender(() => this.close(), { injector: this.injector });
+      afterNextRender(() => this.dismiss(), { injector: this.injector });
       return;
     }
     this.expanded.set(height > (half + full) / 2);
@@ -90,5 +120,9 @@ export class BottomSheet {
   protected onClosed(): void {
     this.dragging.set(false);
     this.closed.emit();
+  }
+
+  private canClose(reason: CloseReason): boolean {
+    return this.closeGuard()?.(reason) ?? true;
   }
 }

@@ -1,0 +1,47 @@
+@if (selection.cards().length > 1) {
+  <app-segmented-selector
+    label="Cartão da fatura aberta"
+    [scrollable]="selection.cards().length > 2"
+    [options]="selection.options()"
+    [value]="selection.cardId() ?? undefined"
+    (valueChange)="selection.cardId.set($event)"
+  >
+    <ng-template let-option>
+      @for (item of selection.cards(); track item.id) {
+        @if (item.id === option.value && item.institution.iconUrl) {
+          <img class="card-icon" [ngSrc]="item.institution.iconUrl" width="20" height="20" alt="" />
+        }
+      }
+    </ng-template>
+  </app-segmented-selector>
+}
+
+@if (data.invoice(); as invoice) {
+  <app-invoice-summary
+    [invoice]="invoice"
+    [color]="selection.card()?.institution?.color ?? null"
+    [plannedTotal]="data.plannedTotal()"
+  />
+  @if (detailed()) {
+    <section class="recent" aria-labelledby="fatura-aberta-recentes">
+      <h3 class="section-title" id="fatura-aberta-recentes">Últimos lançamentos</h3>
+      <ul class="recent-list" role="list">
+        @for (expense of data.recent(); track expense.id) {
+          <li class="recent-item">
+            <span class="recent-name">{{ expense.name }}</span>
+            <span class="recent-date">{{ expense.date | date: 'dd/MM' }}</span>
+            <span class="recent-amount">{{ expense.amount | currency }}</span>
+          </li>
+        } @empty {
+          <li class="empty">Nenhum gasto lançado nesta fatura.</li>
+        }
+      </ul>
+    </section>
+  }
+  <a class="open-invoices" routerLink="/faturas">Ver faturas</a>
+} @else if (data.failed()) {
+  <p class="empty" role="alert">
+    Não foi possível carregar a fatura.
+    <button type="button" class="inline-retry" (click)="data.reload()">Tentar de novo</button>
+  </p>
+}

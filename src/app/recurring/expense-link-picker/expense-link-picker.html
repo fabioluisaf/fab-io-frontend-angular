@@ -1,0 +1,31 @@
+<label class="field">
+  <span class="field-label">Gasto já lançado</span>
+  <input
+    type="search"
+    class="field-input"
+    autocomplete="off"
+    placeholder="Buscar por nome"
+    [value]="query()"
+    (input)="query.set(textValue($event))"
+  />
+</label>
+
+@if (expenses.error()) {
+  <p class="field-hint" role="alert">Não foi possível buscar os gastos.</p>
+} @else if (results(); as found) {
+  <ul class="results" role="list">
+    @for (expense of found; track expense.id) {
+      <li>
+        <button type="button" class="result" [disabled]="disabled()" (click)="picked.emit(expense)">
+          <span class="result-name">{{ expense.name }}</span>
+          <span class="result-date">{{ expense.date | date: 'dd/MM/yy' }}</span>
+          <span>{{ expense.amount | currency }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="field-hint">Nenhum gasto encontrado.</li>
+    }
+  </ul>
+} @else {
+  <p class="field-hint" aria-live="polite">Buscando…</p>
+}

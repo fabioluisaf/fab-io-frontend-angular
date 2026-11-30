@@ -4,12 +4,15 @@ import {
   computed,
   DestroyRef,
   inject,
+  input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
 import { LucideBan, LucideImagePlus, LucidePipette, LucideX } from '@lucide/angular';
 import { ColorPicker } from '../../shared/color-picker/color-picker';
 import { prefersDarkText } from '../../shared/color-contrast';
+import { Institution } from '../../payment-methods/institution';
 import { InstitutionsApi, MAX_ICON_BYTES } from '../../payment-methods/institutions-api';
 import { uniqueId } from '../../shared/unique-id';
 import { textValue } from '../../shared/input-value';
@@ -41,6 +44,7 @@ export class InstitutionForm {
   private readonly api = inject(InstitutionsApi);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly institution = input<Institution | null>(null);
   readonly saved = output<void>();
 
   protected readonly id = uniqueId('instituicao');
@@ -49,10 +53,17 @@ export class InstitutionForm {
   protected readonly defaultCustomColor = '#7C3AED';
   protected readonly acceptedIconTypes = ACCEPTED_ICON_TYPES.join(',');
 
-  protected readonly name = signal('');
-  protected readonly color = signal<string | null>(INSTITUTION_COLORS[0]);
+  protected readonly editing = computed(() => this.institution() !== null);
+  protected readonly name = linkedSignal(() => this.institution()?.name ?? '');
+  protected readonly color = linkedSignal<string | null>(() => {
+    const institution = this.institution();
+    return institution ? institution.color : INSTITUTION_COLORS[0];
+  });
   protected readonly icon = signal<File | null>(null);
   protected readonly iconPreview = signal<string | null>(null);
+  protected readonly shownIcon = computed(
+    () => this.iconPreview() ?? this.institution()?.iconUrl ?? null,
+  );
   protected readonly iconRejected = signal<string | null>(null);
   protected readonly submission = formSubmission();
   protected readonly pickerOpen = signal(false);
@@ -122,8 +133,10 @@ export class InstitutionForm {
       this.submission.focusFirstError();
       return;
     }
+    const changes = { name: this.name().trim(), color: this.color(), icon: this.icon() };
+    const editing = this.institution();
     this.submission.send(
-      this.api.create({ name: this.name().trim(), color: this.color(), icon: this.icon() }),
+      editing ? this.api.update(editing, changes) : this.api.create(changes),
       () => this.saved.emit(),
     );
   }

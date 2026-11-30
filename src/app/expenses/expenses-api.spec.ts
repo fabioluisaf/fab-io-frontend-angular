@@ -98,6 +98,7 @@ describe('ExpensesApi', () => {
           },
           installment: { number: 2, count: 3, purchaseId: 'compra', purchaseAmount: 37.5 },
           invoiceDueDate: '2026-12-21',
+          autoLaunched: false,
         },
         {
           id: 'b',
@@ -111,6 +112,7 @@ describe('ExpensesApi', () => {
           institution: { id: 'banco', name: 'Banco', iconUrl: null, color: null },
           installment: null,
           invoiceDueDate: null,
+          autoLaunched: false,
         },
       ],
     });
@@ -168,6 +170,25 @@ describe('ExpensesApi', () => {
       });
 
     expect(result).toHaveBeenCalledWith({ items: [], hasNext: false });
+  });
+
+  it('should load every page of an invoice', () => {
+    const page = (pagina: number, totalPaginas: number) => ({
+      dados: [],
+      paginacao: { pagina, tamanho: 200, totalElementos: 201, totalPaginas },
+    });
+    const result = vi.fn();
+    api.listByInvoice('fatura').subscribe(result);
+
+    http.expectOne(({ url }) => url === '/api/gastos').flush(page(0, 2));
+    http.expectOne(({ url }) => url === '/api/gastos/planejados').flush(page(0, 1));
+    expect(result).not.toHaveBeenCalled();
+
+    const next = http.expectOne(({ url }) => url === '/api/gastos');
+    expect(next.request.params.get('page')).toBe('1');
+    expect(next.request.params.get('faturaId')).toBe('fatura');
+    next.flush(page(1, 2));
+    expect(result).toHaveBeenCalledExactlyOnceWith({ realized: [], planned: [] });
   });
 
   it('should request the totals of the whole month and summarize them with the categories in alphabetical order', () => {

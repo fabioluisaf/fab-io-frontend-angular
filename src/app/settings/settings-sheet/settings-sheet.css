@@ -3,6 +3,54 @@
   font-size: calc(1.25rem * var(--font-scale));
 }
 
+svg {
+  flex-shrink: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.menu {
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-surface-alt);
+  list-style: none;
+}
+
+.menu li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.menu-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.menu-detail {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .setting {
   --selector-background: var(--color-surface-alt);
   --selector-border: var(--color-border);
@@ -13,24 +61,14 @@
   margin-block-end: 1.5rem;
 }
 
-svg {
-  flex-shrink: 0;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-}
-
-.backup {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.backup-button {
-  display: inline-flex;
+.add-button {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-block-size: 3.25rem;
-  padding-inline: 1.25rem;
+  inline-size: 100%;
+  min-block-size: 3rem;
+  margin-block-end: 1rem;
   border: 1px solid var(--color-border);
   border-radius: 9999px;
   background-color: var(--color-surface-alt);
@@ -38,25 +76,32 @@ svg {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--motion-duration-fast) ease;
 }
 
-.backup-button:disabled {
+.add-button:disabled {
   opacity: 0.6;
   cursor: progress;
 }
 
-.backup-button:focus-visible {
+.backup .add-button {
+  margin-block-end: 0.5rem;
+}
+
+.menu-item:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+  outline-offset: -2px;
+}
+
+.add-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .versions {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.25rem 1rem;
+  gap: 0.5rem 1rem;
   margin: 0;
-  font-size: calc(0.875rem * var(--font-scale));
 }
 
 .versions dt {
@@ -70,13 +115,8 @@ svg {
 }
 
 @media (hover: hover) {
-  .backup-button:not(:disabled):hover {
-    border-color: var(--color-primary);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .backup-button {
-    transition: none;
+  .menu-item:hover,
+  .add-button:not(:disabled):hover {
+    background-color: var(--color-hover);
   }
 }

@@ -1,0 +1,37 @@
+<div class="field">
+  <label class="field-label" [for]="id">Categoria</label>
+  <input
+    class="field-input"
+    autocomplete="off"
+    placeholder="Ex.: Casa"
+    [id]="id"
+    [maxLength]="maxTextLength"
+    [value]="value()"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() ? id + '-erro' : null"
+    (input)="valueChange.emit(textValue($event))"
+  />
+  @if (error(); as message) {
+    <p class="field-error" [id]="id + '-erro'">{{ message }}</p>
+  }
+  @if (suggestions().length > 0) {
+    <div
+      class="categories"
+      role="group"
+      aria-label="Categorias já usadas"
+      appHorizontalWheelScroll
+      appDragScroll
+    >
+      @for (option of suggestions(); track option) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="option === value()"
+          (click)="valueChange.emit(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  }
+</div>

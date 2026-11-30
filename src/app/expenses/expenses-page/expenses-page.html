@@ -2,8 +2,8 @@
 
 <div class="layout">
   @if (invoiceColumn()) {
-    <aside class="invoice-panel" aria-label="Fatura do mês">
-      <app-month-invoice-card [period]="period()" />
+    <aside class="invoice-panel" aria-label="Fatura aberta">
+      <app-open-invoice-card />
     </aside>
   }
   <div class="list-column">
@@ -42,51 +42,90 @@
     />
   </div>
 
-  <aside
-    class="side-panel"
-    aria-label="Totais do mês"
-    appContainScroll
-    [attr.aria-busy]="totals.isLoading()"
-  >
-    <ng-container [ngTemplateOutlet]="totalsContent" />
-  </aside>
+  <div class="side-column">
+    @if (wide() && !invoiceColumn()) {
+      <ng-container [ngTemplateOutlet]="invoiceShortcut" />
+    }
+    <aside
+      class="side-panel"
+      aria-label="Totais do mês"
+      appContainScroll
+      [attr.aria-busy]="totals.isLoading()"
+    >
+      <ng-container [ngTemplateOutlet]="totalsContent" />
+    </aside>
+  </div>
 </div>
 
-<button
-  type="button"
-  class="mini-player"
-  aria-haspopup="dialog"
-  [attr.aria-expanded]="sheetOpen()"
-  (click)="openSheet()"
-  (appSwipeUp)="openSheet()"
->
-  <span class="mini-player-text">
-    @if (filters().length > 0) {
-      <span class="mini-player-label">Filtrados em {{ periodLabel() }}</span>
-      <span class="mini-player-amount" [class.stale]="filteredTotals.isLoading()">
-        @if (shownFilteredTotals(); as filtered) {
-          {{ filtered.realized | currency }}
-        } @else {
-          Carregando…
-        }
-      </span>
-    } @else {
-      <span class="mini-player-label">Total de {{ periodLabel() }}</span>
-      <span class="mini-player-amount" [class.stale]="totals.isLoading()">
-        @if (shownTotals(); as monthTotals) {
-          {{ monthTotals.realized | currency }}
-        } @else {
-          Carregando…
-        }
-      </span>
-    }
-  </span>
-  <svg lucideChevronUp aria-hidden="true"></svg>
-</button>
+<div class="mini-players">
+  <button
+    type="button"
+    class="mini-player"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="sheetOpen() && sheetContent() === 'totals'"
+    (click)="openSheet('totals')"
+    (appSwipeUp)="openSheet('totals')"
+  >
+    <span class="mini-player-text">
+      @if (filters().length > 0) {
+        <span class="mini-player-label">Filtrados em {{ periodLabel() }}</span>
+        <span class="mini-player-amount" [class.stale]="filteredTotals.isLoading()">
+          @if (shownFilteredTotals(); as filtered) {
+            {{ filtered.realized | currency }}
+          } @else {
+            Carregando…
+          }
+        </span>
+      } @else {
+        <span class="mini-player-label">Total de {{ periodLabel() }}</span>
+        <span class="mini-player-amount" [class.stale]="totals.isLoading()">
+          @if (shownTotals(); as monthTotals) {
+            {{ monthTotals.realized | currency }}
+          } @else {
+            Carregando…
+          }
+        </span>
+      }
+    </span>
+  </button>
+  @if (!wide()) {
+    <ng-container [ngTemplateOutlet]="invoiceShortcut" />
+  }
+</div>
 
-<app-bottom-sheet class="sheet" label="Totais do mês" (closed)="onSheetClosed()">
-  <ng-container [ngTemplateOutlet]="totalsContent" />
+<app-bottom-sheet
+  [class.sheet]="sheetContent() === 'totals'"
+  [label]="sheetContent() === 'totals' ? 'Totais do mês' : 'Fatura aberta'"
+  (closed)="onSheetClosed()"
+>
+  @if (sheetContent() === 'totals') {
+    <ng-container [ngTemplateOutlet]="totalsContent" />
+  } @else {
+    <h2 class="sheet-title">Fatura aberta</h2>
+    <app-open-invoice-card detailed />
+  }
 </app-bottom-sheet>
+
+<ng-template #invoiceShortcut>
+  @if (openInvoice.invoice(); as invoice) {
+    <button
+      type="button"
+      class="mini-player invoice"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="sheetOpen() && sheetContent() === 'invoice'"
+      (click)="openSheet('invoice')"
+      (appSwipeUp)="openSheet('invoice')"
+    >
+      <span class="mini-player-text">
+        <span class="mini-player-label">
+          Fatura fecha em {{ openInvoice.daysToClose() }}
+          {{ openInvoice.daysToClose() === 1 ? 'dia' : 'dias' }}
+        </span>
+        <span class="mini-player-amount">{{ invoice.total | currency }}</span>
+      </span>
+    </button>
+  }
+</ng-template>
 
 <ng-template #totalsContent>
   <app-month-strip

@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { InvoicesApi } from '../../invoices/invoices-api';
+import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { provideAppLocale } from '../../core/locale';
 import { ExpenseList } from '../expense-list/expense-list';
@@ -48,8 +50,26 @@ describe('ExpensesPage', () => {
             getFilteredTotals: () => of({ realized: 12, planned: 30 }),
             list: () => of({ items: [], hasNext: false }),
             listPeriods: () => of([]),
+            listByInvoice: () => of({ realized: [], planned: [] }),
           },
         },
+        {
+          provide: PaymentMethodsApi,
+          useValue: {
+            list: () =>
+              of([
+                {
+                  id: 'nu',
+                  name: 'Nubank',
+                  paymentType: 'CREDITO',
+                  institution: { id: 'nu', name: 'Nubank', iconUrl: null, color: null },
+                  closingDay: 14,
+                  dueDay: 20,
+                },
+              ]),
+          },
+        },
+        { provide: InvoicesApi, useValue: { list: () => of([]) } },
       ],
     });
     fixture = TestBed.createComponent(ExpensesPage);
@@ -157,6 +177,22 @@ describe('ExpensesPage', () => {
 
     expect(sheet().open).toBe(false);
     expect(controlBar.hidden()).toBe(false);
+  });
+
+  it('should keep the open invoice next to the totals and show its details', async () => {
+    const shortcut = element.querySelector<HTMLButtonElement>('.mini-players .invoice')!;
+    expect(shortcut.textContent?.replace(/\s+/g, ' ')).toMatch(
+      /Fatura fecha em \d+ dias? R\$ 0,00/,
+    );
+
+    shortcut.click();
+    await fixture.whenStable();
+
+    expect(sheet().open).toBe(true);
+    expect(sheet().querySelector('.sheet-title')?.textContent).toBe('Fatura aberta');
+    expect(sheet().querySelector('app-open-invoice-card .recent')).not.toBeNull();
+    expect(shortcut.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('.mini-player')?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('should close the sheet when the screen becomes wide enough for the side panel', async () => {

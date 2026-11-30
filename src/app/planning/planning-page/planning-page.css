@@ -1,0 +1,20 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 0;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.5rem * var(--font-scale));
+}
+
+svg {
+  flex-shrink: 0;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}

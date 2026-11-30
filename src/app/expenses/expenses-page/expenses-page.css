@@ -78,7 +78,7 @@
   outline-offset: 2px;
 }
 
-.side-panel {
+.side-column {
   display: none;
 }
 
@@ -110,7 +110,7 @@
   transition: opacity var(--motion-duration-fast) ease;
 }
 
-.mini-player {
+.mini-players {
   position: fixed;
   inset-inline: 1rem;
   bottom: calc(
@@ -119,12 +119,15 @@
   z-index: 9;
   display: flex;
   view-transition-name: expense-mini-player;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem;
   max-inline-size: 38rem;
   margin-inline: auto;
-  padding: 0.75rem 1rem;
+}
+
+.mini-player {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  padding: 0.75rem;
   border: 1px solid var(--color-totals-border);
   border-radius: 1rem;
   background-color: var(--color-totals-floating);
@@ -135,6 +138,11 @@
   cursor: pointer;
 }
 
+.mini-player.invoice {
+  border-color: var(--color-floating-border);
+  background-color: var(--color-floating);
+}
+
 .mini-player:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -142,6 +150,13 @@
 
 .mini-player-text {
   display: grid;
+}
+
+.mini-player-label,
+.mini-player-amount {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mini-player-label {
@@ -154,6 +169,11 @@
   font-size: calc(1.125rem * var(--font-scale));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+}
+
+.sheet-title {
+  margin: 0.5rem 0 1rem;
+  font-size: calc(1.25rem * var(--font-scale));
 }
 
 .sheet {
@@ -182,15 +202,26 @@
     padding-block-end: 0;
   }
 
-  .side-panel {
-    --totals-surface: var(--color-totals);
-
+  .side-column {
     position: sticky;
     inset-block-start: calc(1rem + var(--safe-area-top));
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     align-self: start;
     max-block-size: calc(100dvh - var(--control-bar-clearance) - 3rem - var(--safe-area-top));
     margin-block-start: 1rem;
+  }
+
+  .side-column .mini-player {
+    flex: none;
+    box-shadow: none;
+  }
+
+  .side-panel {
+    --totals-surface: var(--color-totals);
+
+    min-block-size: 0;
     padding: 1.25rem;
     overflow-y: auto;
     border: 1px solid var(--color-totals-border);
@@ -198,7 +229,7 @@
     background-color: var(--color-totals);
   }
 
-  .mini-player {
+  .mini-players {
     display: none;
   }
 }

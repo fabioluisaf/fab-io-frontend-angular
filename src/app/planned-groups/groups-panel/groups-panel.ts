@@ -9,12 +9,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideArrowLeft, LucideListPlus, LucidePlus } from '@lucide/angular';
+import { LucideArrowLeft, LucideListPlus, LucidePlus, LucideRepeat } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ApplyGroupForm } from '../apply-group-form/apply-group-form';
+import { ConvertGroupForm } from '../convert-group-form/convert-group-form';
 import { GroupForm } from '../group-form/group-form';
 import { PlannedGroup } from '../planned-group';
 import { PlannedGroupsApi } from '../planned-groups-api';
@@ -23,7 +24,8 @@ type PanelView =
   | { kind: 'list' }
   | { kind: 'new' }
   | { kind: 'edit'; group: PlannedGroup }
-  | { kind: 'apply'; group: PlannedGroup };
+  | { kind: 'apply'; group: PlannedGroup }
+  | { kind: 'convert'; group: PlannedGroup };
 
 @Component({
   selector: 'app-groups-panel',
@@ -31,11 +33,13 @@ type PanelView =
     ActionsMenu,
     ApplyGroupForm,
     ConfirmDialog,
+    ConvertGroupForm,
     CurrencyPipe,
     GroupForm,
     LucideArrowLeft,
     LucideListPlus,
     LucidePlus,
+    LucideRepeat,
   ],
   templateUrl: './groups-panel.html',
   styleUrl: './groups-panel.css',
@@ -47,6 +51,7 @@ export class GroupsPanel {
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
 
   readonly applied = output<void>();
+  readonly converted = output<void>();
 
   protected readonly groups = rxResource({
     params: () => this.dataChanges.plannedGroups(),
@@ -62,13 +67,15 @@ export class GroupsPanel {
         return 'Editar grupo';
       case 'apply':
         return `Aplicar "${view.group.name}"`;
+      case 'convert':
+        return `Tornar "${view.group.name}" recorrente`;
       default:
         return null;
     }
   });
   protected readonly viewGroups = computed(() => {
     const view = this.view();
-    return view.kind === 'edit' || view.kind === 'apply' ? [view.group] : [];
+    return 'group' in view ? [view.group] : [];
   });
 
   protected show(view: PanelView): void {
@@ -87,6 +94,12 @@ export class GroupsPanel {
   protected onApplied(): void {
     this.backToList();
     this.applied.emit();
+  }
+
+  protected onConverted(): void {
+    this.dataChanges.plannedGroupSaved();
+    this.backToList();
+    this.converted.emit();
   }
 
   protected confirmDelete(group: PlannedGroup): void {

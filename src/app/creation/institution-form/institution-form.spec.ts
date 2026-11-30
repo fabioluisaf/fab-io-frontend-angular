@@ -90,6 +90,24 @@ describe('InstitutionForm', () => {
     expect(created).toEqual([{ name: 'Inter', color: INSTITUTION_COLORS[2], icon }]);
   });
 
+  it('should edit an institution keeping its icon', async () => {
+    const update = vi.fn(() => of(undefined));
+    Object.assign(TestBed.inject(InstitutionsApi), { update });
+    const institution = { id: 'cx', name: 'Caixa', iconUrl: '/icone', color: '#005CA9' };
+    fixture.componentRef.setInput('institution', institution);
+    fixture.detectChanges();
+    expect(element.querySelector('.preview-name')?.textContent).toBe('Caixa');
+    expect(element.querySelector('.avatar-image')?.getAttribute('src')).toBe('/icone');
+
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    expect(update).toHaveBeenCalledWith(institution, {
+      name: 'Caixa',
+      color: '#005CA9',
+      icon: null,
+    });
+  });
+
   it('should allow an institution without color', () => {
     type('Carteira');
     [...element.querySelectorAll<HTMLInputElement>('.swatch input[type="radio"]')].at(-1)!.click();

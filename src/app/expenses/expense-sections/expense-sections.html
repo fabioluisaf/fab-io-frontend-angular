@@ -1,0 +1,38 @@
+@for (section of sections(); track section.key) {
+  <details
+    class="entries"
+    [open]="openSections().has(section.key)"
+    (toggle)="sectionToggled(section.key, $event)"
+  >
+    <summary class="entries-title">
+      <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+      <span class="entries-name">{{ section.title }}</span>
+      <span class="entries-total">{{ section.total | currency }}</span>
+      <span class="entries-count">{{ section.count }}</span>
+    </summary>
+    @for (group of section.groups; track group.key) {
+      <section class="group" [attr.aria-label]="group.date ? (group.date | dayLabel) : null">
+        @if (group.date) {
+          <h3 class="day-label">{{ group.date | dayLabel }}</h3>
+        }
+        <ul class="entry-list" role="list">
+          @for (expense of group.expenses; track expense.id) {
+            <li>
+              <app-expense-card
+                invoiceView
+                selectable
+                [expense]="expense"
+                [selected]="selectedIds().has(expense.id)"
+                (selectedChange)="setSelected(expense, $event)"
+                (editRequested)="editRequested.emit(expense)"
+                (copyRequested)="copyRequested.emit(expense)"
+                (realizeRequested)="realizeRequested.emit(expense)"
+                (deleteRequested)="deleteRequested.emit(expense)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </details>
+}

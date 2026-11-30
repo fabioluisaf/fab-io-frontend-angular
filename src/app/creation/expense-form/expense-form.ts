@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   effect,
-  ElementRef,
   inject,
   input,
   linkedSignal,
@@ -20,15 +19,14 @@ import {
   LucideMinus,
   LucidePlus,
 } from '@lucide/angular';
+import { CategoryField } from '../../expenses/category-field/category-field';
 import { Expense, ExpenseKind, NewExpense } from '../../expenses/expense';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { AmountField } from '../../shared/amount-field/amount-field';
 import { DateField } from '../../shared/date-field/date-field';
-import { DragScroll } from '../../shared/drag-scroll';
-import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
-import { matchesText } from '../../shared/text-search';
 import { isEvenSplit, splitEvenly } from './installment-split';
 import {
   SegmentedSelector,
@@ -37,13 +35,7 @@ import {
 import { valueOr } from '../../shared/resource-value';
 import { uniqueId } from '../../shared/unique-id';
 import { textValue } from '../../shared/input-value';
-import {
-  centsFormatter,
-  centsFromInput,
-  moveCaretToEnd,
-  placeCaretAtEnd,
-  toCents,
-} from '../../shared/amount-input';
+import { centsFormatter, centsFromInput, moveCaretToEnd, toCents } from '../../shared/amount-input';
 import { todayIsoDate } from '../../shared/iso-date';
 import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 
@@ -54,10 +46,10 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
 @Component({
   selector: 'app-expense-form',
   imports: [
+    AmountField,
+    CategoryField,
     CurrencyPipe,
     DateField,
-    DragScroll,
-    HorizontalWheelScroll,
     LucideCheck,
     LucideChevronDown,
     LucideClock,
@@ -75,7 +67,6 @@ export class ExpenseForm {
   protected readonly moveCaretToEnd = moveCaretToEnd;
   private readonly expensesApi = inject(ExpensesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly formatCents = centsFormatter();
 
   readonly expense = input<Expense | null>(null);
@@ -89,7 +80,6 @@ export class ExpenseForm {
   ];
 
   private readonly methods = rxResource({ stream: () => this.paymentMethodsApi.list() });
-  private readonly categories = rxResource({ stream: () => this.expensesApi.listCategories() });
   private readonly original = rxResource({
     params: () => this.expense() ?? this.copyOf() ?? undefined,
     stream: ({ params }) => this.expensesApi.loadForEdit(params),
@@ -138,17 +128,6 @@ export class ExpenseForm {
   protected readonly selectedMethod = computed(
     () => this.methodsByUsage().find(({ id }) => id === this.methodId()) ?? null,
   );
-  protected readonly allCategories = computed(() =>
-    [...valueOr(this.categories, [])].sort((a, b) =>
-      a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }),
-    ),
-  );
-
-  protected readonly suggestedCategories = computed(() =>
-    this.allCategories().filter((option) => matchesText(option, this.category())),
-  );
-
-  protected readonly amountText = computed(() => this.formatCents(this.amountCents()));
   protected readonly isCredit = computed(() => this.selectedMethod()?.paymentType === 'CREDITO');
   protected readonly installmentsAvailable = computed(() =>
     this.editing() ? this.editingPurchase() : this.isCredit(),
@@ -190,7 +169,6 @@ export class ExpenseForm {
   });
 
   protected readonly maxTextLength = MAX_TEXT_LENGTH;
-  private caretToEndOnClick = false;
 
   constructor() {
     effect(() => {
@@ -215,11 +193,9 @@ export class ExpenseForm {
     return this.submission.submitted() ? this.errors()[field] : null;
   }
 
-  protected onAmountInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.amountCents.set(centsFromInput(input.value));
+  protected changeAmount(cents: number): void {
+    this.amountCents.set(cents);
     this.customParcelCents.set(null);
-    input.value = this.amountText();
   }
 
   protected onParcelInput(index: number, event: Event): void {
@@ -233,17 +209,6 @@ export class ExpenseForm {
 
   protected splitParcelsEvenly(): void {
     this.customParcelCents.set(null);
-  }
-
-  protected onAmountPointerDown(event: PointerEvent): void {
-    this.caretToEndOnClick = event.target !== this.host.ownerDocument.activeElement;
-  }
-
-  protected onAmountClick(event: MouseEvent): void {
-    if (this.caretToEndOnClick) {
-      this.caretToEndOnClick = false;
-      placeCaretAtEnd(event.target as HTMLInputElement);
-    }
   }
 
   protected changeInstallments(step: number): void {

@@ -20,6 +20,14 @@ export interface Page<T> {
   hasNext: boolean;
 }
 
+export function fromBrazilianDate(date: string | null): string | null {
+  if (!date) {
+    return null;
+  }
+  const [day, month, year] = date.split('/');
+  return `${year}-${month}-${day}`;
+}
+
 export function toPage<T, R>(response: ApiPage<T>, mapItem: (item: T) => R): Page<R> {
   const { pagina, totalPaginas } = response.paginacao;
   return { items: response.dados.map(mapItem), hasNext: pagina + 1 < totalPaginas };

@@ -7,6 +7,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { InstitutionsApi } from '../../payment-methods/institutions-api';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { PlannedGroupsApi } from '../../planned-groups/planned-groups-api';
+import { buildRecurring } from '../../recurring/testing/recurring-builder';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
 import { CreationSheet } from './creation-sheet';
 
@@ -75,7 +76,7 @@ describe('CreationSheet', () => {
 
     expect(
       [...element.querySelectorAll('.tabs label.option')].map((tab) => tab.textContent?.trim()),
-    ).toEqual(['Gasto', 'Método', 'Instituição', 'Grupo']);
+    ).toEqual(['Gasto', 'Recorrente', 'Grupo', 'Método', 'Instituição']);
     expect(element.querySelector<HTMLInputElement>('.tabs input:checked')?.value).toBe('expense');
     expect(visiblePanel(element)).toBe('Novo gasto');
     expect(element.querySelector('app-expense-form')).not.toBeNull();
@@ -150,31 +151,23 @@ describe('CreationSheet', () => {
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
 
-    TestBed.inject(EditRequests).editPaymentMethod({
-      id: 'cartao',
-      name: 'Cartao Nubank',
-      paymentType: 'CREDITO',
-      institution: { id: 'nu', name: 'Nubank', iconUrl: null, color: null },
-      closingDay: 14,
-      dueDay: 21,
-      usageCount: 0,
-    });
+    TestBed.inject(EditRequests).editRecurring(buildRecurring());
     TestBed.tick();
     await fixture.whenStable();
     fixture.detectChanges();
     await renderDeferred(fixture);
 
-    expect(element.querySelector('.edit-title')?.textContent).toBe('Editar método');
+    expect(element.querySelector('.edit-title')?.textContent).toBe('Editar recorrente');
     expect(element.querySelector('.tabs')).toBeNull();
-    expect(element.querySelector('app-payment-method-form')).not.toBeNull();
+    expect(element.querySelector('app-recurring-form')).not.toBeNull();
     expect(TestBed.inject(EditRequests).request()).toBeNull();
 
     fixture.debugElement
-      .query((node) => node.name === 'app-payment-method-form')
+      .query((node) => node.name === 'app-recurring-form')
       .triggerEventHandler('saved');
     fixture.detectChanges();
 
-    expect(TestBed.inject(DataChanges).paymentMethods()).toBe(1);
+    expect(TestBed.inject(DataChanges).recurring()).toBe(1);
     expect(element.querySelector('dialog')?.open).toBe(false);
   });
 

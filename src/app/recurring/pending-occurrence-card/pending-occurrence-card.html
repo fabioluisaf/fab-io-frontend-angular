@@ -1,0 +1,57 @@
+<div class="summary">
+  <span class="name">{{ recurring().name }}</span>
+  <strong class="amount">
+    {{ recurring().estimated ? '~' : '' }}{{ recurring().amount | currency }}
+  </strong>
+</div>
+<p class="details">
+  <span class="status">{{ status() }}</span>
+  · {{ occurrence().date | date: 'dd/MM/yyyy' }} · {{ paymentLabel() }}
+</p>
+
+@switch (mode()) {
+  @case ('idle') {
+    <div class="actions">
+      <button type="button" class="chip main" [disabled]="running()" (click)="mode.set('launch')">
+        {{ recurring().estimated ? 'Confirmar valor' : 'Lançar' }}
+      </button>
+      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('link')">
+        Já lancei
+      </button>
+      <button type="button" class="chip" [disabled]="running()" (click)="skip()">Pular</button>
+    </div>
+  }
+  @case ('launch') {
+    <app-amount-field replaceOnFocus [cents]="cents()" (centsChange)="cents.set($event)" />
+    <app-date-field label="Data" [value]="expenseDate()" (valueChange)="expenseDate.set($event)" />
+    <div class="actions">
+      <button
+        type="button"
+        class="chip main"
+        [disabled]="running() || cents() === 0 || !expenseDate()"
+        (click)="launch()"
+      >
+        {{ running() ? 'Lançando…' : 'Lançar gasto' }}
+      </button>
+      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
+        Cancelar
+      </button>
+    </div>
+  }
+  @case ('link') {
+    <app-expense-link-picker
+      [name]="recurring().name"
+      [disabled]="running()"
+      (picked)="link($event)"
+    />
+    <div class="actions">
+      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
+        Cancelar
+      </button>
+    </div>
+  }
+}
+
+@if (failed()) {
+  <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
+}

@@ -10,12 +10,17 @@
   </a>
   <a
     class="control"
-    routerLink="/metodos-pagamento"
+    routerLink="/planejamento"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
-    aria-label="Métodos de pagamento"
+    [attr.aria-label]="
+      pendingCount() > 0 ? 'Planejamento, ' + pendingCount() + ' para resolver' : 'Planejamento'
+    "
   >
-    <svg lucideWalletCards aria-hidden="true"></svg>
+    <svg lucideChartColumn aria-hidden="true"></svg>
+    @if (pendingCount() > 0) {
+      <span class="badge" aria-hidden="true">{{ pendingCount() }}</span>
+    }
   </a>
   <button
     type="button"

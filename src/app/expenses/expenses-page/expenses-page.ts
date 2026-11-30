@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideChevronUp, LucideSearch, LucideX } from '@lucide/angular';
+import { LucideSearch, LucideX } from '@lucide/angular';
 import { forkJoin } from 'rxjs';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { DataChanges } from '../../core/data-changes';
@@ -35,7 +35,8 @@ import { ExpenseNameSearch } from '../expense-name-search/expense-name-search';
 import { ExpenseList } from '../expense-list/expense-list';
 import { ExpensesApi } from '../expenses-api';
 import { MonthStrip } from '../../shared/month-strip/month-strip';
-import { MonthInvoiceCard } from '../../invoices/month-invoice-card/month-invoice-card';
+import { OpenInvoice } from '../../invoices/open-invoice';
+import { OpenInvoiceCard } from '../../invoices/open-invoice-card/open-invoice-card';
 import { MonthTotals } from '../month-totals/month-totals';
 import { currentPeriodKey, formatPeriodLabel, monthRange, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
@@ -45,6 +46,8 @@ import { onChange } from '../../shared/on-change';
 
 const WIDE_SCREEN_QUERY = '(min-width: 64rem)';
 const INVOICE_COLUMN_QUERY = '(min-width: 90rem)';
+
+type SheetContent = 'totals' | 'invoice';
 
 @Component({
   selector: 'app-expenses-page',
@@ -59,16 +62,16 @@ const INVOICE_COLUMN_QUERY = '(min-width: 90rem)';
     ExpenseList,
     ExpenseNameSearch,
     FilteredTotal,
-    MonthInvoiceCard,
     MonthStrip,
     MonthTotals,
-    LucideChevronUp,
+    OpenInvoiceCard,
     LucideSearch,
     LucideX,
   ],
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [OpenInvoice],
 })
 export class ExpensesPage {
   private readonly api = inject(ExpensesApi);
@@ -94,7 +97,10 @@ export class ExpensesPage {
         : (active ?? currentPeriodKey()),
   });
   protected readonly periodLabel = computed(() => formatPeriodLabel(this.period(), this.locale));
+  protected readonly openInvoice = inject(OpenInvoice);
   protected readonly sheetOpen = signal(false);
+  protected readonly sheetContent = signal<SheetContent>('totals');
+  protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
   private readonly searchOpen = signal(false);
@@ -151,11 +157,8 @@ export class ExpensesPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.controlBar.show());
-    onChange(mediaMatches(WIDE_SCREEN_QUERY), (wide) => {
-      if (wide) {
-        this.closeSheet();
-      }
-    });
+    onChange(this.wide, () => this.closeSheet());
+    onChange(this.invoiceColumn, () => this.closeSheet());
     onChange(this.dataVersion, () => this.refreshSummaries());
   }
 
@@ -187,7 +190,8 @@ export class ExpensesPage {
     this.expenseFilters.clear();
   }
 
-  protected openSheet(): void {
+  protected openSheet(content: SheetContent): void {
+    this.sheetContent.set(content);
     this.sheetOpen.set(true);
     this.sheet().open();
     this.controlBar.hide();

@@ -1,0 +1,36 @@
+@if (institutions.hasValue()) {
+  <ul class="list" role="list">
+    @for (institution of institutions.value(); track institution.id) {
+      <li class="item">
+        <span class="avatar" aria-hidden="true" [style.--institution-color]="institution.color">
+          @if (institution.iconUrl; as iconUrl) {
+            <img [ngSrc]="iconUrl" width="36" height="36" alt="" />
+          } @else {
+            {{ institution.name.charAt(0).toUpperCase() }}
+          }
+        </span>
+        <button type="button" class="name" (click)="editRequested.emit(institution)">
+          {{ institution.name }}
+        </button>
+        <app-actions-menu
+          [label]="'Ações de ' + institution.name"
+          (editRequested)="editRequested.emit(institution)"
+          (deleteRequested)="confirmDelete(institution)"
+        />
+      </li>
+    } @empty {
+      <li class="status">Nenhuma instituição cadastrada.</li>
+    }
+  </ul>
+} @else if (institutions.error()) {
+  <p class="status">
+    Não foi possível carregar as instituições.
+    <button type="button" class="inline-retry" (click)="institutions.reload()">
+      Tentar de novo
+    </button>
+  </p>
+} @else {
+  <p class="status" aria-live="polite">Carregando…</p>
+}
+
+<app-confirm-dialog />

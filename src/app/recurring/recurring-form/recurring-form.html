@@ -1,0 +1,156 @@
+<form class="form" novalidate (submit)="save($event)">
+  <app-amount-field
+    [cents]="cents()"
+    [error]="errorFor('amount')"
+    (centsChange)="cents.set($event)"
+  />
+
+  <div class="field">
+    <app-segmented-selector
+      class="choices"
+      label="Tipo de valor"
+      [options]="amountKinds"
+      [value]="amountKind()"
+      (valueChange)="amountKind.set($event)"
+    />
+    @if (estimated()) {
+      <p class="field-hint">Você confirma o valor a cada vez. Ele nunca é lançado sozinho.</p>
+    } @else {
+      <label class="switch">
+        <input
+          type="checkbox"
+          class="switch-input"
+          [checked]="automatic()"
+          (change)="automatic.set(checkedValue($event))"
+        />
+        <span>
+          <span class="switch-label">Lançar automaticamente</span>
+          <span class="field-hint">Entra nos gastos sozinho no dia.</span>
+        </span>
+      </label>
+    }
+  </div>
+
+  <div class="field">
+    <label class="field-label" [for]="id + '-nome'">Nome</label>
+    <input
+      class="field-input"
+      autocomplete="off"
+      placeholder="Ex.: Internet"
+      [id]="id + '-nome'"
+      [maxLength]="maxTextLength"
+      [value]="name()"
+      [attr.aria-invalid]="errorFor('name') ? true : null"
+      [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
+      (input)="name.set(textValue($event))"
+    />
+    @if (errorFor('name'); as message) {
+      <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <app-segmented-selector
+      class="choices"
+      label="Repetição"
+      labelVisible
+      [options]="frequencies"
+      [value]="frequency()"
+      (valueChange)="frequency.set($event)"
+    />
+    <div class="stepper" role="group" aria-label="Intervalo">
+      <button
+        type="button"
+        class="stepper-button"
+        aria-label="Diminuir intervalo"
+        [disabled]="interval() === 1"
+        (click)="changeInterval(-1)"
+      >
+        <svg lucideMinus aria-hidden="true"></svg>
+      </button>
+      <output class="stepper-value" aria-live="polite">{{ frequencyText() }}</output>
+      <button
+        type="button"
+        class="stepper-button"
+        aria-label="Aumentar intervalo"
+        (click)="changeInterval(1)"
+      >
+        <svg lucidePlus aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+
+  <app-date-field
+    [label]="editing() ? 'Próxima data' : 'Primeira data'"
+    [value]="start()"
+    [invalid]="!!errorFor('start')"
+    [describedBy]="id + '-inicio-detalhe'"
+    (valueChange)="start.set($event)"
+  >
+    <p class="field-hint" [id]="id + '-inicio-detalhe'">
+      @if (errorFor('start'); as message) {
+        <span class="field-error">{{ message }}</span>
+      } @else {
+        {{ startHint() }}
+      }
+    </p>
+  </app-date-field>
+
+  <app-date-field
+    label="Termina em"
+    emptyLabel="Sem fim"
+    clearLabel="Sem fim"
+    [value]="end()"
+    [invalid]="!!errorFor('end')"
+    [describedBy]="id + '-fim-detalhe'"
+    (valueChange)="end.set($event)"
+  >
+    <p class="field-error" [id]="id + '-fim-detalhe'">{{ errorFor('end') }}</p>
+  </app-date-field>
+
+  <div class="field">
+    <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
+    @if (methodsFailed()) {
+      <p class="field-hint">Não foi possível carregar os métodos de pagamento.</p>
+    } @else {
+      <app-payment-method-picker
+        [methods]="methodsByUsage()"
+        [value]="methodId()"
+        [labelledBy]="id + '-metodo'"
+        [invalid]="!!errorFor('method')"
+        (valueChange)="methodId.set($event)"
+      />
+    }
+    @if (errorFor('method'); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
+
+  <app-category-field
+    [value]="category()"
+    [error]="errorFor('category')"
+    (valueChange)="category.set($event)"
+  />
+
+  <div class="field">
+    <label class="field-label" [for]="id + '-descricao'">Descrição (opcional)</label>
+    <textarea
+      class="field-input"
+      rows="2"
+      [id]="id + '-descricao'"
+      [maxLength]="maxTextLength"
+      [value]="description()"
+      (input)="description.set(textValue($event))"
+    ></textarea>
+  </div>
+
+  @if (submission.failed()) {
+    <p class="form-error" role="alert">
+      Não foi possível salvar o recorrente. Confira os dados e tente de novo.
+    </p>
+  }
+
+  <button type="submit" class="primary-button" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar recorrente' }}
+  </button>
+</form>

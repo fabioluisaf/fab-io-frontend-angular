@@ -1,7 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, map, Observable, switchMap } from 'rxjs';
-import { API_URL, ApiPage, ApiResponse, MAX_PAGE_SIZE, Page, toPage } from '../core/api';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import {
+  API_URL,
+  ApiPage,
+  ApiResponse,
+  fromBrazilianDate,
+  MAX_PAGE_SIZE,
+  Page,
+  toPage,
+} from '../core/api';
 import { byPaymentTypeThenUsage, PaymentType } from '../payment-methods/payment-type';
 import {
   Expense,
@@ -37,6 +45,7 @@ interface ExpenseDto {
     valorTotalCompra: number;
   };
   dataVencimentoFatura?: string;
+  lancadoAutomaticamente?: boolean;
 }
 
 interface InstallmentPurchaseDto {
@@ -104,14 +113,6 @@ const LIST_URLS: Readonly<Record<ExpenseKind, string>> = {
   planned: `${API_URL}/gastos/planejados`,
 };
 
-function fromBrazilianDate(date: string | null): string | null {
-  if (!date) {
-    return null;
-  }
-  const [day, month, year] = date.split('/');
-  return `${year}-${month}-${day}`;
-}
-
 function byLabel(a: TotalLine, b: TotalLine): number {
   return a.label.localeCompare(b.label, 'pt-BR', { sensitivity: 'base' });
 }
@@ -167,6 +168,7 @@ function toExpense(dto: ExpenseDto): Expense {
         }
       : null,
     invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
+    autoLaunched: dto.lancadoAutomaticamente ?? false,
   };
 }
 
@@ -310,12 +312,11 @@ export class ExpensesApi {
   }
 
   listByInvoice(invoiceId: string): Observable<{ realized: Expense[]; planned: Expense[] }> {
-    const params = new HttpParams().set('faturaId', invoiceId).set('size', MAX_PAGE_SIZE);
-    const load = (kind: ExpenseKind) =>
-      this.http
-        .get<ApiPage<ExpenseDto>>(LIST_URLS[kind], { params })
-        .pipe(map(({ dados }) => dados.map(toExpense)));
-    return forkJoin({ realized: load('realized'), planned: load('planned') });
+    const params = new HttpParams().set('faturaId', invoiceId);
+    return forkJoin({
+      realized: this.listAll('realized', params),
+      planned: this.listAll('planned', params),
+    });
   }
 
   listCategories(): Observable<string[]> {
@@ -371,5 +372,20 @@ export class ExpensesApi {
         params: withFilters(monthParams(periodKey), filters),
       })
       .pipe(map(({ dados }) => ({ realized: dados.realizado, planned: dados.planejado })));
+  }
+
+  private listAll(kind: ExpenseKind, params: HttpParams, page = 0): Observable<Expense[]> {
+    return this.http
+      .get<ApiPage<ExpenseDto>>(LIST_URLS[kind], {
+        params: params.set('page', page).set('size', MAX_PAGE_SIZE),
+      })
+      .pipe(
+        map((response) => toPage(response, toExpense)),
+        switchMap(({ items, hasNext }) =>
+          hasNext
+            ? this.listAll(kind, params, page + 1).pipe(map((next) => [...items, ...next]))
+            : of(items),
+        ),
+      );
   }
 }

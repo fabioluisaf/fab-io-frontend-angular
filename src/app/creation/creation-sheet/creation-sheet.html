@@ -7,8 +7,10 @@
           <app-expense-form [expense]="request.expense" (saved)="editSaved()" />
         } @else if (request.kind === 'copy-expense') {
           <app-expense-form [copyOf]="request.expense" (saved)="editSaved()" />
+        } @else if (request.kind === 'recurring') {
+          <app-recurring-form [recurring]="request.recurring" (saved)="editSaved()" />
         } @else {
-          <app-payment-method-form [method]="request.method" (saved)="editSaved()" />
+          <app-recurring-form [suggestion]="request.suggestion" (saved)="editSaved()" />
         }
       } @loading (minimum 200ms) {
         <p class="loading">Carregando…</p>
@@ -19,6 +21,7 @@
     <app-segmented-selector
       class="tabs fade-edge"
       label="O que criar"
+      scrollable
       [options]="tabs"
       [value]="tab()"
       (valueChange)="chooseTab($event)"
@@ -27,6 +30,9 @@
         @switch (option.value) {
           @case ('expense') {
             <svg lucideReceiptText class="tab-icon" aria-hidden="true"></svg>
+          }
+          @case ('recurring') {
+            <svg lucideRepeat class="tab-icon" aria-hidden="true"></svg>
           }
           @case ('payment-method') {
             <svg lucideWalletCards class="tab-icon" aria-hidden="true"></svg>
@@ -45,6 +51,15 @@
       <section class="panel" aria-label="Novo gasto" [hidden]="tab() !== 'expense'">
         @defer (on immediate) {
           <app-expense-form (saved)="expenseSaved()" />
+        } @loading (minimum 200ms) {
+          <p class="loading">Carregando…</p>
+        }
+      </section>
+    }
+    @if (visited().has('recurring')) {
+      <section class="panel" aria-label="Novo recorrente" [hidden]="tab() !== 'recurring'">
+        @defer (on immediate) {
+          <app-recurring-form (saved)="recurringSaved()" />
         } @loading (minimum 200ms) {
           <p class="loading">Carregando…</p>
         }
@@ -78,7 +93,7 @@
     @if (visited().has('group')) {
       <section class="panel" aria-label="Grupos de gastos planejados" [hidden]="tab() !== 'group'">
         @defer (on immediate) {
-          <app-groups-panel (applied)="expenseSaved()" />
+          <app-groups-panel (applied)="expenseSaved()" (converted)="recurringSaved()" />
         } @loading (minimum 200ms) {
           <p class="loading">Carregando…</p>
         }

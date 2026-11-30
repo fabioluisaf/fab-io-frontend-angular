@@ -1,7 +1,6 @@
 :host {
   display: grid;
   gap: 1.5rem;
-  margin-block-end: 1.5rem;
 }
 
 .section {
@@ -71,25 +70,6 @@
   font-size: calc(0.8125rem * var(--font-scale));
 }
 
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 0.75rem 0.5rem 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-}
-
-.share-name {
-  flex: 1 1 100%;
-  font-weight: 600;
-}
-
-.share .chip-row {
-  flex: 1;
-}
-
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -101,22 +81,6 @@
   background: none;
   color: var(--color-text-muted);
   cursor: pointer;
-}
-
-.icon-button.danger {
-  color: var(--color-danger);
-}
-
-.share-form {
-  gap: 0.75rem;
-  margin-block-start: 0.5rem;
-}
-
-.primary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
 }
 
 svg {

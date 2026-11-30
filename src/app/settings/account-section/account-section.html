@@ -1,6 +1,6 @@
 @let user = accounts.user();
 <section class="section" [attr.aria-labelledby]="id + '-titulo'">
-  <h3 class="section-title" [id]="id + '-titulo'">Sua conta</h3>
+  <h3 class="visually-hidden" [id]="id + '-titulo'">Sua conta</h3>
   @if (user) {
     <p class="user-name">{{ user.name }}</p>
     <div class="user-id">
@@ -50,90 +50,3 @@
     </ul>
   </section>
 }
-
-<section class="section" [attr.aria-labelledby]="id + '-compartilhar'">
-  <h3 class="section-title" [id]="id + '-compartilhar'">Compartilhar seus gastos</h3>
-
-  @switch (sharesState()) {
-    @case ('loading') {
-      <p class="field-hint">Carregando…</p>
-    }
-    @case ('failed') {
-      <p class="field-hint">Não foi possível carregar com quem você compartilha.</p>
-    }
-    @case ('ready') {
-      @if (shares().length === 0) {
-        <p class="field-hint">Você ainda não compartilha seus gastos com ninguém.</p>
-      } @else {
-        <ul class="list">
-          @for (share of shares(); track share.userId) {
-            <li class="share">
-              <span class="share-name">{{ share.name }}</span>
-              <div class="chip-row" role="group" [attr.aria-label]="'Permissão de ' + share.name">
-                @for (option of permissionOptions; track option.value) {
-                  <button
-                    type="button"
-                    class="chip"
-                    [attr.aria-pressed]="share.permission === option.value"
-                    (click)="changePermission(share, option.value)"
-                  >
-                    {{ option.label }}
-                  </button>
-                }
-              </div>
-              <button
-                type="button"
-                class="icon-button danger"
-                [attr.aria-label]="'Parar de compartilhar com ' + share.name"
-                (click)="confirmRemoval(share)"
-              >
-                <svg lucideTrash2 aria-hidden="true"></svg>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      @if (updateError(); as message) {
-        <p class="form-error" role="alert">{{ message }}</p>
-      }
-    }
-  }
-
-  <form class="form share-form" novalidate (submit)="share($event)">
-    <div class="field">
-      <label class="field-label" [for]="id + '-novo'">ID da pessoa</label>
-      <input
-        class="field-input"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Cole aqui o ID"
-        [id]="id + '-novo'"
-        [value]="newUserId()"
-        [attr.aria-invalid]="formError() ? true : null"
-        [attr.aria-describedby]="formError() ? id + '-novo-erro' : null"
-        (input)="newUserId.set(textValue($event))"
-      />
-      @if (formError(); as message) {
-        <p class="field-error" [id]="id + '-novo-erro'">{{ message }}</p>
-      }
-    </div>
-    <div class="chip-row" role="group" aria-label="Permissão">
-      @for (option of permissionOptions; track option.value) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="newPermission() === option.value"
-          (click)="newPermission.set(option.value)"
-        >
-          {{ option.label }}
-        </button>
-      }
-    </div>
-    <button type="submit" class="primary-button" [disabled]="saving()">
-      <svg lucideUserPlus aria-hidden="true"></svg>
-      {{ saving() ? 'Compartilhando…' : 'Compartilhar' }}
-    </button>
-  </form>
-</section>
-
-<app-confirm-dialog />

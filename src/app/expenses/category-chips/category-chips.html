@@ -1,0 +1,14 @@
+<ul class="category-chips" role="list" appHorizontalWheelScroll appDragScroll>
+  @for (category of categories(); track category) {
+    <li>
+      <button
+        type="button"
+        class="category-chip"
+        [attr.aria-pressed]="selected().includes(category)"
+        (click)="toggled.emit(category)"
+      >
+        {{ category }}
+      </button>
+    </li>
+  }
+</ul>

@@ -1,3 +1,5 @@
+import { addMonths, dayInMonth } from '../shared/iso-date';
+
 export type InvoiceStatus = 'open' | 'closed' | 'past';
 
 export interface Invoice {
@@ -8,12 +10,30 @@ export interface Invoice {
 }
 
 export function invoiceStatus(invoice: Invoice, today: string): InvoiceStatus {
-  if (today <= invoice.closingDate) {
+  if (today < invoice.closingDate) {
     return 'open';
   }
   return today <= invoice.dueDate ? 'closed' : 'past';
 }
 
 export function currentInvoice(invoices: readonly Invoice[], today: string): Invoice | null {
-  return invoices.find((invoice) => invoice.closingDate >= today) ?? invoices.at(-1) ?? null;
+  return invoices.find((invoice) => invoice.closingDate > today) ?? invoices.at(-1) ?? null;
+}
+
+export function expectedOpenInvoice(
+  card: { closingDay: number | null; dueDay: number | null },
+  today: string,
+): Invoice | null {
+  const { closingDay, dueDay } = card;
+  if (closingDay === null || dueDay === null) {
+    return null;
+  }
+  const month = today.slice(0, 7);
+  const thisMonth = dayInMonth(month, closingDay);
+  const closingDate = today < thisMonth ? thisMonth : dayInMonth(addMonths(month, 1), closingDay);
+  const closingMonth = closingDate.slice(0, 7);
+  const sameMonth = dayInMonth(closingMonth, dueDay);
+  const dueDate =
+    sameMonth > closingDate ? sameMonth : dayInMonth(addMonths(closingMonth, 1), dueDay);
+  return { id: '', closingDate, dueDate, total: 0 };
 }

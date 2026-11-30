@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, ViewTransitionInfo } from '@angular/router';
 export const SECTION_FORWARD = 'section-forward';
 export const SECTION_BACK = 'section-back';
 
-const SECTION_ORDER = ['gastos', 'metodos-pagamento', 'faturas'];
+const SECTION_ORDER = ['gastos', 'planejamento', 'faturas'];
 
 export function isWebKitEngine(userAgent: string): boolean {
   return /AppleWebKit/.test(userAgent) && !/Chrome\/|Chromium\//.test(userAgent);
