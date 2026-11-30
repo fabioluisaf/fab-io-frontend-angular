@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.6.0
+- Precisa da API 2.4.0.
+- Planejamento, nova tela na barra, com Recorrentes e Previsão. Um número no ícone mostra quantos recorrentes esperam uma ação.
+- Recorrentes semanais, mensais ou anuais: os de valor fixo podem ser lançados automaticamente, e os estimados pedem para confirmar o valor. Cada data pode ser lançada, pulada ou ligada a um gasto já lançado. A tela mostra o custo por mês e por ano, as datas pendentes, os próximos 30 dias, o histórico e os aumentos de preço. Também dá para ligar gastos antigos ao histórico.
+- Sugestões de recorrentes pelo histórico, que só são criadas se você adicionar, e botão para tornar um grupo planejado recorrente. O botão + ganhou a aba Recorrente.
+- Previsão dos próximos 12 meses, com parcelas, planejados e recorrentes, o total, a média, o mês mais alto e destaque para os gastos anuais. O `~` indica que há valores estimados.
+- Gastos lançados automaticamente aparecem com a etiqueta "Automático".
+- Fatura aberta sempre à vista na tela de Gastos: no celular, ao lado do total do mês; no computador, acima dos totais ou, em telas grandes, numa coluna à esquerda, no lugar da fatura do mês. No celular e nas telas menores, o botão também mostra em quantos dias ela fecha.
+- No dia do fechamento, a fatura aberta já é a próxima, como na API.
+- Configurações em um único painel, com telas que deslizam e botão voltar. Inclui Métodos de pagamento, que saiu da barra, e Instituições (criar, editar e excluir), e pergunta antes de descartar o que não foi salvo.
+- Faturas com mais de 200 gastos realizados ou planejados agora aparecem completas.
+- Refatoração interna: seções, filtros e seleção da tela de Faturas em componentes próprios, e campos de valor e categoria compartilhados entre os formulários.
+
 ## 2.5.2
 - Painéis (Configurações, Criar, Totais e edição): ao rolar, o conteúdo some aos poucos no topo em vez de ser cortado, abaixo da alça ou do cabeçalho fixo. A alça não aparece mais com contorno ao abrir; pelo teclado, o contorno continua.
 - App instalado no iPhone: volta a barra de status que mantém o desfoque do iOS no topo, com os 12px a mais da 2.5.1 e uma faixa sempre escura atrás do relógio. Quem reinstalou o app com a 2.5.1 precisa remover o ícone e adicioná-lo de novo.
