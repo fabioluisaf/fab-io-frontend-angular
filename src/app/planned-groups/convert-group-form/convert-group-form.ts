@@ -13,7 +13,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { Frequency, Repetition, Weekday, weekdayOf } from '../../recurring/recurring';
 import { RecurringApi } from '../../recurring/recurring-api';
+import { ScheduleFields } from '../../recurring/schedule-fields/schedule-fields';
 import { DateField } from '../../shared/date-field/date-field';
 import { formSubmission } from '../../shared/form-submission';
 import { checkedValue } from '../../shared/input-value';
@@ -31,7 +33,7 @@ interface ConvertedItem extends PlannedGroupItem {
 
 @Component({
   selector: 'app-convert-group-form',
-  imports: [CurrencyPipe, DateField, PaymentMethodPicker],
+  imports: [CurrencyPipe, DateField, PaymentMethodPicker, ScheduleFields],
   templateUrl: './convert-group-form.html',
   styleUrl: './convert-group-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +63,9 @@ export class ConvertGroupForm {
       date: todayIsoDate(),
     })),
   );
+  protected readonly frequency = signal<Frequency>('MENSAL');
+  protected readonly interval = signal(1);
+  protected readonly weekdays = signal<readonly Weekday[]>([weekdayOf(todayIsoDate())]);
   protected readonly selected = computed(() =>
     this.items().filter(({ selected, amount }) => selected && amount > 0),
   );
@@ -69,6 +74,12 @@ export class ConvertGroupForm {
     () => this.selected().length === this.items().length,
   );
   protected readonly submission = formSubmission();
+
+  protected changeRepetition(repetition: Repetition): void {
+    if (repetition !== 'UMA_VEZ') {
+      this.frequency.set(repetition);
+    }
+  }
 
   protected change(key: number, changes: Partial<ConvertedItem>): void {
     this.items.update((items) =>
@@ -92,11 +103,13 @@ export class ConvertGroupForm {
           description,
           estimated,
           paymentMethodId,
-          frequency: 'MENSAL',
-          interval: 1,
+          frequency: this.frequency(),
+          interval: this.interval(),
+          weekdays: this.frequency() === 'SEMANAL' ? this.weekdays() : [],
           start: date,
           end: null,
           automatic: !estimated,
+          group: this.group().name,
         })),
         this.canDeleteGroup() && this.deleteGroup() ? this.group().id : null,
       ),

@@ -25,6 +25,12 @@
   overflow-wrap: anywhere;
 }
 
+.description {
+  margin: 0 0 0.25rem;
+  font-size: calc(0.875rem * var(--font-scale));
+  overflow-wrap: anywhere;
+}
+
 .details {
   margin: 0;
   color: var(--color-text-muted);

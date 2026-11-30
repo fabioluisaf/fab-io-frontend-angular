@@ -1,7 +1,10 @@
 import { Institution } from '../payment-methods/institution';
 import { PaymentType } from '../payment-methods/payment-type';
+import { addDays, parseIsoDate } from '../shared/iso-date';
 
 export type Frequency = 'SEMANAL' | 'MENSAL' | 'ANUAL';
+export type Repetition = Frequency | 'UMA_VEZ';
+export type Weekday = 'SEGUNDA' | 'TERCA' | 'QUARTA' | 'QUINTA' | 'SEXTA' | 'SABADO' | 'DOMINGO';
 
 export interface NewRecurring {
   name: string;
@@ -12,9 +15,11 @@ export interface NewRecurring {
   description: string | null;
   frequency: Frequency;
   interval: number;
+  weekdays: readonly Weekday[];
   start: string;
   end: string | null;
   automatic: boolean;
+  group: string | null;
 }
 
 export interface PriceIncrease {
@@ -62,17 +67,22 @@ export interface RecurringSuggestion {
 
 export const FREQUENCIES: readonly Frequency[] = ['SEMANAL', 'MENSAL', 'ANUAL'];
 
-export const FREQUENCY_LABELS: Readonly<Record<Frequency, string>> = {
+export const REPETITION_LABELS: Readonly<Record<Repetition, string>> = {
+  UMA_VEZ: 'Uma vez',
   SEMANAL: 'Semanal',
   MENSAL: 'Mensal',
   ANUAL: 'Anual',
 };
 
-export const FREQUENCY_GROUP_LABELS: Readonly<Record<Frequency, string>> = {
-  SEMANAL: 'Semanais',
-  MENSAL: 'Mensais',
-  ANUAL: 'Anuais',
-};
+export const WEEKDAYS: readonly { value: Weekday; short: string; label: string }[] = [
+  { value: 'SEGUNDA', short: 'Seg', label: 'Segunda-feira' },
+  { value: 'TERCA', short: 'Ter', label: 'Terça-feira' },
+  { value: 'QUARTA', short: 'Qua', label: 'Quarta-feira' },
+  { value: 'QUINTA', short: 'Qui', label: 'Quinta-feira' },
+  { value: 'SEXTA', short: 'Sex', label: 'Sexta-feira' },
+  { value: 'SABADO', short: 'Sáb', label: 'Sábado' },
+  { value: 'DOMINGO', short: 'Dom', label: 'Domingo' },
+];
 
 const EVERY: Readonly<Record<Frequency, { one: string; many: string }>> = {
   SEMANAL: { one: 'Toda semana', many: 'semanas' },
@@ -87,11 +97,55 @@ export function describeFrequency(frequency: Frequency, interval: number): strin
   return interval === 1 ? one : `A cada ${interval} ${many}`;
 }
 
+function weekdayIndex(date: string): number {
+  return (parseIsoDate(date).getDay() + 6) % 7;
+}
+
+export function weekdayOf(date: string): Weekday {
+  return WEEKDAYS[weekdayIndex(date)].value;
+}
+
+export function sortWeekdays(weekdays: readonly Weekday[]): Weekday[] {
+  return WEEKDAYS.map(({ value }) => value).filter((value) => weekdays.includes(value));
+}
+
+export function firstWeeklyDate(
+  start: string,
+  interval: number,
+  weekdays: readonly Weekday[],
+): string {
+  const startIndex = weekdayIndex(start);
+  const indexes = sortWeekdays(weekdays).map((day) =>
+    WEEKDAYS.findIndex(({ value }) => value === day),
+  );
+  const sameWeek = indexes.find((index) => index >= startIndex);
+  return sameWeek === undefined
+    ? addDays(start, interval * 7 + (indexes[0] ?? startIndex) - startIndex)
+    : addDays(start, sameWeek - startIndex);
+}
+
+export function describeSchedule({
+  frequency,
+  interval,
+  weekdays,
+}: Pick<NewRecurring, 'frequency' | 'interval' | 'weekdays'>): string {
+  const text = describeFrequency(frequency, interval);
+  if (weekdays.length === 0) {
+    return text;
+  }
+  const shorts = WEEKDAYS.filter(({ value }) => weekdays.includes(value)).map(({ short }) =>
+    short.toLowerCase(),
+  );
+  const businessDays = shorts.join() === 'seg,ter,qua,qui,sex';
+  return `${text} · ${businessDays ? 'seg a sex' : shorts.join(', ')}`;
+}
+
 export function yearlyCost(recurring: readonly Recurring[]): number {
   return recurring
     .filter(({ nextDate }) => nextDate !== null)
     .reduce(
-      (sum, { amount, frequency, interval }) => sum + (amount * TIMES_A_YEAR[frequency]) / interval,
+      (sum, { amount, frequency, interval, weekdays }) =>
+        sum + (amount * TIMES_A_YEAR[frequency] * Math.max(1, weekdays.length)) / interval,
       0,
     );
 }

@@ -1,0 +1,45 @@
+<app-segmented-selector
+  class="choices"
+  label="Repetição"
+  labelVisible
+  [options]="options()"
+  [value]="repetition()"
+  (valueChange)="repetition.set($event)"
+/>
+@if (intervalText(); as text) {
+  <div class="stepper" role="group" aria-label="Intervalo">
+    <button
+      type="button"
+      class="stepper-button"
+      aria-label="Diminuir intervalo"
+      [disabled]="interval() === 1"
+      (click)="changeInterval(-1)"
+    >
+      <svg lucideMinus aria-hidden="true"></svg>
+    </button>
+    <output class="stepper-value" aria-live="polite">{{ text }}</output>
+    <button
+      type="button"
+      class="stepper-button"
+      aria-label="Aumentar intervalo"
+      (click)="changeInterval(1)"
+    >
+      <svg lucidePlus aria-hidden="true"></svg>
+    </button>
+  </div>
+}
+@if (repetition() === 'SEMANAL') {
+  <div class="weekdays" role="group" aria-label="Dias da semana">
+    @for (day of weekdayOptions; track day.value) {
+      <button
+        type="button"
+        class="chip weekday"
+        [attr.aria-label]="day.label"
+        [attr.aria-pressed]="weekdays().includes(day.value)"
+        (click)="toggle(day.value)"
+      >
+        {{ day.short }}
+      </button>
+    }
+  </div>
+}

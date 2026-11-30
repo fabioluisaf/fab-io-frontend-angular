@@ -35,7 +35,7 @@ const EDIT_TITLES: Readonly<Record<EditRequest['kind'], string>> = {
   expense: 'Editar gasto',
   'copy-expense': 'Copiar gasto',
   recurring: 'Editar recorrente',
-  'new-recurring': 'Novo recorrente',
+  'new-recurring': 'Planejar gasto',
 };
 
 @Component({
@@ -81,7 +81,7 @@ export class CreationSheet {
   protected readonly visited = signal<ReadonlySet<CreationTab>>(new Set());
   protected readonly tabs: SelectorOption<CreationTab>[] = [
     { value: 'expense', label: 'Gasto' },
-    { value: 'recurring', label: 'Recorrente' },
+    { value: 'recurring', label: 'Planejar' },
     { value: 'group', label: 'Grupo' },
     { value: 'payment-method', label: 'Método' },
     { value: 'institution', label: 'Instituição' },

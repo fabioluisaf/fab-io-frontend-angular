@@ -1,0 +1,189 @@
+<div class="top">
+  <dl class="costs">
+    <div>
+      <dt>Próximos 30 dias</dt>
+      <dd>{{ upcomingEstimated() ? '~' : '' }}{{ upcomingTotal() | currency }}</dd>
+    </div>
+    <div>
+      <dt>Recorrentes por mês</dt>
+      <dd>{{ monthly() | currency }}</dd>
+    </div>
+  </dl>
+  <button type="button" class="chip add" (click)="editRequests.newRecurring()">
+    <svg lucidePlus aria-hidden="true"></svg>
+    Planejar
+  </button>
+</div>
+
+@if (failed()) {
+  <p class="status" role="alert">
+    Não foi possível carregar o planejamento.
+    <button type="button" class="inline-retry" (click)="reload()">Tentar de novo</button>
+  </p>
+}
+
+@if (pending().length > 0) {
+  <section class="group" aria-labelledby="recorrentes-pendentes">
+    <h3 class="group-title attention" id="recorrentes-pendentes">
+      Precisa de você
+      <span class="count">{{ pending().length }}</span>
+    </h3>
+    <ul class="list" role="list">
+      @for (occurrence of pending(); track occurrence.recurring.id + occurrence.date) {
+        <li><app-pending-occurrence-card [occurrence]="occurrence" /></li>
+      }
+    </ul>
+  </section>
+}
+
+@if (months().length > 0 || groups().length > 0) {
+  <app-segmented-selector
+    label="Organizar planejados"
+    [options]="views"
+    [value]="view()"
+    (valueChange)="changeView($event)"
+  >
+    <ng-template let-option>
+      @if (option.value === 'date') {
+        <svg lucideCalendarDays aria-hidden="true"></svg>
+      } @else {
+        <svg lucideLayers aria-hidden="true"></svg>
+      }
+    </ng-template>
+  </app-segmented-selector>
+} @else if (loaded()) {
+  <p class="status">
+    Nada planejado ainda. Planeje gastos que se repetem ou que vão acontecer uma vez só.
+  </p>
+} @else if (!failed()) {
+  <p class="status" aria-live="polite">Carregando…</p>
+}
+
+@if (view() === 'date') {
+  @for (month of months(); track month.id) {
+    <details
+      class="section"
+      [open]="isOpen(month.id, month.startsOpen)"
+      (toggle)="onToggle(month.id, month.startsOpen, $event)"
+    >
+      <summary class="section-summary">
+        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+        <h3 class="section-title">{{ month.title }}</h3>
+        <strong class="section-total">
+          {{ month.estimated ? '~' : '' }}{{ month.total | currency }}
+        </strong>
+      </summary>
+      @if (isOpen(month.id, month.startsOpen)) {
+        @for (day of month.days; track day.date) {
+          <p class="item-label">{{ day.date | dayLabel }}</p>
+          <ul class="list" role="list">
+            @for (entry of day.entries; track entry.key) {
+              <li>
+                @if (entry.kind === 'expense') {
+                  <app-expense-card
+                    [expense]="entry.expense"
+                    (editRequested)="editRequests.editExpense(entry.expense)"
+                    (copyRequested)="editRequests.copyExpense(entry.expense)"
+                    (realizeRequested)="confirmRealize(entry.expense)"
+                    (deleteRequested)="confirmDeleteExpense(entry.expense)"
+                  />
+                } @else {
+                  <app-pending-occurrence-card [occurrence]="entry.occurrence" />
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </details>
+  }
+  @if (months().length > 0) {
+    <p class="field-hint">
+      Cada gasto aparece no mês da própria data. Na Previsão, o crédito entra no mês em que a fatura
+      vence.
+    </p>
+  }
+} @else {
+  @for (group of groups(); track group.id) {
+    <details
+      class="section"
+      [open]="isOpen(group.id, true)"
+      (toggle)="onToggle(group.id, true, $event)"
+    >
+      <summary class="section-summary">
+        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+        <h3 class="section-title">
+          {{ group.title }}
+          <span class="count">{{ group.count }}</span>
+        </h3>
+        <span class="section-total">
+          @if (group.monthly !== 0) {
+            <strong>{{ group.estimated ? '~' : '' }}{{ group.monthly | currency }}/mês</strong>
+          }
+          @if (group.once !== 0) {
+            <span class="once-total">{{ group.once | currency }} uma vez</span>
+          }
+        </span>
+      </summary>
+      @if (isOpen(group.id, true)) {
+        <ul class="list" role="list">
+          @for (recurring of group.recurring; track recurring.id) {
+            <li>
+              <app-recurring-card
+                [recurring]="recurring"
+                (editRequested)="editRequests.editRecurring(recurring)"
+                (deleteRequested)="confirmDelete(recurring)"
+              />
+            </li>
+          }
+          @for (expense of group.expenses; track expense.id) {
+            <li>
+              <p class="item-label">{{ onceLabel(expense) }}</p>
+              <app-expense-card
+                [expense]="expense"
+                (editRequested)="editRequests.editExpense(expense)"
+                (copyRequested)="editRequests.copyExpense(expense)"
+                (realizeRequested)="confirmRealize(expense)"
+                (deleteRequested)="confirmDeleteExpense(expense)"
+              />
+            </li>
+          }
+        </ul>
+      }
+    </details>
+  }
+}
+
+@if (suggestions().length > 0) {
+  <section class="group" aria-labelledby="recorrentes-sugestoes">
+    <h3 class="group-title" id="recorrentes-sugestoes">
+      <svg lucideSparkles aria-hidden="true"></svg>
+      Sugestões pelo histórico
+      <span class="count">{{ suggestions().length }}</span>
+    </h3>
+    <ul class="list" role="list">
+      @for (suggestion of suggestions(); track suggestion.name) {
+        <li class="suggestion">
+          <div class="suggestion-summary">
+            <span class="suggestion-name">{{ suggestion.name }}</span>
+            <strong>
+              {{ suggestion.estimated ? '~' : '' }}{{ suggestion.amount | currency }}
+            </strong>
+          </div>
+          <p class="suggestion-details">
+            {{ describeFrequency(suggestion.frequency, 1) }} · apareceu {{ suggestion.times }} vezes
+            · próxima em {{ suggestion.nextDate | date: 'dd/MM/yyyy' }}
+          </p>
+          <div class="chip-row">
+            <button type="button" class="chip" (click)="editRequests.newRecurring(suggestion)">
+              Adicionar
+            </button>
+            <button type="button" class="chip" (click)="dismiss(suggestion)">Dispensar</button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<app-confirm-dialog />

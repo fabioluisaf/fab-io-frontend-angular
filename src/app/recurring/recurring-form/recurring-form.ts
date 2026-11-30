@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,14 +6,16 @@ import {
   inject,
   input,
   linkedSignal,
+  LOCALE_ID,
   output,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideMinus, LucidePlus } from '@lucide/angular';
 import { CategoryField } from '../../expenses/category-field/category-field';
+import { ExpensesApi } from '../../expenses/expenses-api';
 import { mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { GroupField } from '../../planning/group-field/group-field';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { toCents } from '../../shared/amount-input';
 import { DateField } from '../../shared/date-field/date-field';
@@ -26,17 +29,16 @@ import {
 } from '../../shared/segmented-selector/segmented-selector';
 import { uniqueId } from '../../shared/unique-id';
 import {
-  describeFrequency,
-  FREQUENCIES,
-  Frequency,
-  FREQUENCY_LABELS,
+  firstWeeklyDate,
   NewRecurring,
   Recurring,
   RecurringSuggestion,
+  Repetition,
+  Weekday,
+  weekdayOf,
 } from '../recurring';
 import { RecurringApi } from '../recurring-api';
-
-const MAX_INTERVAL = 99;
+import { ScheduleFields } from '../schedule-fields/schedule-fields';
 
 type AmountKind = 'fixed' | 'estimated';
 type Field = 'amount' | 'name' | 'method' | 'category' | 'start' | 'end';
@@ -47,9 +49,9 @@ type Field = 'amount' | 'name' | 'method' | 'category' | 'start' | 'end';
     AmountField,
     CategoryField,
     DateField,
-    LucideMinus,
-    LucidePlus,
+    GroupField,
     PaymentMethodPicker,
+    ScheduleFields,
     SegmentedSelector,
   ],
   templateUrl: './recurring-form.html',
@@ -60,7 +62,9 @@ export class RecurringForm {
   protected readonly textValue = textValue;
   protected readonly checkedValue = checkedValue;
   private readonly api = inject(RecurringApi);
+  private readonly expensesApi = inject(ExpensesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
+  private readonly locale = inject(LOCALE_ID);
   private readonly today = todayIsoDate();
 
   readonly recurring = input<Recurring | null>(null);
@@ -73,10 +77,6 @@ export class RecurringForm {
     { value: 'fixed', label: 'Valor fixo' },
     { value: 'estimated', label: 'Estimado' },
   ];
-  protected readonly frequencies: SelectorOption<Frequency>[] = FREQUENCIES.map((value) => ({
-    value,
-    label: FREQUENCY_LABELS[value],
-  }));
 
   private readonly methods = rxResource({ stream: () => this.paymentMethodsApi.list() });
   protected readonly methodsFailed = computed(() => this.methods.status() === 'error');
@@ -91,7 +91,8 @@ export class RecurringForm {
   protected readonly name = linkedSignal(() => this.source()?.name ?? '');
   protected readonly category = linkedSignal(() => this.source()?.category ?? '');
   protected readonly description = linkedSignal(() => this.recurring()?.description ?? '');
-  protected readonly frequency = linkedSignal<Frequency>(
+  protected readonly group = linkedSignal(() => this.recurring()?.group ?? '');
+  protected readonly repetition = linkedSignal<Repetition>(
     () => this.source()?.frequency ?? 'MENSAL',
   );
   protected readonly interval = linkedSignal(() => this.recurring()?.interval ?? 1);
@@ -99,6 +100,13 @@ export class RecurringForm {
     () => this.source()?.nextDate ?? this.recurring()?.start ?? this.today,
   );
   protected readonly start = linkedSignal(() => this.initialStart());
+  private readonly pickedWeekdays = linkedSignal<readonly Weekday[]>(
+    () => this.recurring()?.weekdays ?? [],
+  );
+  protected readonly weekdays = computed<readonly Weekday[]>(() => {
+    const picked = this.pickedWeekdays();
+    return picked.length > 0 ? picked : [weekdayOf(this.start() || this.today)];
+  });
   protected readonly end = linkedSignal(() => this.recurring()?.end ?? '');
   protected readonly automatic = linkedSignal(() => this.recurring()?.automatic ?? true);
   protected readonly methodId = linkedSignal<
@@ -117,26 +125,45 @@ export class RecurringForm {
   protected readonly submission = formSubmission();
 
   protected readonly estimated = computed(() => this.amountKind() === 'estimated');
-  protected readonly frequencyText = computed(() =>
-    describeFrequency(this.frequency(), this.interval()),
-  );
+  protected readonly once = computed(() => this.repetition() === 'UMA_VEZ');
+  private readonly weekly = computed(() => this.repetition() === 'SEMANAL');
   private readonly scheduleChanged = computed(() => {
     const recurring = this.recurring();
     return (
-      recurring?.frequency !== this.frequency() ||
+      recurring?.frequency !== this.repetition() ||
       recurring.interval !== this.interval() ||
+      (this.weekly() && recurring.weekdays.join() !== this.weekdays().join()) ||
       this.start() !== this.initialStart()
     );
   });
+  protected readonly startLabel = computed(() => {
+    if (this.once()) {
+      return 'Data';
+    }
+    return this.editing() ? 'Próxima data' : 'Primeira data';
+  });
+  private readonly firstDateHint = computed(() => {
+    const start = this.start();
+    if (!start || !this.weekly()) {
+      return '';
+    }
+    const first = firstWeeklyDate(start, this.interval(), this.weekdays());
+    return first === start
+      ? ''
+      : `A primeira vez será ${formatDate(`${first}T00:00`, 'EEEE, dd/MM/y', this.locale)}.`;
+  });
   protected readonly startHint = computed(() => {
+    if (this.once()) {
+      return '';
+    }
     if (this.editing()) {
       return this.scheduleChanged()
-        ? 'A repetição recomeça nessa data. Pendências de datas anteriores deixam de aparecer.'
+        ? `A repetição recomeça nessa data. Pendências de datas anteriores deixam de aparecer. ${this.firstDateHint()}`.trim()
         : '';
     }
     return this.start() && this.start() < this.today
       ? 'As datas que já passaram não serão lançadas.'
-      : '';
+      : this.firstDateHint();
   });
 
   protected readonly errors = computed<Record<Field, string | null>>(() => ({
@@ -146,15 +173,17 @@ export class RecurringForm {
     category: this.category().trim() ? null : 'Informe a categoria.',
     start: this.startError(),
     end:
-      this.end() && this.end() < this.savedStart() ? 'O fim precisa ser depois do início.' : null,
+      !this.once() && this.end() && this.end() < this.savedStart()
+        ? 'O fim precisa ser depois do início.'
+        : null,
   }));
 
   protected errorFor(field: Field): string | null {
     return this.submission.submitted() ? this.errors()[field] : null;
   }
 
-  protected changeInterval(step: number): void {
-    this.interval.update((interval) => Math.min(MAX_INTERVAL, Math.max(1, interval + step)));
+  protected changeWeekdays(weekdays: readonly Weekday[]): void {
+    this.pickedWeekdays.set(weekdays);
   }
 
   protected save(event: Event): void {
@@ -164,15 +193,34 @@ export class RecurringForm {
       this.submission.focusFirstError();
       return;
     }
-    const changes: NewRecurring = {
+    const details = {
       name: this.name().trim(),
       amount: this.cents() / 100,
-      estimated: this.estimated(),
       category: this.category().trim(),
       paymentMethodId,
       description: this.description().trim() || null,
-      frequency: this.frequency(),
+      group: this.group().trim() || null,
+    };
+    const repetition = this.repetition();
+    if (repetition === 'UMA_VEZ') {
+      this.submission.send(
+        this.expensesApi.create({
+          ...details,
+          date: this.start(),
+          realized: false,
+          installments: 1,
+          invoicePeriod: null,
+        }),
+        () => this.saved.emit(),
+      );
+      return;
+    }
+    const changes: NewRecurring = {
+      ...details,
+      estimated: this.estimated(),
+      frequency: repetition,
       interval: this.interval(),
+      weekdays: this.weekly() ? this.weekdays() : [],
       start: this.savedStart(),
       end: this.end() || null,
       automatic: !this.estimated() && this.automatic(),

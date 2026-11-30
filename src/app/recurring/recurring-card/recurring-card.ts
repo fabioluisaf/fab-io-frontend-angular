@@ -16,7 +16,7 @@ import { Expense } from '../../expenses/expense';
 import { PAYMENT_TYPE_LABELS } from '../../payment-methods/payment-type';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpenseLinkPicker } from '../expense-link-picker/expense-link-picker';
-import { describeFrequency, Recurring } from '../recurring';
+import { describeSchedule, Recurring } from '../recurring';
 import { RecurringApi } from '../recurring-api';
 
 @Component({
@@ -34,9 +34,7 @@ export class RecurringCard {
   readonly editRequested = output<void>();
   readonly deleteRequested = output<void>();
 
-  protected readonly frequency = computed(() =>
-    describeFrequency(this.recurring().frequency, this.recurring().interval),
-  );
+  protected readonly schedule = computed(() => describeSchedule(this.recurring()));
   protected readonly paymentLabel = computed(
     () =>
       `${this.recurring().institution.name} · ${PAYMENT_TYPE_LABELS[this.recurring().paymentType]}`,

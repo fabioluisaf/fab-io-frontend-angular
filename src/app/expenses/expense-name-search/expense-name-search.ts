@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { LucideSearch, LucideX } from '@lucide/angular';
 import { ExpenseFilters } from '../expense-filters';
 import { textValue } from '../../shared/input-value';
@@ -21,12 +14,7 @@ const TYPING_DELAY_MS = 300;
 })
 export class ExpenseNameSearch {
   protected readonly filters = inject(ExpenseFilters);
-  private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private pending: ReturnType<typeof setTimeout> | undefined;
-
-  focus(): void {
-    this.input().nativeElement.focus();
-  }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.pending));

@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.groups {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline: -1.25rem;
+  padding: 0.125rem 1.25rem 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.groups::-webkit-scrollbar {
+  display: none;
+}
+
+.groups .chip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

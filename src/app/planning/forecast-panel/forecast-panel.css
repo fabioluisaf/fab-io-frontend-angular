@@ -184,3 +184,9 @@
     background-color: var(--color-hover);
   }
 }
+
+.item-description {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: calc(0.75rem * var(--font-scale));
+}

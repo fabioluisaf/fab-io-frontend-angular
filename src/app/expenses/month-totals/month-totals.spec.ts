@@ -170,29 +170,6 @@ describe('MonthTotals', () => {
     expect(buttons[1].classList).not.toContain('rejected');
   });
 
-  it('should only accept rows with pending planned expenses while listing the planned ones', () => {
-    TestBed.configureTestingModule({ providers: [provideAppLocale()] });
-    const fixture = TestBed.createComponent(MonthTotals);
-    fixture.componentRef.setInput(
-      'totals',
-      buildMonthTotals({
-        byPayment: [],
-        byCategory: [
-          { id: 'Casa', label: 'Casa', realized: 20, planned: 20 },
-          { id: 'Lazer', label: 'Lazer', realized: 0, planned: 30 },
-        ],
-      }),
-    );
-    fixture.componentRef.setInput('periodLabel', 'nov de 2026');
-    fixture.componentRef.setInput('kind', 'planned');
-    fixture.detectChanges();
-
-    const buttons = [
-      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.row-button'),
-    ];
-    expect(buttons.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', null]);
-  });
-
   it('should give unique ids to the headings of each instance', () => {
     const first = render(buildMonthTotals());
     const second = TestBed.createComponent(MonthTotals);

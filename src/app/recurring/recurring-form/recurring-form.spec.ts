@@ -1,8 +1,10 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { provideAppLocale } from '../../core/locale';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { PlanningGroups } from '../../planning/planning-groups';
 import { RecurringApi } from '../recurring-api';
 import { buildRecurring } from '../testing/recurring-builder';
 import { RecurringForm } from './recurring-form';
@@ -10,6 +12,7 @@ import { RecurringForm } from './recurring-form';
 describe('RecurringForm', () => {
   let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
+  let createExpense: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<RecurringForm>;
   let element: HTMLElement;
 
@@ -17,12 +20,17 @@ describe('RecurringForm', () => {
     vi.useFakeTimers({ now: new Date(2026, 10, 30), toFake: ['Date'] });
     create = vi.fn(() => of(undefined));
     update = vi.fn(() => of(undefined));
+    createExpense = vi.fn(() => of(undefined));
     const institution = { id: 'nu', name: 'Nubank', iconUrl: null, color: null };
     TestBed.configureTestingModule({
       providers: [
         provideAppLocale(),
         { provide: RecurringApi, useValue: { create, update } },
-        { provide: ExpensesApi, useValue: { listCategories: () => of(['Casa']) } },
+        { provide: PlanningGroups, useValue: { names: signal(['Assinaturas', 'Patins']) } },
+        {
+          provide: ExpensesApi,
+          useValue: { listCategories: () => of(['Casa']), create: createExpense },
+        },
         {
           provide: PaymentMethodsApi,
           useValue: {
@@ -86,10 +94,88 @@ describe('RecurringForm', () => {
       description: null,
       frequency: 'MENSAL',
       interval: 1,
+      weekdays: [],
       start: '2026-11-30',
       end: null,
       automatic: true,
+      group: null,
     });
+  });
+
+  function toggleWeekday(label: string): Promise<void> {
+    element.querySelector<HTMLButtonElement>(`.weekday[aria-label="${label}"]`)!.click();
+    return fixture.whenStable();
+  }
+
+  it('should plan something that happens only once', async () => {
+    await fixture.whenStable();
+    await choose('Uma vez');
+    expect(element.querySelector('.stepper')).toBeNull();
+    expect(element.textContent).not.toContain('Lançar automaticamente');
+    expect(element.textContent).not.toContain('Termina em');
+
+    await type('.amount-input', '25000');
+    await type('input[placeholder="Ex.: Internet"]', '1Password');
+    await type('input[placeholder="Ex.: Casa"]', 'Casa');
+    await type('input[placeholder="Ex.: Assinaturas"]', ' Assinaturas ');
+    await submit();
+
+    expect(create).not.toHaveBeenCalled();
+    expect(createExpense).toHaveBeenCalledWith({
+      name: '1Password',
+      amount: 250,
+      category: 'Casa',
+      paymentMethodId: 'credito',
+      description: null,
+      group: 'Assinaturas',
+      date: '2026-11-30',
+      realized: false,
+      installments: 1,
+      invoicePeriod: null,
+    });
+  });
+
+  it('should repeat on the chosen weekdays and keep at least one', async () => {
+    await fixture.whenStable();
+    await choose('Semanal');
+    await toggleWeekday('Segunda-feira');
+    expect(element.querySelectorAll('.weekday[aria-pressed="true"]')).toHaveLength(1);
+
+    await toggleWeekday('Sábado');
+    await toggleWeekday('Quarta-feira');
+    await toggleWeekday('Segunda-feira');
+    expect(element.textContent).toContain('A primeira vez será quarta-feira, 02/12/2026.');
+
+    await type('.amount-input', '3000');
+    await type('input[placeholder="Ex.: Internet"]', 'Roller Jam');
+    await type('input[placeholder="Ex.: Casa"]', 'Patins');
+    await submit();
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ frequency: 'SEMANAL', weekdays: ['QUARTA', 'SABADO'] }),
+    );
+  });
+
+  it('should start over when only the weekdays change', async () => {
+    fixture.componentRef.setInput(
+      'recurring',
+      buildRecurring({
+        frequency: 'SEMANAL',
+        weekdays: ['QUARTA'],
+        start: '2026-11-04',
+        nextDate: '2026-12-02',
+      }),
+    );
+    await fixture.whenStable();
+    expect(element.textContent).not.toContain('Uma vez');
+
+    await toggleWeekday('Sábado');
+    await submit();
+
+    expect(update).toHaveBeenLastCalledWith(
+      'internet',
+      expect.objectContaining({ weekdays: ['QUARTA', 'SABADO'], start: '2026-12-02' }),
+    );
   });
 
   it('should never launch an estimated amount by itself', async () => {

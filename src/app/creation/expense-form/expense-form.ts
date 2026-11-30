@@ -25,6 +25,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { GroupField } from '../../planning/group-field/group-field';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { DateField } from '../../shared/date-field/date-field';
 import { isEvenSplit, splitEvenly } from './installment-split';
@@ -50,6 +51,7 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
     CategoryField,
     CurrencyPipe,
     DateField,
+    GroupField,
     LucideCheck,
     LucideChevronDown,
     LucideClock,
@@ -101,6 +103,7 @@ export class ExpenseForm {
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');
+  protected readonly group = signal('');
   protected readonly submission = formSubmission();
 
   protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
@@ -142,6 +145,10 @@ export class ExpenseForm {
   );
   protected readonly dateOptional = computed(
     () => this.kind() === 'planned' && this.effectiveInstallments() === 1 && this.isCredit(),
+  );
+  protected readonly groupVisible = computed(
+    () =>
+      this.kind() === 'planned' && this.effectiveInstallments() === 1 && !this.editingPurchase(),
   );
   protected readonly installmentAmount = computed(
     () => this.amountCents() / 100 / this.effectiveInstallments(),
@@ -238,6 +245,7 @@ export class ExpenseForm {
       installmentAmounts: this.parcelsAdjusted()
         ? this.parcelCents().map((cents) => cents / 100)
         : null,
+      group: this.group().trim() || null,
     };
     this.submission.send(
       editing ? this.expensesApi.update(editing, changes) : this.expensesApi.create(changes),
@@ -254,6 +262,7 @@ export class ExpenseForm {
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
     this.category.set(draft.category);
     this.description.set(draft.description ?? '');
+    this.group.set(draft.group ?? '');
     const parcels = draft.installmentAmounts?.map(toCents) ?? null;
     this.customParcelCents.set(
       parcels && parcels.length > 1 && !isEvenSplit(parcels) ? parcels : null,

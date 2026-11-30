@@ -1,25 +1,25 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { LucideChartColumn, LucideRepeat } from '@lucide/angular';
-import { RecurringPanel } from '../../recurring/recurring-panel/recurring-panel';
+import { LucideChartColumn, LucideClock } from '@lucide/angular';
 import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { ForecastPanel } from '../forecast-panel/forecast-panel';
+import { PlannedPanel } from '../planned-panel/planned-panel';
 
-type PlanningView = 'recurring' | 'forecast';
+type PlanningView = 'planned' | 'forecast';
 
 @Component({
   selector: 'app-planning-page',
-  imports: [ForecastPanel, LucideChartColumn, LucideRepeat, RecurringPanel, SegmentedSelector],
+  imports: [ForecastPanel, LucideChartColumn, LucideClock, PlannedPanel, SegmentedSelector],
   templateUrl: './planning-page.html',
   styleUrl: './planning-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanningPage {
-  protected readonly view = signal<PlanningView>('recurring');
+  protected readonly view = signal<PlanningView>('planned');
   protected readonly views: SelectorOption<PlanningView>[] = [
-    { value: 'recurring', label: 'Recorrentes' },
+    { value: 'planned', label: 'Planejados' },
     { value: 'forecast', label: 'Previsão' },
   ];
 }

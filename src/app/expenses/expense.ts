@@ -29,6 +29,7 @@ export interface Expense {
   installment: Installment | null;
   invoiceDueDate: string | null;
   autoLaunched: boolean;
+  group: string | null;
 }
 
 export function totalAmount(expenses: readonly Pick<Expense, 'amount'>[]): number {
@@ -84,6 +85,7 @@ export interface NewExpense {
   installments: number;
   invoicePeriod: string | null;
   installmentAmounts?: number[] | null;
+  group: string | null;
 }
 
 export interface ExpensePeriod {

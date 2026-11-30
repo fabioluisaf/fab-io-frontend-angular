@@ -1,22 +1,14 @@
 import { Routes } from '@angular/router';
 
-const loadExpensesPage = () =>
-  import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage);
-
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'gastos' },
   { path: 'metodos-pagamento', redirectTo: 'gastos' },
+  { path: 'gastos/planejados', redirectTo: '/planejamento' },
   {
     path: 'gastos',
-    title: 'Gastos realizados',
-    data: { kind: 'realized' },
-    loadComponent: loadExpensesPage,
-  },
-  {
-    path: 'gastos/planejados',
-    title: 'Gastos planejados',
-    data: { kind: 'planned' },
-    loadComponent: loadExpensesPage,
+    title: 'Gastos',
+    loadComponent: () =>
+      import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
   },
   {
     path: 'planejamento',

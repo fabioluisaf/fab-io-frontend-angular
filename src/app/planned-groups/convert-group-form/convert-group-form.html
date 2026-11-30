@@ -1,8 +1,15 @@
 <form class="form" novalidate (submit)="save($event)">
   <p class="field-hint">
-    Cada item passa a se repetir todo mês. Depois, dá para mudar a repetição, o método e o valor de
-    cada um em Planejamento.
+    Cada item passa a se repetir e fica no grupo {{ group().name }} em Planejamento, onde dá para
+    mudar cada um depois.
   </p>
+
+  <app-schedule-fields
+    [repetition]="frequency()"
+    [(interval)]="interval"
+    [(weekdays)]="weekdays"
+    (repetitionChange)="changeRepetition($event)"
+  />
 
   <div class="field">
     <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
@@ -39,7 +46,7 @@
               [checked]="item.estimated"
               (change)="change(item.key, { estimated: checkedValue($event) })"
             />
-            <span>O valor muda (confirmar a cada mês)</span>
+            <span>O valor muda (confirmar a cada vez)</span>
           </label>
         }
       </li>

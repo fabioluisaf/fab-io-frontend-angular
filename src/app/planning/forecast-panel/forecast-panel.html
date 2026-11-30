@@ -41,7 +41,7 @@
                 ></span>
               }
             </span>
-            @for (item of month.yearly; track item.name + item.date) {
+            @for (item of month.yearly; track $index) {
               <span class="yearly">
                 Anual: {{ item.name }} · {{ item.estimated ? '~' : '' }}{{ item.amount | currency }}
               </span>
@@ -60,12 +60,36 @@
               }
             </tbody>
           </table>
+          @if (month.plannedItems.length > 0) {
+            <h4 class="section-title">Planejados uma vez</h4>
+            <ul class="items" role="list">
+              @for (item of month.plannedItems; track $index) {
+                <li>
+                  <span class="item-name">
+                    {{ item.name }}
+                    @if (item.description; as description) {
+                      <span class="item-description">{{ description }}</span>
+                    }
+                  </span>
+                  <span class="item-date">
+                    {{ item.date ? (item.date | date: 'dd/MM') : 'Sem data' }}
+                  </span>
+                  <span>{{ item.amount | currency }}</span>
+                </li>
+              }
+            </ul>
+          }
           @if (month.items.length > 0) {
             <h4 class="section-title">Recorrentes previstos</h4>
             <ul class="items" role="list">
-              @for (item of month.items; track item.name + item.date) {
+              @for (item of month.items; track $index) {
                 <li>
-                  <span class="item-name">{{ item.name }}</span>
+                  <span class="item-name">
+                    {{ item.name }}
+                    @if (item.description; as description) {
+                      <span class="item-description">{{ description }}</span>
+                    }
+                  </span>
                   <span class="item-date">{{ item.date | date: 'dd/MM' }}</span>
                   <span>{{ item.estimated ? '~' : '' }}{{ item.amount | currency }}</span>
                 </li>

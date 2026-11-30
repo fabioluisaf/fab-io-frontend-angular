@@ -99,6 +99,7 @@ describe('ExpensesApi', () => {
           installment: { number: 2, count: 3, purchaseId: 'compra', purchaseAmount: 37.5 },
           invoiceDueDate: '2026-12-21',
           autoLaunched: false,
+          group: null,
         },
         {
           id: 'b',
@@ -113,6 +114,7 @@ describe('ExpensesApi', () => {
           installment: null,
           invoiceDueDate: null,
           autoLaunched: false,
+          group: null,
         },
       ],
     });
@@ -434,6 +436,7 @@ describe('ExpensesApi', () => {
         realized: true,
         installments: 1,
         invoicePeriod: null,
+        group: 'Patins',
       })
       .subscribe({ complete: done });
 
@@ -448,6 +451,7 @@ describe('ExpensesApi', () => {
       faturaPeriodo: null,
       valor: 123.45,
       realizado: true,
+      grupoPlanejamento: 'Patins',
     });
     request.flush({ dados: {} }, { status: 201, statusText: 'Created' });
     expect(done).toHaveBeenCalled();
@@ -465,6 +469,7 @@ describe('ExpensesApi', () => {
         realized: false,
         installments: 10,
         invoicePeriod: '2026-12',
+        group: null,
       })
       .subscribe();
 
@@ -496,6 +501,7 @@ describe('ExpensesApi', () => {
         installments: 2,
         invoicePeriod: null,
         installmentAmounts: [70, 30],
+        group: null,
       })
       .subscribe();
 
@@ -545,6 +551,7 @@ describe('ExpensesApi', () => {
       realized: true,
       installments: 1,
       invoicePeriod: '2026-12',
+      group: null,
     });
   });
 
@@ -602,6 +609,7 @@ describe('ExpensesApi', () => {
       realized: true,
       installments: 4,
       invoicePeriod: null,
+      group: null,
     };
     api.update(buildExpense({ id: 'gasto-9' }), { ...changes, installments: 1 }).subscribe();
     api
@@ -641,6 +649,7 @@ describe('ExpensesApi', () => {
         fatura: { dataFechamento: '2026-12-14', dataVencimento: '2026-12-21' },
         descricao: 'Estreia',
         realizado: false,
+        grupoPlanejamento: 'Lazer',
       },
     });
     const update = http.expectOne('/api/gastos/gasto-9');
@@ -654,6 +663,7 @@ describe('ExpensesApi', () => {
       descricao: 'Estreia',
       faturaPeriodo: '2026-12',
       realizado: true,
+      grupoPlanejamento: 'Lazer',
     });
     update.flush({ dados: {} });
     expect(done).toHaveBeenCalled();

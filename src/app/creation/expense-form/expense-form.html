@@ -176,6 +176,10 @@
       (valueChange)="category.set($event)"
     />
 
+    @if (groupVisible()) {
+      <app-group-field [value]="group()" (valueChange)="group.set($event)" />
+    }
+
     <div class="field">
       <label class="field-label" [for]="id + '-descricao'">Descrição (opcional)</label>
       <textarea

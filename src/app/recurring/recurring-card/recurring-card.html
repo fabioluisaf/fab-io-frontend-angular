@@ -2,12 +2,18 @@
 <div class="summary">
   <div class="heading">
     <h4 class="name">{{ item.name }}</h4>
+    @if (item.description; as description) {
+      <p class="description">{{ description }}</p>
+    }
     <p class="details">
-      {{ frequency() }}
+      {{ schedule() }}
       @if (item.nextDate; as next) {
         · próxima em {{ next | date: 'dd/MM/yyyy' }}
       } @else {
         · encerrado
+      }
+      @if (item.end; as end) {
+        · até {{ end | date: 'dd/MM/yyyy' }}
       }
     </p>
     <p class="details">{{ item.category }} · {{ paymentLabel() }}</p>

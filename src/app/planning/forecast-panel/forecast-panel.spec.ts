@@ -7,6 +7,7 @@ import { ForecastPanel } from './forecast-panel';
 describe('ForecastPanel', () => {
   const seguro = {
     name: 'Seguro',
+    description: null,
     date: '2027-01-10',
     amount: 1200,
     estimated: true,
@@ -22,6 +23,10 @@ describe('ForecastPanel', () => {
       total: 380,
       estimated: false,
       items: [],
+      plannedItems: [
+        { name: 'Roller Jam', description: 'Entrada', date: '2026-12-05', amount: 60 },
+        { name: '1Password', description: null, date: null, amount: 40 },
+      ],
     },
     {
       month: '2027-01',
@@ -32,6 +37,7 @@ describe('ForecastPanel', () => {
       total: 1600,
       estimated: true,
       items: [seguro],
+      plannedItems: [],
     },
   ];
 
@@ -69,6 +75,11 @@ describe('ForecastPanel', () => {
       ['Recorrente: R$ 1.300,00', '81.25%'],
     ]);
     expect(element.querySelector('.breakdown td')?.textContent).toContain('20,00');
+    expect(text('.items li')).toEqual([
+      'Roller Jam Entrada 05/12 R$ 60,00',
+      '1Password Sem data R$ 40,00',
+      'Seguro 10/01~R$ 1.200,00',
+    ]);
     expect(text('.legend li')).toEqual(['Realizado', 'Parcelas', 'Planejado', 'Recorrente']);
   });
 

@@ -4,6 +4,9 @@
     {{ recurring().estimated ? '~' : '' }}{{ recurring().amount | currency }}
   </strong>
 </div>
+@if (recurring().description; as description) {
+  <p class="description">{{ description }}</p>
+}
 <p class="details">
   <span class="status">{{ status() }}</span>
   · {{ occurrence().date | date: 'dd/MM/yyyy' }} · {{ paymentLabel() }}

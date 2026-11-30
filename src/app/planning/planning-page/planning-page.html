@@ -6,16 +6,16 @@
   (valueChange)="view.set($event)"
 >
   <ng-template let-option>
-    @if (option.value === 'recurring') {
-      <svg lucideRepeat aria-hidden="true"></svg>
+    @if (option.value === 'planned') {
+      <svg lucideClock aria-hidden="true"></svg>
     } @else {
       <svg lucideChartColumn aria-hidden="true"></svg>
     }
   </ng-template>
 </app-segmented-selector>
 
-@if (view() === 'recurring') {
-  <app-recurring-panel />
+@if (view() === 'planned') {
+  <app-planned-panel />
 } @else {
   <app-forecast-panel />
 }

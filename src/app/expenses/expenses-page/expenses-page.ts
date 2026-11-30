@@ -1,20 +1,16 @@
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   inject,
-  Injector,
-  input,
   linkedSignal,
   LOCALE_ID,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideSearch, LucideX } from '@lucide/angular';
 import { forkJoin } from 'rxjs';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { DataChanges } from '../../core/data-changes';
@@ -22,15 +18,9 @@ import { ContainScroll } from '../../shared/contain-scroll';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { SwipeUp } from '../../shared/swipe-up';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
-import {
-  ExpenseFilter,
-  ExpenseKind,
-  FilteredTotals,
-  MonthTotals as MonthTotalsData,
-} from '../expense';
+import { ExpenseFilter, FilteredTotals, MonthTotals as MonthTotalsData } from '../expense';
 import { ExpenseFilterBar } from '../expense-filter-bar/expense-filter-bar';
 import { ExpenseFilters } from '../expense-filters';
-import { ExpenseKindToggle } from '../expense-kind-toggle/expense-kind-toggle';
 import { ExpenseNameSearch } from '../expense-name-search/expense-name-search';
 import { ExpenseList } from '../expense-list/expense-list';
 import { ExpensesApi } from '../expenses-api';
@@ -58,15 +48,12 @@ type SheetContent = 'totals' | 'invoice';
     BottomSheet,
     SwipeUp,
     ExpenseFilterBar,
-    ExpenseKindToggle,
     ExpenseList,
     ExpenseNameSearch,
     FilteredTotal,
     MonthStrip,
     MonthTotals,
     OpenInvoiceCard,
-    LucideSearch,
-    LucideX,
   ],
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.css',
@@ -81,13 +68,7 @@ export class ExpensesPage {
   private readonly sheet = viewChild.required(BottomSheet);
   private readonly list = viewChild.required(ExpenseList);
   private readonly dataVersion = inject(DataChanges).expenses;
-  private readonly injector = inject(Injector);
 
-  readonly kind = input<ExpenseKind>('realized');
-
-  protected readonly heading = computed(() =>
-    this.kind() === 'planned' ? 'Gastos planejados' : 'Gastos realizados',
-  );
   protected readonly activePeriod = signal<string | null>(null);
   protected readonly period = linkedSignal<string | null, string>({
     source: this.activePeriod,
@@ -103,12 +84,6 @@ export class ExpensesPage {
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
-  private readonly searchOpen = signal(false);
-  protected readonly searchVisible = computed(
-    () => this.searchOpen() || this.expenseFilters.name() !== '',
-  );
-  private readonly nameSearch = viewChild(ExpenseNameSearch);
-
   private readonly knownPeriods = rxResource({
     stream: () => forkJoin([this.api.listPeriods('realized'), this.api.listPeriods('planned')]),
   });
@@ -174,16 +149,6 @@ export class ExpensesPage {
 
   protected toggleFilter(filter: ExpenseFilter): void {
     this.expenseFilters.toggle(filter);
-  }
-
-  protected toggleSearch(): void {
-    if (this.searchVisible()) {
-      this.searchOpen.set(false);
-      this.expenseFilters.setName('');
-      return;
-    }
-    this.searchOpen.set(true);
-    afterNextRender(() => this.nameSearch()?.focus(), { injector: this.injector });
   }
 
   protected clearFilters(): void {

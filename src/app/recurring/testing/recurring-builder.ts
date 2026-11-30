@@ -13,12 +13,14 @@ export function buildRecurring(overrides: Partial<Recurring> = {}): Recurring {
     description: null,
     frequency: 'MENSAL',
     interval: 1,
+    weekdays: [],
     start: '2026-11-05',
     end: null,
     automatic: true,
     nextDate: '2026-12-05',
     pending: 0,
     increase: null,
+    group: null,
     ...overrides,
   };
 }

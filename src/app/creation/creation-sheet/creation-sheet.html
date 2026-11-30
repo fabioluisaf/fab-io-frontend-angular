@@ -57,7 +57,7 @@
       </section>
     }
     @if (visited().has('recurring')) {
-      <section class="panel" aria-label="Novo recorrente" [hidden]="tab() !== 'recurring'">
+      <section class="panel" aria-label="Planejar gasto" [hidden]="tab() !== 'recurring'">
         @defer (on immediate) {
           <app-recurring-form (saved)="recurringSaved()" />
         } @loading (minimum 200ms) {

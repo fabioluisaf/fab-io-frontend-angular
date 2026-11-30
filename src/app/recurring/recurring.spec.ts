@@ -1,4 +1,11 @@
-import { describeFrequency, needsAttention, yearlyCost } from './recurring';
+import {
+  describeFrequency,
+  describeSchedule,
+  firstWeeklyDate,
+  needsAttention,
+  Weekday,
+  yearlyCost,
+} from './recurring';
 import { buildRecurring } from './testing/recurring-builder';
 
 describe('recurring', () => {
@@ -6,6 +13,32 @@ describe('recurring', () => {
     expect(describeFrequency('MENSAL', 1)).toBe('Todo mês');
     expect(describeFrequency('SEMANAL', 2)).toBe('A cada 2 semanas');
     expect(describeFrequency('ANUAL', 3)).toBe('A cada 3 anos');
+  });
+
+  it('should describe the chosen weekdays', () => {
+    const businessDays: Weekday[] = ['SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA'];
+
+    expect(
+      describeSchedule({ frequency: 'SEMANAL', interval: 1, weekdays: ['QUARTA', 'SABADO'] }),
+    ).toBe('Toda semana · qua, sáb');
+    expect(describeSchedule({ frequency: 'SEMANAL', interval: 3, weekdays: businessDays })).toBe(
+      'A cada 3 semanas · seg a sex',
+    );
+    expect(describeSchedule({ frequency: 'MENSAL', interval: 1, weekdays: [] })).toBe('Todo mês');
+  });
+
+  it('should find the first chosen weekday, skipping the idle weeks', () => {
+    expect(firstWeeklyDate('2026-12-03', 1, ['QUARTA', 'SABADO'])).toBe('2026-12-05');
+    expect(firstWeeklyDate('2026-12-09', 1, ['SABADO', 'QUARTA'])).toBe('2026-12-09');
+    expect(firstWeeklyDate('2026-12-17', 3, ['SEGUNDA'])).toBe('2027-01-04');
+  });
+
+  it('should count every weekday in the yearly cost', () => {
+    expect(
+      yearlyCost([
+        buildRecurring({ amount: 30, frequency: 'SEMANAL', weekdays: ['QUARTA', 'SABADO'] }),
+      ]),
+    ).toBe(30 * 52 * 2);
   });
 
   it('should add up the yearly cost leaving out what has already ended', () => {

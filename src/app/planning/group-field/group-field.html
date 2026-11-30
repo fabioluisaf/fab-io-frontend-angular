@@ -1,0 +1,32 @@
+<div class="field">
+  <label class="field-label" [for]="id">Grupo no Planejamento (opcional)</label>
+  <input
+    class="field-input"
+    autocomplete="off"
+    placeholder="Ex.: Assinaturas"
+    [id]="id"
+    [maxLength]="maxTextLength"
+    [value]="value()"
+    (input)="valueChange.emit(textValue($event))"
+  />
+  @if (suggestions().length > 0) {
+    <div
+      class="groups"
+      role="group"
+      aria-label="Grupos já usados"
+      appHorizontalWheelScroll
+      appDragScroll
+    >
+      @for (name of suggestions(); track name) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="name === value()"
+          (click)="choose(name)"
+        >
+          {{ name }}
+        </button>
+      }
+    </div>
+  }
+</div>

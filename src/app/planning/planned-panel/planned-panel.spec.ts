@@ -1,0 +1,197 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { EditRequests } from '../../core/edit-requests';
+import { provideAppLocale } from '../../core/locale';
+import { ExpensesApi } from '../../expenses/expenses-api';
+import { buildExpense } from '../../expenses/testing/expense-builder';
+import { RecurringApi } from '../../recurring/recurring-api';
+import { buildRecurring } from '../../recurring/testing/recurring-builder';
+import { stubDialogs } from '../../shared/testing/dialog-stub';
+import { PlannedPanel } from './planned-panel';
+
+describe('PlannedPanel', () => {
+  let restoreDialogs: () => void;
+  const suggestion = {
+    name: 'Spotify',
+    amount: 21.9,
+    estimated: false,
+    category: 'Lazer',
+    paymentMethodId: 'pix',
+    frequency: 'MENSAL' as const,
+    nextDate: '2026-12-12',
+    times: 6,
+  };
+  const recurring = [
+    buildRecurring({
+      amount: 100,
+      description: 'Fibra',
+      group: 'Casa',
+      increase: { previous: 90, current: 100, date: '2026-11-05' },
+    }),
+    buildRecurring({
+      id: 'luz',
+      name: 'Luz',
+      amount: 180,
+      estimated: true,
+      automatic: false,
+      pending: 1,
+    }),
+    buildRecurring({ id: 'seguro', name: 'Seguro', amount: 1200, frequency: 'ANUAL' }),
+  ];
+  const skates = buildExpense({
+    id: 'patins',
+    name: 'Roller Jam',
+    amount: 60,
+    date: '2999-12-05',
+    description: 'Entrada',
+    realized: false,
+    group: 'Casa',
+  });
+  const undated = buildExpense({
+    id: 'senha',
+    name: '1Password',
+    amount: 250,
+    date: null,
+    invoiceDueDate: '2999-12-20',
+    realized: false,
+  });
+  const remove = vi.fn(() => of(undefined));
+  const realize = vi.fn(() => of(undefined));
+
+  beforeEach(() => {
+    restoreDialogs = stubDialogs();
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideAppLocale(),
+        {
+          provide: ExpensesApi,
+          useValue: { listPlanned: () => of([undated, skates]), realize },
+        },
+        {
+          provide: RecurringApi,
+          useValue: {
+            list: () => of(recurring),
+            listPending: () =>
+              of([
+                { recurringId: 'luz', date: '2020-11-10' },
+                { recurringId: 'internet', date: '2999-12-05' },
+              ]),
+            listSuggestions: () => of([suggestion]),
+            delete: remove,
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    restoreDialogs();
+    localStorage.clear();
+  });
+
+  async function render() {
+    const fixture = TestBed.createComponent(PlannedPanel);
+    await fixture.whenStable();
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const text = (selector: string) =>
+      [...element.querySelectorAll(selector)].map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+    return { fixture, element, text };
+  }
+
+  async function chooseView(
+    { fixture, element }: Awaited<ReturnType<typeof render>>,
+    value: string,
+  ): Promise<void> {
+    element.querySelector<HTMLInputElement>(`input[value="${value}"]`)!.click();
+    await fixture.whenStable();
+  }
+
+  it('should list what repeats and what happens once together by date', async () => {
+    const { fixture, element, text } = await render();
+
+    expect(text('.costs dd')).toEqual(['~R$ 180,00', 'R$ 380,00']);
+    expect(text('.group-title')).toEqual(['Precisa de você 1', 'Sugestões pelo histórico 1']);
+    expect(text('.section-summary')).toEqual([
+      'Novembro de 2020 ~R$ 180,00',
+      'Dezembro de 2999 R$ 410,00',
+    ]);
+
+    const december = element.querySelectorAll<HTMLDetailsElement>('details.section')[1];
+    expect(december.querySelector('.list')).toBeNull();
+    december.open = true;
+    december.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+
+    expect(
+      [...december.querySelectorAll('app-pending-occurrence-card, app-expense-card')].map((card) =>
+        card.querySelector('.name')?.textContent?.trim(),
+      ),
+    ).toEqual(['Internet', 'Roller Jam', '1Password']);
+    expect(december.querySelectorAll('.item-label')).toHaveLength(2);
+    expect(december.textContent).toContain('Fibra');
+  });
+
+  it('should realize a planned expense after confirmation', async () => {
+    const { fixture, element } = await render();
+
+    fixture.componentInstance['confirmRealize'](skates);
+    await fixture.whenStable();
+    expect(element.querySelector('dialog')?.textContent).toContain('"Roller Jam"');
+    element.querySelector<HTMLButtonElement>('dialog .success')!.click();
+
+    expect(realize).toHaveBeenCalledWith(skates, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+  });
+
+  it('should group both kinds by name with their totals and remember the view', async () => {
+    const panel = await render();
+    const { text } = panel;
+    await chooseView(panel, 'group');
+
+    expect(text('.section-summary')).toEqual([
+      'Casa 2R$ 100,00/mêsR$ 60,00 uma vez',
+      'Sem grupo 3~R$ 280,00/mêsR$ 250,00 uma vez',
+    ]);
+    expect(text('app-recurring-card .description')).toEqual(['Fibra']);
+    expect(text('.item-label')).toEqual([
+      'Uma vez · 05/12/2999',
+      'Uma vez · sem data, fatura de 12/2999',
+    ]);
+    expect((await render()).text('.section-summary')[0]).toContain('Casa');
+    expect(text('.increase')).toEqual(['Subiu de R$ 90,00 para R$ 100,00 em 05/11/2026']);
+  });
+
+  it('should add a suggestion through the form and remember the dismissed ones', async () => {
+    const { fixture, element } = await render();
+    const [add, dismiss] = element.querySelectorAll<HTMLButtonElement>('.suggestion .chip');
+
+    add.click();
+    expect(TestBed.inject(EditRequests).request()).toEqual({
+      kind: 'new-recurring',
+      suggestion,
+    });
+
+    dismiss.click();
+    await fixture.whenStable();
+    expect(element.querySelector('.suggestion')).toBeNull();
+
+    const again = await render();
+    expect(again.element.querySelector('.suggestion')).toBeNull();
+  });
+
+  it('should confirm before deleting and say the launched expenses stay', async () => {
+    const { fixture, element } = await render();
+
+    fixture.componentInstance['confirmDelete'](recurring[0]);
+    await fixture.whenStable();
+    expect(element.querySelector('dialog')?.textContent).toContain(
+      'Os gastos já lançados continuam.',
+    );
+    element.querySelector<HTMLButtonElement>('dialog .danger')!.click();
+
+    expect(remove).toHaveBeenCalledWith('internet');
+  });
+});

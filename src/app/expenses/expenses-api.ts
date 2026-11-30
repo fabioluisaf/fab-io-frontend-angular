@@ -46,6 +46,7 @@ interface ExpenseDto {
   };
   dataVencimentoFatura?: string;
   lancadoAutomaticamente?: boolean;
+  grupoPlanejamento?: string | null;
 }
 
 interface InstallmentPurchaseDto {
@@ -69,6 +70,7 @@ interface ExpenseDetailDto {
   fatura: InvoiceDto | null;
   descricao: string | null;
   realizado: boolean;
+  grupoPlanejamento?: string | null;
 }
 
 interface PurchaseDetailDto {
@@ -169,6 +171,7 @@ function toExpense(dto: ExpenseDto): Expense {
       : null,
     invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
     autoLaunched: dto.lancadoAutomaticamente ?? false,
+    group: dto.grupoPlanejamento ?? null,
   };
 }
 
@@ -198,7 +201,7 @@ function toBody(expense: NewExpense) {
 }
 
 function toExpenseBody(expense: NewExpense) {
-  return { ...toBody(expense), valor: expense.amount };
+  return { ...toBody(expense), valor: expense.amount, grupoPlanejamento: expense.group };
 }
 
 function toPurchaseBody(expense: NewExpense) {
@@ -276,6 +279,7 @@ export class ExpensesApi {
               installments: dados.quantidadeParcelas,
               installmentAmounts: parcels.map(({ valor }) => valor),
               invoicePeriod: first?.fatura?.dataFechamento.slice(0, 7) ?? null,
+              group: null,
             };
           }),
         );
@@ -291,6 +295,7 @@ export class ExpensesApi {
         realized: dados.realizado,
         installments: 1,
         invoicePeriod: dados.fatura?.dataFechamento.slice(0, 7) ?? null,
+        group: dados.grupoPlanejamento ?? null,
       })),
     );
   }
@@ -317,6 +322,10 @@ export class ExpensesApi {
       realized: this.listAll('realized', params),
       planned: this.listAll('planned', params),
     });
+  }
+
+  listPlanned(): Observable<Expense[]> {
+    return this.listAll('planned', new HttpParams());
   }
 
   listCategories(): Observable<string[]> {

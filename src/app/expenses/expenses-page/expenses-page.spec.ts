@@ -129,34 +129,25 @@ describe('ExpensesPage', () => {
     expect(element.querySelector('.mini-player-label')?.textContent).toBe('Total de dez de 2026');
   });
 
-  it('should show the realized expenses by default and the planned ones when the route asks for them', async () => {
-    const list = fixture.debugElement.query(By.directive(ExpenseList))
-      .componentInstance as ExpenseList;
-    expect(list.kind()).toBe('realized');
-    expect(element.querySelector('h1')?.textContent).toBe('Gastos realizados');
-
-    fixture.componentRef.setInput('kind', 'planned');
-    await fixture.whenStable();
-
-    expect(list.kind()).toBe('planned');
-    expect(element.querySelector('h1')?.textContent).toBe('Gastos planejados');
-    expect(element.querySelector('.list-header app-expense-kind-toggle')).not.toBeNull();
+  it('should always show only the name search at the top', () => {
+    expect(element.querySelector('h1')?.textContent).toBe('Gastos');
+    expect(element.querySelector('.list-header')?.children).toHaveLength(1);
+    expect(element.querySelector('.list-header app-expense-name-search input')).not.toBeNull();
   });
 
-  it('should keep the filters when the page is opened again for the other kind of expense', async () => {
+  it('should keep the filters when the page is opened again', async () => {
     const casa = { kind: 'category' as const, id: 'Casa', label: 'Casa' };
     TestBed.inject(ExpenseFilters).toggle(casa);
     fixture.destroy();
 
-    const planned = TestBed.createComponent(ExpensesPage);
-    planned.componentRef.setInput('kind', 'planned');
-    await planned.whenStable();
+    const reopened = TestBed.createComponent(ExpensesPage);
+    await reopened.whenStable();
 
-    const list = planned.debugElement.query(By.directive(ExpenseList))
+    const list = reopened.debugElement.query(By.directive(ExpenseList))
       .componentInstance as ExpenseList;
     expect(list.filters()).toEqual([casa]);
     expect(
-      planned.nativeElement.querySelector('.list-header app-expense-filter-bar'),
+      reopened.nativeElement.querySelector('.list-header app-expense-filter-bar'),
     ).not.toBeNull();
   });
 
@@ -252,17 +243,10 @@ describe('ExpensesPage', () => {
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);
   });
 
-  it('should open the name search in the list header and show the filtered totals', async () => {
-    const toggle = element.querySelector<HTMLButtonElement>('.search-toggle')!;
-    expect(element.querySelector('app-expense-name-search')).toBeNull();
-
-    toggle.click();
-    await fixture.whenStable();
+  it('should show the filtered totals while searching by name and keep the search after clearing', async () => {
     const input = element.querySelector<HTMLInputElement>(
       '.list-header app-expense-name-search input',
     )!;
-    expect(document.activeElement).toBe(input);
-
     TestBed.inject(ExpenseFilters).setName('mercado');
     await fixture.whenStable();
     expect(element.querySelector('.mini-player-label')?.textContent?.trim()).toMatch(
@@ -273,10 +257,13 @@ describe('ExpensesPage', () => {
       /R\$\s12,00 de R\$\s30,00 planejados/,
     );
 
-    toggle.click();
+    expect(input.value).toBe('mercado');
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Limpar busca"]')!.click();
     await fixture.whenStable();
     expect(TestBed.inject(ExpenseFilters).active()).toEqual([]);
-    expect(element.querySelector('app-expense-name-search')).toBeNull();
+    expect(input.value).toBe('');
+    expect(input.isConnected).toBe(true);
     expect(element.querySelector('app-filtered-total')).toBeNull();
   });
 });

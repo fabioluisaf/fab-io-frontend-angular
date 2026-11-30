@@ -2,7 +2,6 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import {
   ExpenseFilter,
-  ExpenseKind,
   filterKey,
   MonthTotals as MonthTotalsData,
   PaymentTotalLine,
@@ -34,7 +33,6 @@ export class MonthTotals {
   protected readonly idPrefix = uniqueId('totais');
   readonly totals = input.required<MonthTotalsData>();
   readonly periodLabel = input.required<string>();
-  readonly kind = input<ExpenseKind>('realized');
   readonly activeFilters = input<readonly ExpenseFilter[]>([]);
   readonly filterToggled = output<ExpenseFilter>();
 
@@ -83,7 +81,6 @@ export class MonthTotals {
   private toRow<T extends TotalLine>(line: T, filter: ExpenseFilter): FilterRow<T> {
     const key = filterKey(filter);
     const active = this.activeKeys().has(key);
-    const listed = this.kind() === 'planned' ? line.planned - line.realized : line.realized;
-    return { key, line, filter, active, selectable: active || listed !== 0 };
+    return { key, line, filter, active, selectable: active || line.realized !== 0 };
   }
 }

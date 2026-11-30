@@ -38,12 +38,14 @@ describe('RecurringApi', () => {
           descricao: null,
           frequencia: 'MENSAL',
           intervalo: 1,
+          diasSemana: [],
           inicio: '05/11/2026',
           fim: null,
           lancamentoAutomatico: true,
           proximaData: '05/12/2026',
           pendentes: 0,
           aumento: { valorAnterior: 89.9, valorAtual: 99.9, data: '05/11/2026' },
+          grupoPlanejamento: null,
         },
       ],
     });
@@ -54,7 +56,9 @@ describe('RecurringApi', () => {
   });
 
   it('should send the recurring expenses that replace a group', () => {
-    api.createFromGroup([buildRecurring()], 'grupo').subscribe();
+    api
+      .createFromGroup([buildRecurring({ weekdays: ['QUARTA'], group: 'Casa' })], 'grupo')
+      .subscribe();
 
     const request = http.expectOne('/api/recorrentes/lote');
     expect(request.request.body).toEqual({
@@ -68,9 +72,11 @@ describe('RecurringApi', () => {
           descricao: null,
           frequencia: 'MENSAL',
           intervalo: 1,
+          diasSemana: ['QUARTA'],
           inicio: '2026-11-05',
           fim: null,
           lancamentoAutomatico: true,
+          grupoPlanejamento: 'Casa',
         },
       ],
       grupoParaExcluirId: 'grupo',

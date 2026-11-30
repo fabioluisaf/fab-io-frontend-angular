@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { provideAppLocale } from '../../core/locale';
@@ -6,6 +7,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { buildExpense } from '../../expenses/testing/expense-builder';
 import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { PlanningGroups } from '../../planning/planning-groups';
 import { ExpenseForm } from './expense-form';
 
 function method(id: string, paymentType: PaymentMethod['paymentType'], usageCount: number) {
@@ -33,6 +35,7 @@ describe('ExpenseForm', () => {
     TestBed.configureTestingModule({
       providers: [
         provideAppLocale(),
+        { provide: PlanningGroups, useValue: { names: signal(['Assinaturas', 'Patins']) } },
         {
           provide: ExpensesApi,
           useValue: {
@@ -85,6 +88,27 @@ describe('ExpenseForm', () => {
     element.querySelector<HTMLInputElement>('.method input[value="pix"]')!.click();
     fixture.detectChanges();
     expect(element.querySelector('.stepper')).toBeNull();
+  });
+
+  it('should offer the planning group only for a single planned expense', () => {
+    const groupField = () => element.querySelector('app-group-field');
+    expect(groupField()).toBeNull();
+
+    element.querySelector<HTMLInputElement>('input[value="planned"]')!.click();
+    fixture.detectChanges();
+    type('.amount-input', '3000');
+    type('input[placeholder="Ex.: Mercado do mês"]', 'Roller Jam');
+    type('input[placeholder="Ex.: Casa"]', 'Lazer');
+    [...element.querySelectorAll<HTMLButtonElement>('.groups .chip')]
+      .find((chip) => chip.textContent?.trim() === 'Patins')!
+      .click();
+    fixture.detectChanges();
+    submit();
+    expect(created[0]).toMatchObject({ realized: false, group: 'Patins' });
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
+    fixture.detectChanges();
+    expect(groupField()).toBeNull();
   });
 
   it('should point out every missing field instead of saving', () => {
@@ -332,6 +356,7 @@ describe('ExpenseForm', () => {
         realized: true,
         installments: 3,
         invoicePeriod: '2026-12',
+        group: 'Patins',
       });
     fixture.componentRef.setInput('copyOf', buildExpense());
     fixture.detectChanges();
@@ -373,6 +398,7 @@ describe('ExpenseForm', () => {
           realized: true,
           installments: installment ? installment.count : 1,
           invoicePeriod: null,
+          group: null,
         });
       api.update = (_: Expense, changes: NewExpense) => {
         updated.push(changes);

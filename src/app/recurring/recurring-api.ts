@@ -11,6 +11,7 @@ import {
   Recurring,
   RecurringSuggestion,
   ResolvedOccurrence,
+  Weekday,
 } from './recurring';
 
 interface RecurringDto {
@@ -24,12 +25,14 @@ interface RecurringDto {
   descricao: string | null;
   frequencia: Frequency;
   intervalo: number;
+  diasSemana: Weekday[];
   inicio: string;
   fim: string | null;
   lancamentoAutomatico: boolean;
   proximaData: string | null;
   pendentes: number;
   aumento: { valorAnterior: number; valorAtual: number; data: string } | null;
+  grupoPlanejamento: string | null;
 }
 
 interface SuggestionDto {
@@ -69,6 +72,7 @@ function toRecurring(dto: RecurringDto): Recurring {
     description: dto.descricao,
     frequency: dto.frequencia,
     interval: dto.intervalo,
+    weekdays: dto.diasSemana,
     start: requiredDate(dto.inicio),
     end: fromBrazilianDate(dto.fim),
     automatic: dto.lancamentoAutomatico,
@@ -79,6 +83,7 @@ function toRecurring(dto: RecurringDto): Recurring {
       current: dto.aumento.valorAtual,
       date: requiredDate(dto.aumento.data),
     },
+    group: dto.grupoPlanejamento,
   };
 }
 
@@ -92,9 +97,11 @@ function toBody(recurring: NewRecurring) {
     descricao: recurring.description,
     frequencia: recurring.frequency,
     intervalo: recurring.interval,
+    diasSemana: recurring.weekdays,
     inicio: recurring.start,
     fim: recurring.end,
     lancamentoAutomatico: recurring.automatic,
+    grupoPlanejamento: recurring.group,
   };
 }
 

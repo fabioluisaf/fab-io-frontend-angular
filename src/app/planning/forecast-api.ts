@@ -4,10 +4,15 @@ import { map, Observable } from 'rxjs';
 import { API_URL, ApiResponse, fromBrazilianDate } from '../core/api';
 import { Frequency } from '../recurring/recurring';
 
-export interface ForecastItem {
+export interface ForecastPlannedItem {
   name: string;
-  date: string;
+  description: string | null;
+  date: string | null;
   amount: number;
+}
+
+export interface ForecastItem extends ForecastPlannedItem {
+  date: string;
   estimated: boolean;
   frequency: Frequency;
 }
@@ -21,6 +26,7 @@ export interface ForecastMonth {
   total: number;
   estimated: boolean;
   items: ForecastItem[];
+  plannedItems: ForecastPlannedItem[];
 }
 
 interface ForecastDto {
@@ -31,8 +37,15 @@ interface ForecastDto {
   recorrente: number;
   total: number;
   estimado: boolean;
+  planejados: {
+    nome: string;
+    descricao: string | null;
+    data: string | null;
+    valor: number;
+  }[];
   recorrentes: {
     nome: string;
+    descricao: string | null;
     data: string;
     valor: number;
     valorEstimado: boolean;
@@ -59,8 +72,15 @@ export class ForecastApi {
             recurring: dto.recorrente,
             total: dto.total,
             estimated: dto.estimado,
+            plannedItems: dto.planejados.map((item) => ({
+              name: item.nome,
+              description: item.descricao,
+              date: fromBrazilianDate(item.data),
+              amount: item.valor,
+            })),
             items: dto.recorrentes.map((item) => ({
               name: item.nome,
+              description: item.descricao,
               date: fromBrazilianDate(item.data) ?? '',
               amount: item.valor,
               estimated: item.valorEstimado,

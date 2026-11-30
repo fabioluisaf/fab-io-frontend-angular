@@ -67,32 +67,62 @@ svg {
   color: var(--color-warning);
 }
 
-.upcoming > .group-title {
-  inline-size: fit-content;
-  font-weight: 700;
+.section-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
   border-radius: 0.5rem;
   list-style: none;
   cursor: pointer;
 }
 
-.upcoming > .group-title::-webkit-details-marker {
+.section-summary::-webkit-details-marker {
   display: none;
 }
 
-.upcoming > .group-title:focus-visible {
+.section-summary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-.upcoming > .list {
-  margin-block-start: 0.75rem;
+.section-title {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: calc(1rem * var(--font-scale));
+  overflow-wrap: anywhere;
+}
+
+.section-total {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.once-total,
+.item-label {
+  color: var(--color-text-muted);
+  font-size: calc(0.8125rem * var(--font-scale));
+}
+
+.item-label {
+  margin: 0.75rem 0 0.5rem;
+}
+
+li > .item-label {
+  margin-block-start: 0;
+}
+
+.section > .section-summary + .list {
+  margin-block-start: 0.5rem;
 }
 
 .toggle-icon {
   rotate: -90deg;
 }
 
-.upcoming[open] .toggle-icon {
+.section[open] > .section-summary .toggle-icon {
   rotate: 0deg;
 }
 

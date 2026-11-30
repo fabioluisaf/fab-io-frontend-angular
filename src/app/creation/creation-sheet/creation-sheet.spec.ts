@@ -76,7 +76,7 @@ describe('CreationSheet', () => {
 
     expect(
       [...element.querySelectorAll('.tabs label.option')].map((tab) => tab.textContent?.trim()),
-    ).toEqual(['Gasto', 'Recorrente', 'Grupo', 'Método', 'Instituição']);
+    ).toEqual(['Gasto', 'Planejar', 'Grupo', 'Método', 'Instituição']);
     expect(element.querySelector<HTMLInputElement>('.tabs input:checked')?.value).toBe('expense');
     expect(visiblePanel(element)).toBe('Novo gasto');
     expect(element.querySelector('app-expense-form')).not.toBeNull();

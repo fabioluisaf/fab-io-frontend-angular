@@ -26,15 +26,13 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { InViewport } from '../../shared/in-viewport';
 import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubber';
 import { DayLabelPipe } from '../day-label-pipe';
-import { Expense, ExpenseFilter, ExpenseKind } from '../expense';
+import { Expense, ExpenseFilter } from '../expense';
 import { ExpenseCard } from '../expense-card/expense-card';
 import { ExpensesApi } from '../expenses-api';
-import { realizeConfirmation } from '../realize-confirmation';
 import { groupByDay } from '../group-by-day';
 import { buildTimeline, formatMonthTitle, toScrubberMarks, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
 import { deleteConfirmation } from '../delete-confirmation';
-import { todayIsoDate } from '../../shared/iso-date';
 import { onChange } from '../../shared/on-change';
 
 const PAGE_SIZE = 50;
@@ -43,11 +41,6 @@ const ACTIVE_LINE_PX = 96;
 
 type LoadStatus = 'idle' | 'loading' | 'error';
 type Direction = 'older' | 'newer';
-
-const EMPTY_MESSAGES: Readonly<Record<ExpenseKind, string>> = {
-  realized: 'Nenhum gasto realizado ainda.',
-  planned: 'Nenhum gasto planejado.',
-};
 
 export function dayElementId(key: string): string {
   return `dia-${key}`;
@@ -81,7 +74,6 @@ export class ExpenseList {
   private pendingLoad?: Subscription;
   private appliedFilters?: readonly ExpenseFilter[];
 
-  readonly kind = input<ExpenseKind>('realized');
   readonly filters = input<readonly ExpenseFilter[]>([]);
 
   private readonly expenses = signal<readonly Expense[]>([]);
@@ -96,8 +88,8 @@ export class ExpenseList {
   readonly expenseDeleted = output<void>();
 
   private readonly periods = rxResource({
-    params: () => ({ kind: this.kind(), filters: this.filters() }),
-    stream: ({ params }) => this.api.listPeriods(params.kind, params.filters),
+    params: () => this.filters(),
+    stream: ({ params }) => this.api.listPeriods('realized', params),
   });
   private readonly timeline = computed(() => buildTimeline(valueOr(this.periods, []), this.locale));
   protected readonly marks = computed(() => {
@@ -110,7 +102,7 @@ export class ExpenseList {
     () => !this.hasOlder() && !this.hasNewer() && this.expenses().length === 0,
   );
   protected readonly emptyMessage = computed(() =>
-    this.filters().length > 0 ? 'Nenhum gasto com esses filtros.' : EMPTY_MESSAGES[this.kind()],
+    this.filters().length > 0 ? 'Nenhum gasto com esses filtros.' : 'Nenhum gasto realizado ainda.',
   );
 
   constructor() {
@@ -146,14 +138,6 @@ export class ExpenseList {
 
   protected monthTitle(isoDate: string): string {
     return formatMonthTitle(isoDate, this.locale);
-  }
-
-  protected confirmRealize(expense: Expense): void {
-    this.confirmDialog().open(
-      realizeConfirmation(expense, this.locale, () =>
-        this.api.realize(expense, todayIsoDate()).pipe(tap(() => this.dataChanges.expenseSaved())),
-      ),
-    );
   }
 
   protected confirmDelete(expense: Expense): void {
@@ -222,7 +206,7 @@ export class ExpenseList {
     const page = direction === 'older' ? this.lastPage() + 1 : this.firstPage() - 1;
     this.status.set('loading');
     this.pendingLoad = this.api
-      .list(this.kind(), page, PAGE_SIZE, this.filters())
+      .list('realized', page, PAGE_SIZE, this.filters())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ items, hasNext }) => {
