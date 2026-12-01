@@ -5,6 +5,7 @@ import { provideAppLocale } from '../../core/locale';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { buildExpense } from '../../expenses/testing/expense-builder';
 import { RecurringApi } from '../../recurring/recurring-api';
+import { Recurring } from '../../recurring/recurring';
 import { buildRecurring } from '../../recurring/testing/recurring-builder';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
 import { PlannedPanel } from './planned-panel';
@@ -166,6 +167,85 @@ describe('PlannedPanel', () => {
     expect(panel.text('.section.attention .section-summary')).toEqual([
       'Precisa de você 1 ~R$ 180,00',
     ]);
+  });
+
+  describe('when filtering the recurring ones', () => {
+    const finished = buildRecurring({
+      id: 'curso',
+      name: 'Curso',
+      amount: 500,
+      estimated: true,
+      group: 'Casa',
+      nextDate: null,
+    });
+
+    async function renderWith(items: Recurring[]) {
+      vi.spyOn(TestBed.inject(RecurringApi), 'list').mockReturnValue(of(items));
+      const panel = await render();
+      await chooseView(panel, 'recurring');
+      const chips = () => [
+        ...panel.element.querySelectorAll<HTMLButtonElement>(
+          '[aria-label="Filtrar recorrentes"] .chip',
+        ),
+      ];
+      const toggle = async (index: number) => {
+        chips()[index].click();
+        await panel.fixture.whenStable();
+      };
+      const pressed = () => chips().map((chip) => chip.getAttribute('aria-pressed'));
+      const groups = () => panel.text('.section:not(.attention) .section-summary');
+      return { ...panel, toggle, pressed, groups };
+    }
+
+    it('should start with only the active ones and combine both', async () => {
+      const { text, toggle, pressed, groups } = await renderWith([...recurring, finished]);
+      expect(text('[aria-label="Filtrar recorrentes"] .chip')).toEqual([
+        'Ativos (3)',
+        'Finalizados (1)',
+      ]);
+      expect(pressed()).toEqual(['true', 'false']);
+      expect(groups()).toEqual(['Casa 1 R$ 100,00/mês', 'Sem grupo 2 ~R$ 280,00/mês']);
+
+      await toggle(1);
+      expect(pressed()).toEqual(['true', 'true']);
+      expect(groups()).toEqual(['Casa 2 R$ 100,00/mês', 'Sem grupo 2 ~R$ 280,00/mês']);
+
+      await toggle(0);
+      expect(pressed()).toEqual(['false', 'true']);
+      expect(groups()).toEqual(['Casa 1']);
+
+      await toggle(1);
+      expect(pressed()).toEqual(['false', 'true']);
+    });
+
+    it('should keep showing what needs the user, even from a finished one', async () => {
+      const { text, groups } = await renderWith([{ ...recurring[1], nextDate: null }]);
+
+      expect(text('.section.attention .section-summary')).toEqual(['Precisa de você 1 ~R$ 180,00']);
+      expect(groups()).toEqual([]);
+      expect(text('.status')).toContain('Nenhum recorrente ativo.');
+    });
+
+    it('should say when there is no finished one and start over with the active ones', async () => {
+      const { text, toggle } = await renderWith(recurring);
+      await toggle(1);
+      await toggle(0);
+      expect(text('.status')).toContain('Nenhum recorrente finalizado.');
+
+      expect((await renderWith(recurring)).pressed()).toEqual(['true', 'false']);
+    });
+
+    it('should keep the selector when all the recurring ones are finished', async () => {
+      vi.spyOn(TestBed.inject(ExpensesApi), 'listPlanned').mockReturnValue(of([]));
+      vi.spyOn(TestBed.inject(RecurringApi), 'listPending').mockReturnValue(of([]));
+      const { element, toggle, groups } = await renderWith([finished]);
+
+      expect(element.querySelector('app-segmented-selector')).not.toBeNull();
+      expect(element.textContent).toContain('Nenhum recorrente ativo.');
+      await toggle(1);
+      await toggle(0);
+      expect(groups()).toEqual(['Casa 1']);
+    });
   });
 
   it('should open the recurring view for who had chosen to see by group', async () => {

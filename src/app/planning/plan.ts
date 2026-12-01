@@ -1,7 +1,13 @@
 import { Expense } from '../expenses/expense';
 import { referenceDate } from '../expenses/group-by-day';
 import { UNDATED_PERIOD_KEY } from '../expenses/timeline';
-import { occurrenceKey, PendingOccurrence, Recurring, yearlyCost } from '../recurring/recurring';
+import {
+  isFinished,
+  occurrenceKey,
+  PendingOccurrence,
+  Recurring,
+  yearlyCost,
+} from '../recurring/recurring';
 
 interface PlanEntryBase {
   key: string;
@@ -130,7 +136,7 @@ export function planGroups(recurring: readonly Recurring[]): PlanGroup[] {
         name,
         recurring: groupRecurring,
         monthly: yearlyCost(groupRecurring) / 12,
-        estimated: groupRecurring.some(({ estimated }) => estimated),
+        estimated: groupRecurring.some((item) => item.estimated && !isFinished(item)),
       };
     })
     .filter((group) => group.recurring.length > 0);

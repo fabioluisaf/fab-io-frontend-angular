@@ -69,7 +69,8 @@ export class ForecastPanel {
     return months.map((month) => ({
       ...month,
       title: formatMonthTitle(`${month.month}-01`, this.locale),
-      segments: FORECAST_PARTS.map(({ key, label }) => ({
+      segments: FORECAST_PARTS.map(({ key, label, color }) => ({
+        color,
         key,
         label,
         amount: month[key],

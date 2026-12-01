@@ -2,7 +2,7 @@
   @let section = sections()?.[part.key];
   @if (section && section.count === 0) {
     <p class="empty-part">
-      <span class="swatch" [class]="part.key"></span>
+      <span class="swatch" [style.--part-color]="part.color"></span>
       <span class="empty-name">{{ part.label }}</span>
       <span class="empty-total">{{ month()[part.key] | currency }}</span>
     </p>
@@ -16,44 +16,46 @@
       [open]="openParts().has(part.key)"
       (openChange)="setOpen(part.key, $event)"
     >
-      <span sectionMarker class="swatch" [class]="part.key"></span>
+      <span sectionMarker class="swatch" [style.--part-color]="part.color"></span>
       @if (openParts().has(part.key)) {
         @if (section) {
-          @for (group of section.groups; track group.key) {
-            @let heading = group.title ?? (group.date ? (group.date | dayLabel) : null);
-            <section class="group" [attr.aria-label]="heading">
-              @if (heading) {
-                <h3 class="day-label">{{ heading }}</h3>
-              }
-              <ul class="entry-list" role="list">
-                @for (entry of group.entries; track entry.key) {
-                  <li>
-                    @if (entry.expense; as expense) {
-                      <app-expense-card
-                        invoiceView
-                        showPayment
-                        selectable
-                        [expense]="expense"
-                        [selected]="selection().has(entry.key)"
-                        (selectedChange)="setSelected(entry, $event)"
-                        (editRequested)="editRequests.editExpense(expense)"
-                        (copyRequested)="editRequests.copyExpense(expense)"
-                        (realizeRequested)="realizeRequested.emit(expense)"
-                        (deleteRequested)="deleteRequested.emit(expense)"
-                      />
-                    } @else if (entry.occurrence; as occurrence) {
-                      <app-pending-occurrence-card
-                        selectable
-                        [occurrence]="occurrence"
-                        [selected]="selection().has(entry.key)"
-                        (selectedChange)="setSelected(entry, $event)"
-                      />
-                    }
-                  </li>
+          <div class="part-content" [style.--part-color]="part.color">
+            @for (group of section.groups; track group.key) {
+              @let heading = group.title ?? (group.date ? (group.date | dayLabel) : null);
+              <section class="group" [attr.aria-label]="heading">
+                @if (heading) {
+                  <h3 class="day-label">{{ heading }}</h3>
                 }
-              </ul>
-            </section>
-          }
+                <ul class="entry-list" role="list">
+                  @for (entry of group.entries; track entry.key) {
+                    <li>
+                      @if (entry.expense; as expense) {
+                        <app-expense-card
+                          invoiceView
+                          showPayment
+                          selectable
+                          [expense]="expense"
+                          [selected]="selection().has(entry.key)"
+                          (selectedChange)="setSelected(entry, $event)"
+                          (editRequested)="editRequests.editExpense(expense)"
+                          (copyRequested)="editRequests.copyExpense(expense)"
+                          (realizeRequested)="realizeRequested.emit(expense)"
+                          (deleteRequested)="deleteRequested.emit(expense)"
+                        />
+                      } @else if (entry.occurrence; as occurrence) {
+                        <app-pending-occurrence-card
+                          selectable
+                          [occurrence]="occurrence"
+                          [selected]="selection().has(entry.key)"
+                          (selectedChange)="setSelected(entry, $event)"
+                        />
+                      }
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
         } @else if (!failed()) {
           <p class="status" aria-live="polite">Carregando…</p>
         }

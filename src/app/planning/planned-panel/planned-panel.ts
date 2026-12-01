@@ -24,6 +24,7 @@ import { expenseConfirmations } from '../../expenses/expense-confirmations';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import {
   describeFrequency,
+  isFinished,
   joinPending,
   Recurring,
   RecurringSuggestion,
@@ -51,6 +52,7 @@ const UPCOMING_DAYS = 30;
 const VIEW_KEY = 'visao-dos-planejados';
 
 type PlannedView = 'date' | 'recurring' | 'once';
+type RecurringStatus = 'active' | 'finished';
 
 const PREVIOUS_GROUP_VIEW = 'group';
 
@@ -153,8 +155,42 @@ export class PlannedPanel {
       ({ estimated, reference }) => estimated && reference <= addDays(this.today, UPCOMING_DAYS),
     ),
   );
+  private readonly recurringByStatus = computed<Record<RecurringStatus, Recurring[]>>(() => {
+    const recurring = this.recurringStore.recurring();
+    return {
+      active: recurring.filter((item) => !isFinished(item)),
+      finished: recurring.filter(isFinished),
+    };
+  });
+  protected readonly selectedStatuses = signal<ReadonlySet<RecurringStatus>>(new Set(['active']));
+  protected readonly statusOptions = computed(() => [
+    {
+      value: 'active' as const,
+      label: 'Ativos',
+      count: this.recurringByStatus().active.length,
+    },
+    {
+      value: 'finished' as const,
+      label: 'Finalizados',
+      count: this.recurringByStatus().finished.length,
+    },
+  ]);
+  protected readonly hasRecurring = computed(() => this.recurringStore.recurring().length > 0);
+  protected readonly emptyRecurringMessage = computed(() => {
+    if (!this.hasRecurring()) {
+      return 'Nenhum recorrente cadastrado.';
+    }
+    return this.selectedStatuses().has('active')
+      ? 'Nenhum recorrente ativo.'
+      : 'Nenhum recorrente finalizado.';
+  });
+  private readonly filteredRecurring = computed(() =>
+    this.recurringStore
+      .recurring()
+      .filter((item) => this.selectedStatuses().has(isFinished(item) ? 'finished' : 'active')),
+  );
   protected readonly groups = computed(() =>
-    planGroups(this.recurringStore.recurring()).map((group) => ({
+    planGroups(this.filteredRecurring()).map((group) => ({
       ...group,
       id: `grupo-${group.name ?? ''}`,
       title: group.name ?? 'Sem grupo',
@@ -187,6 +223,13 @@ export class PlannedPanel {
     this.view.set(view);
     this.openSections.set(new Set());
     this.storage.set(VIEW_KEY, view);
+  }
+
+  protected toggleStatus(status: RecurringStatus): void {
+    this.selectedStatuses.update((current) => {
+      const next = withMember(current, status, !current.has(status));
+      return next.size > 0 ? next : current;
+    });
   }
 
   protected onToggle(id: string, event: Event): void {

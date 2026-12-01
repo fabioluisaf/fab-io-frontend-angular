@@ -142,9 +142,13 @@ export function describeSchedule({
   return `${text} · ${businessDays ? 'seg a sex' : shorts.join(', ')}`;
 }
 
+export function isFinished({ nextDate }: Recurring): boolean {
+  return nextDate === null;
+}
+
 export function yearlyCost(recurring: readonly Recurring[]): number {
   return recurring
-    .filter(({ nextDate }) => nextDate !== null)
+    .filter((item) => !isFinished(item))
     .reduce(
       (sum, { amount, frequency, interval, weekdays }) =>
         sum + (amount * TIMES_A_YEAR[frequency] * Math.max(1, weekdays.length)) / interval,

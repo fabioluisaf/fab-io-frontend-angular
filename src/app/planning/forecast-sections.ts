@@ -4,11 +4,11 @@ import { groupOccurrencesByDate, occurrenceKey, PendingOccurrence } from '../rec
 
 export type ForecastPart = 'realized' | 'installments' | 'planned' | 'recurring';
 
-export const FORECAST_PARTS: readonly { key: ForecastPart; label: string }[] = [
-  { key: 'realized', label: 'Realizado' },
-  { key: 'installments', label: 'Parcelas' },
-  { key: 'planned', label: 'Planejado' },
-  { key: 'recurring', label: 'Recorrente' },
+export const FORECAST_PARTS: readonly { key: ForecastPart; label: string; color: string }[] = [
+  { key: 'realized', label: 'Realizado', color: 'var(--color-chart-1)' },
+  { key: 'installments', label: 'Parcelas', color: 'var(--color-chart-2)' },
+  { key: 'planned', label: 'Planejado', color: 'var(--color-chart-3)' },
+  { key: 'recurring', label: 'Recorrente', color: 'var(--color-chart-4)' },
 ];
 
 export interface ForecastEntry {

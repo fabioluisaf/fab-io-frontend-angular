@@ -132,7 +132,7 @@ describe('ForecastPanel', () => {
   });
 
   it('should open each part of the month with its own expenses', async () => {
-    const { text, open } = await render();
+    const { element, text, open } = await render();
     await open('.month', 0);
 
     expect(loadMonth).toHaveBeenCalledExactlyOnceWith('2026-12');
@@ -143,6 +143,7 @@ describe('ForecastPanel', () => {
     ]);
     expect(text('.empty-part')).toEqual(['RecorrenteR$ 0,00']);
     expect(text('app-expense-card')).toEqual([]);
+    expect(element.querySelector('.part-content')).toBeNull();
 
     await open('.entries', 1);
     expect(text('app-expense-card .name')).toEqual(['Geladeira']);
@@ -154,6 +155,20 @@ describe('ForecastPanel', () => {
     expect(text('app-expense-card .name')).toEqual(['Geladeira', '1Password', 'Roller Jam']);
     expect(text('.day-label')[0]).toBe('Sem data definida');
     expect(text('.day-label')).toHaveLength(2);
+
+    const colorOf = (item: Element) => (item as HTMLElement).style.getPropertyValue('--part-color');
+    const sections = [...element.querySelectorAll('app-collapsible-section')].slice(1);
+    expect(sections.map((item) => colorOf(item.querySelector('.part-content')!))).toEqual([
+      'var(--color-chart-2)',
+      'var(--color-chart-3)',
+    ]);
+    expect(sections.map((item) => colorOf(item.querySelector('.swatch')!))).toEqual([
+      'var(--color-chart-2)',
+      'var(--color-chart-3)',
+    ]);
+    expect([...element.querySelectorAll('.legend .swatch')].map(colorOf)).toEqual(
+      [1, 2, 3, 4].map((index) => `var(--color-chart-${index})`),
+    );
   });
 
   it('should list the forecast recurring ones and sum the selected across months', async () => {

@@ -22,7 +22,7 @@
   </p>
 }
 
-@if (entries().length > 0 || groups().length > 0) {
+@if (entries().length > 0 || hasRecurring()) {
   <app-segmented-selector
     class="views"
     label="Organizar planejados"
@@ -65,7 +65,7 @@
     (realizeRequested)="confirmations.realize($event)"
     (deleteRequested)="confirmations.delete($event)"
   />
-  @if (loaded() && onceEntries().length === 0 && entries().length + groups().length > 0) {
+  @if (loaded() && onceEntries().length === 0 && (entries().length > 0 || hasRecurring())) {
     <p class="status">Nenhum gasto planejado para acontecer uma vez só.</p>
   }
 } @else {
@@ -93,6 +93,20 @@
         </ul>
       }
     </details>
+  }
+  @if (hasRecurring()) {
+    <div class="chip-row" role="group" aria-label="Filtrar recorrentes">
+      @for (option of statusOptions(); track option.value) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="selectedStatuses().has(option.value)"
+          (click)="toggleStatus(option.value)"
+        >
+          {{ option.label }} ({{ option.count }})
+        </button>
+      }
+    </div>
   }
   @for (group of groups(); track group.id) {
     <details
@@ -128,8 +142,8 @@
       }
     </details>
   }
-  @if (loaded() && groups().length === 0 && entries().length > 0) {
-    <p class="status">Nenhum recorrente cadastrado.</p>
+  @if (loaded() && groups().length === 0 && (entries().length > 0 || hasRecurring())) {
+    <p class="status">{{ emptyRecurringMessage() }}</p>
   }
 }
 

@@ -18,7 +18,7 @@
 
   <ul class="legend" aria-label="Legenda">
     @for (part of parts; track part.key) {
-      <li><span class="swatch" [class]="part.key"></span>{{ part.label }}</li>
+      <li><span class="swatch" [style.--part-color]="part.color"></span>{{ part.label }}</li>
     }
   </ul>
 
@@ -35,7 +35,7 @@
               @for (segment of month.segments; track segment.key) {
                 <span
                   class="segment"
-                  [class]="segment.key"
+                  [style.--part-color]="segment.color"
                   [style.flex-basis.%]="segment.share"
                   [title]="segment.label + ': ' + (segment.amount | currency)"
                 ></span>
