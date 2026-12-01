@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0
+- A visão Recorrentes do Planejamento tem um filtro de Ativos e Finalizados, com a quantidade de cada um. Começa só com os ativos, e dá para marcar os dois. "Precisa de você" não é filtrado. O cartão de um recorrente sem próximas datas mostra "Finalizado" em vez de "Encerrado".
+- Na Previsão, os gastos de cada tipo aparecem num bloco com a cor da legenda, com os cartões um pouco mais estreitos.
+- Quando falta espaço no cartão, o valor vai para baixo do nome.
+
 ## 2.9.0
 - Precisa da API 2.7.0.
 - Os cartões de gastos e de recorrentes usam o mesmo componente, com as mesmas opções ao arrastar e no menu. Arrastar até o fim aciona a primeira opção daquele lado.
