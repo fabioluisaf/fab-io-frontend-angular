@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.0
+- Precisa da API 2.6.0.
+- Gastos planejados são criados só em Planejar, que agora abre em "Uma vez" e, no crédito, aceita parcelas, mês da fatura e gasto sem data. A aba Gasto cria só realizados. Ao editar ou copiar um gasto, ainda dá para escolher entre Realizado e Planejado.
+- Apagar um gasto lançado por um recorrente deixa a data pendente em vez de pulada, e o Planejamento e o número no ícone são atualizados na hora.
+- Planejados por data tem o visual da tela de Gastos, com separação por mês e dia, linha do tempo e o total de cada mês. Os recorrentes usam os mesmos cartões, com as ações no menu e ao arrastar. Os que precisam de você têm borda tracejada e botões no próprio cartão.
+- Planejados por grupo começa com as seções fechadas, e "Precisa de você" aparece como um grupo, abaixo do seletor. O seletor não muda mais de lugar ao trocar de visão.
+- Previsão: cada mês abre em Realizado, Parcelas, Planejado e Recorrente, com os gastos e recorrentes de cada seção. Dá para usar as ações dos cartões e selecionar itens para somar, até de meses diferentes.
+- Data e Mês da fatura, ou a data inicial e o fim dos recorrentes, ficam lado a lado quando há espaço. O campo aberto se junta ao calendário, e só um calendário fica aberto por vez. As datas aparecem em formato curto, como "1 dez 2026".
+- As abas do botão + ocupam toda a largura.
+
 ## 2.7.0
 - Precisa da API 2.5.0.
 - Planejamento reúne em Planejados os gastos únicos e os recorrentes, por data (com o total de cada mês e os recorrentes dos próximos 12 meses) ou por grupo. O topo mostra o total dos próximos 30 dias e o custo mensal dos recorrentes. `/gastos/planejados` agora leva ao Planejamento, onde a busca e os filtros da tela de Gastos não se aplicam.
