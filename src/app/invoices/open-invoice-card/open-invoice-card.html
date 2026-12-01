@@ -20,8 +20,7 @@
   <app-invoice-summary
     [invoice]="invoice"
     [color]="selection.card()?.institution?.color ?? null"
-    [plannedTotal]="data.plannedTotal()"
-    [estimated]="data.plannedEstimated()"
+    [plan]="data.plan()"
   />
   @if (detailed()) {
     <section class="recent" aria-labelledby="fatura-aberta-recentes">

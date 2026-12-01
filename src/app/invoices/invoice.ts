@@ -7,6 +7,7 @@ export interface Invoice {
   closingDate: string;
   dueDate: string;
   total: number;
+  planned: number;
 }
 
 export function invoiceStatus(invoice: Invoice, today: string): InvoiceStatus {
@@ -49,5 +50,5 @@ export function expectedOpenInvoice(
   const sameMonth = dayInMonth(closingMonth, dueDay);
   const dueDate =
     sameMonth > closingDate ? sameMonth : dayInMonth(addMonths(closingMonth, 1), dueDay);
-  return { id: '', closingDate, dueDate, total: 0 };
+  return { id: '', closingDate, dueDate, total: 0, planned: 0 };
 }

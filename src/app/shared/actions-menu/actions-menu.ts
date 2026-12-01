@@ -1,33 +1,12 @@
-import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import {
-  LucideCircleCheck,
-  LucideCopy,
-  LucideEllipsis,
-  LucideLink,
-  LucidePencil,
-  LucideSkipForward,
-  LucideTrash,
-} from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { LucideEllipsis } from '@lucide/angular';
 import { uniqueId } from '../unique-id';
+import { ActionIcon } from './action-icon';
+import { ActionId, DELETE_ACTION, EDIT_ACTION, ItemAction } from './item-action';
 
 @Component({
   selector: 'app-actions-menu',
-  imports: [
-    LucideCircleCheck,
-    LucideCopy,
-    LucideEllipsis,
-    LucideLink,
-    LucidePencil,
-    LucideSkipForward,
-    LucideTrash,
-  ],
+  imports: [ActionIcon, LucideEllipsis],
   templateUrl: './actions-menu.html',
   styleUrl: './actions-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,17 +17,9 @@ import { uniqueId } from '../unique-id';
 })
 export class ActionsMenu {
   readonly label = input.required<string>();
-  readonly copyable = input(false, { transform: booleanAttribute });
-  readonly realizable = input(false, { transform: booleanAttribute });
-  readonly realizeLabel = input('Realizar');
-  readonly linkable = input(false, { transform: booleanAttribute });
-  readonly skippable = input(false, { transform: booleanAttribute });
-  readonly deletable = input(true, { transform: booleanAttribute });
+  readonly actions = input<readonly ItemAction[]>([EDIT_ACTION, DELETE_ACTION]);
+  readonly actionRequested = output<ActionId>();
   readonly editRequested = output<void>();
-  readonly copyRequested = output<void>();
-  readonly realizeRequested = output<void>();
-  readonly linkRequested = output<void>();
-  readonly skipRequested = output<void>();
   readonly deleteRequested = output<void>();
 
   protected readonly menuId = uniqueId('acoes');
@@ -59,33 +30,13 @@ export class ActionsMenu {
     this.open.set((event as ToggleEvent).newState === 'open');
   }
 
-  protected requestEdit(menu: HTMLElement): void {
+  protected request(action: ActionId, menu: HTMLElement): void {
     menu.hidePopover();
-    this.editRequested.emit();
-  }
-
-  protected requestCopy(menu: HTMLElement): void {
-    menu.hidePopover();
-    this.copyRequested.emit();
-  }
-
-  protected requestRealize(menu: HTMLElement): void {
-    menu.hidePopover();
-    this.realizeRequested.emit();
-  }
-
-  protected requestLink(menu: HTMLElement): void {
-    menu.hidePopover();
-    this.linkRequested.emit();
-  }
-
-  protected requestSkip(menu: HTMLElement): void {
-    menu.hidePopover();
-    this.skipRequested.emit();
-  }
-
-  protected requestDelete(menu: HTMLElement): void {
-    menu.hidePopover();
-    this.deleteRequested.emit();
+    this.actionRequested.emit(action);
+    if (action === 'edit') {
+      this.editRequested.emit();
+    } else if (action === 'delete') {
+      this.deleteRequested.emit();
+    }
   }
 }

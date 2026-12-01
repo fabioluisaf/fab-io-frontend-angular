@@ -22,7 +22,6 @@ import { InvoiceMonthField } from '../../expenses/invoice-month-field/invoice-mo
 import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
-import { GroupField } from '../../planning/group-field/group-field';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { DateField } from '../../shared/date-field/date-field';
 import { DateRow } from '../../shared/date-field/date-row';
@@ -47,7 +46,6 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
     CurrencyPipe,
     DateField,
     DateRow,
-    GroupField,
     InstallmentsField,
     InvoiceMonthField,
     LucideCheck,
@@ -95,7 +93,7 @@ export class ExpenseForm {
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');
-  protected readonly group = signal('');
+  private readonly group = signal<string | null>(null);
   protected readonly submission = formSubmission();
 
   protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
@@ -135,9 +133,6 @@ export class ExpenseForm {
   );
   protected readonly dateOptional = computed(
     () => this.kind() === 'planned' && this.plan.count() === 1 && this.isCredit(),
-  );
-  protected readonly groupVisible = computed(
-    () => this.kind() === 'planned' && this.plan.count() === 1 && !this.editingPurchase(),
   );
 
   protected readonly errors = computed<Record<Field, string | null>>(() => {
@@ -197,7 +192,7 @@ export class ExpenseForm {
       installments: this.plan.count(),
       invoicePeriod: this.isCredit() ? this.invoiceMonth() || null : null,
       installmentAmounts: this.plan.customAmounts(),
-      group: this.group().trim() || null,
+      group: this.kind() === 'realized' ? this.group() : null,
     };
     this.submission.send(
       editing ? this.expensesApi.update(editing, changes) : this.expensesApi.create(changes),
@@ -213,7 +208,7 @@ export class ExpenseForm {
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
     this.category.set(draft.category);
     this.description.set(draft.description ?? '');
-    this.group.set(draft.group ?? '');
+    this.group.set(this.copying() ? null : draft.group);
     this.plan.load(draft.installments, draft.installmentAmounts?.map(toCents) ?? null);
   }
 }

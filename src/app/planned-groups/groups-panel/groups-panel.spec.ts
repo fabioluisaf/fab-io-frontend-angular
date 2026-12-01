@@ -81,7 +81,7 @@ describe('GroupsPanel', () => {
 
     fixture.debugElement
       .query((node) => node.name === 'app-actions-menu')
-      .triggerEventHandler('editRequested');
+      .triggerEventHandler('actionRequested', 'edit');
     fixture.detectChanges();
     expect(element.querySelector('.view-title')?.textContent).toBe('Editar grupo');
 
@@ -92,6 +92,33 @@ describe('GroupsPanel', () => {
 
     expect(TestBed.inject(DataChanges).plannedGroups()).toBe(1);
     expect(element.querySelector('.group-name')).not.toBeNull();
+  });
+
+  it('should offer the same actions when swiped and in the menu', async () => {
+    const { fixture, element } = await render();
+    const labels = (selector: string) =>
+      [...element.querySelectorAll(selector)].map((item) => item.textContent?.trim());
+    const openWith = (index: number) => {
+      element.querySelectorAll<HTMLButtonElement>('.swipe-side.start .swipe-action')[index].click();
+      fixture.detectChanges();
+      const title = element.querySelector('.view-title')?.textContent;
+      element.querySelector<HTMLButtonElement>('.back')!.click();
+      fixture.detectChanges();
+      return title;
+    };
+
+    expect(labels('.swipe-side.start .swipe-action')).toEqual(['Aplicar', 'Repetir', 'Editar']);
+    expect(labels('.swipe-side.end .swipe-action')).toEqual(['Excluir']);
+    expect(labels('.menu-item')).toEqual(['Aplicar', 'Tornar recorrente', 'Editar', 'Excluir']);
+    expect([0, 1, 2].map(openWith)).toEqual([
+      'Aplicar "Contas fixas"',
+      'Tornar "Contas fixas" recorrente',
+      'Editar grupo',
+    ]);
+
+    element.querySelector<HTMLButtonElement>('.swipe-side.end .swipe-action')!.click();
+    await fixture.whenStable();
+    expect(element.querySelector('dialog')?.textContent).toContain('"Contas fixas" será excluído.');
   });
 
   it('should apply a group and tell the sheet', async () => {

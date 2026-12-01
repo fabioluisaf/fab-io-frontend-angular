@@ -67,16 +67,27 @@ describe('OpenInvoice', () => {
     return open;
   }
 
-  const november = { id: 'nov', closingDate: '2026-11-14', dueDate: '2026-11-20', total: 10 };
-  const december = { id: 'dez', closingDate: '2026-12-14', dueDate: '2026-12-20', total: 908 };
+  const november = {
+    id: 'nov',
+    closingDate: '2026-11-14',
+    dueDate: '2026-11-20',
+    total: 10,
+    planned: 0,
+  };
+  const december = {
+    id: 'dez',
+    closingDate: '2026-12-14',
+    dueDate: '2026-12-20',
+    total: 908,
+    planned: 50,
+  };
 
   it('should follow the open invoice, its planned total and its newest expenses', async () => {
     const open = await load(new Date(2026, 10, 30), [november, december]);
 
     expect(open.invoice()?.id).toBe('dez');
     expect(open.daysToClose()).toBe(14);
-    expect(open.plannedTotal()).toBe(110);
-    expect(open.plannedEstimated()).toBe(true);
+    expect(open.plan()).toEqual({ total: 1018, estimated: true });
     expect(open.recent().map(({ id }) => id)).toEqual(['06', '05', '04', '03', '02']);
   });
 
@@ -88,8 +99,9 @@ describe('OpenInvoice', () => {
       closingDate: '2027-01-14',
       dueDate: '2027-01-20',
       total: 0,
+      planned: 0,
     });
-    expect(open.plannedTotal()).toBe(60);
+    expect(open.plan().total).toBe(60);
     expect(open.recent()).toEqual([]);
   });
 });

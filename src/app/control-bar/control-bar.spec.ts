@@ -43,7 +43,7 @@ describe('ControlBar', () => {
     expect(host.hasAttribute('inert')).toBe(false);
   });
 
-  it('should show how many recurring dates need the user', () => {
+  it('should show how many planned items need the user', () => {
     const fixture = TestBed.createComponent(ControlBar);
     fixture.detectChanges();
     const planning: HTMLElement = fixture.nativeElement.querySelector('[href="/planejamento"]');

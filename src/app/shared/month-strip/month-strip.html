@@ -5,6 +5,7 @@
   [attr.aria-label]="label()"
   appHorizontalWheelScroll
   appDragScroll
+  [class.with-bars]="bars() !== null"
   [class.fade-start]="canScrollBack()"
   [class.fade-end]="canScrollForward()"
   (scroll)="updateScrollEdges()"
@@ -23,8 +24,14 @@
             [attr.data-period]="month.key"
             [attr.aria-label]="month.fullLabel"
             [attr.aria-pressed]="month.key === selected()"
+            [attr.title]="bars()?.get(month.key)?.description"
             (click)="monthSelected.emit(month.key)"
           >
+            @if (bars()) {
+              <span class="bar-area" aria-hidden="true">
+                <span class="bar" [style.block-size.%]="barSize(month.key)"></span>
+              </span>
+            }
             {{ month.label }}
           </button>
         }

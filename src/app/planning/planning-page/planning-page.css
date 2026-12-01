@@ -18,3 +18,14 @@ svg {
   inline-size: 1.125rem;
   block-size: 1.125rem;
 }
+
+.views {
+  container: planning-views / inline-size;
+  font-size: calc(1rem * var(--font-scale));
+}
+
+@container planning-views (inline-size < 18em) {
+  svg {
+    display: none;
+  }
+}

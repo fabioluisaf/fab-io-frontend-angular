@@ -102,6 +102,41 @@
     color var(--motion-duration-fast) ease;
 }
 
+.with-bars .month,
+.with-bars .indicator {
+  border-radius: 1rem;
+}
+
+.with-bars .month {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  padding-block-start: 0.5rem;
+}
+
+.bar-area {
+  display: flex;
+  align-items: end;
+  block-size: 2.5rem;
+}
+
+.bar {
+  inline-size: 0.625rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background-color: var(--color-chart-muted);
+  transition:
+    block-size var(--motion-duration-default) ease,
+    background-color var(--motion-duration-fast) ease;
+}
+
+.month:hover .bar {
+  background-color: var(--color-text);
+}
+
+.month[aria-pressed='true'] .bar {
+  background-color: var(--month-strip-accent);
+}
+
 .scroller.dragging .month {
   cursor: grabbing;
 }
@@ -127,6 +162,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .month,
+  .bar,
   .indicator {
     transition: none;
   }

@@ -33,18 +33,12 @@ export interface PlanMonth {
 export interface PlanGroup {
   name: string | null;
   recurring: Recurring[];
-  expenses: Expense[];
   monthly: number;
-  once: number;
   estimated: boolean;
 }
 
 function plannedAmount({ amount, installment }: Expense): number {
   return installment?.purchaseAmount ?? amount;
-}
-
-function sumAmounts(expenses: readonly Expense[]): number {
-  return expenses.reduce((sum, expense) => sum + plannedAmount(expense), 0);
 }
 
 function entryName(entry: PlanEntry): string {
@@ -128,22 +122,16 @@ export function groupNames(items: readonly { group: string | null }[]): string[]
   return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
 }
 
-export function planGroups(
-  recurring: readonly Recurring[],
-  expenses: readonly Expense[],
-): PlanGroup[] {
-  return [...groupNames([...recurring, ...expenses]), null]
+export function planGroups(recurring: readonly Recurring[]): PlanGroup[] {
+  return [...groupNames(recurring), null]
     .map((name) => {
       const groupRecurring = recurring.filter(({ group }) => group === name);
-      const groupExpenses = expenses.filter(({ group }) => group === name);
       return {
         name,
         recurring: groupRecurring,
-        expenses: groupExpenses,
         monthly: yearlyCost(groupRecurring) / 12,
-        once: sumAmounts(groupExpenses),
         estimated: groupRecurring.some(({ estimated }) => estimated),
       };
     })
-    .filter((group) => group.recurring.length + group.expenses.length > 0);
+    .filter((group) => group.recurring.length > 0);
 }

@@ -1,0 +1,89 @@
+@let item = entry();
+<app-action-swipe
+  [startActions]="startActions()"
+  [endAction]="endAction()"
+  [disabled]="busy()"
+  (actionRequested)="actionRequested.emit($event)"
+>
+  <article
+    class="expense-card"
+    [class.expanded]="expanded()"
+    [style.--institution-color]="item.institution.color"
+    [style.--payment-color]="paymentColor()"
+  >
+    @if (selectable()) {
+      <input
+        type="checkbox"
+        class="select"
+        [checked]="selected()"
+        [attr.aria-label]="'Selecionar ' + item.name"
+        (click)="$event.stopPropagation()"
+        (change)="selectedChange.emit(checkedValue($event))"
+      />
+    }
+    <div class="body">
+      <div class="summary">
+        <div class="heading">
+          <h4 class="name">{{ item.name }}</h4>
+          @if (nameSuffix(); as suffix) {
+            <span class="installment">{{ suffix }}</span>
+          }
+        </div>
+        <p class="amount" [class.refund]="amount() < 0">
+          <span class="amount-value">{{ estimated() ? '~' : '' }}{{ amount() | currency }}</span>
+          @if (amountSuffix(); as suffix) {
+            <span class="installment">{{ suffix }}</span>
+          }
+        </p>
+      </div>
+
+      <ul class="details" role="list">
+        @for (tag of tags(); track $index) {
+          <li class="tag" [class.warning]="tag.warning">
+            @if (tag.imageUrl; as imageUrl) {
+              <img class="institution-icon" [ngSrc]="imageUrl" width="16" height="16" alt="" />
+            }
+            @switch (tag.icon) {
+              @case ('automatic') {
+                <svg lucideZap size="14" aria-hidden="true"></svg>
+              }
+              @case ('recurring') {
+                <svg lucideRepeat size="14" aria-hidden="true"></svg>
+              }
+            }
+            {{ tag.label }}
+          </li>
+        }
+      </ul>
+
+      @if (item.description; as description) {
+        <p class="description">{{ description }}</p>
+      }
+
+      <ng-content select="[cardDetails]" />
+      <div class="extra" (click)="$event.stopPropagation()">
+        <ng-content />
+      </div>
+
+      @if (expandable()) {
+        <button
+          type="button"
+          class="expand"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="expanded() ? detailsId() : null"
+          [attr.aria-label]="(expanded() ? 'Recolher ' : 'Expandir ') + noun()"
+        >
+          <svg lucideChevronDown aria-hidden="true"></svg>
+        </button>
+      }
+    </div>
+    @if (!busy()) {
+      <app-actions-menu
+        class="actions-menu"
+        [label]="actionsLabel()"
+        [actions]="menuActions()"
+        (actionRequested)="actionRequested.emit($event)"
+      />
+    }
+  </article>
+</app-action-swipe>

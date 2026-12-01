@@ -37,6 +37,7 @@
       class="months"
       label="Faturas por mês de vencimento"
       [months]="invoiceMonths()"
+      [bars]="monthBars()"
       [selected]="selectedMonth()"
       (monthSelected)="selectMonth($event)"
     />
@@ -46,8 +47,7 @@
         <app-invoice-summary
           [invoice]="current"
           [color]="card()?.institution?.color ?? null"
-          [plannedTotal]="plannedTotal()"
-          [estimated]="occurrences.estimated()"
+          [plan]="occurrences.planOf(current)"
           [direction]="direction()"
         />
       }

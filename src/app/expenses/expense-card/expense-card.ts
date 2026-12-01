@@ -1,38 +1,33 @@
-import { CurrencyPipe, DOCUMENT, formatDate, NgOptimizedImage } from '@angular/common';
+import { CurrencyPipe, formatDate } from '@angular/common';
 import {
-  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
-  ElementRef,
   inject,
   input,
+  linkedSignal,
   LOCALE_ID,
   output,
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  LucideChevronDown,
-  LucideCircle,
-  LucideCircleCheck,
-  LucideCircleDot,
-  LucideCopy,
-  LucidePencil,
-  LucideTrash,
-  LucideZap,
-} from '@lucide/angular';
-import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-actions';
+import { LucideCircle, LucideCircleCheck, LucideCircleDot } from '@lucide/angular';
+import { AUTOMATIC_TAG, EntryCard, EntryTag, paymentTag } from '../entry-card/entry-card';
 import { Expense } from '../expense';
-import { PAYMENT_TYPE_LABELS, paymentColorOf } from '../../payment-methods/payment-type';
-import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpensesApi } from '../expenses-api';
+import {
+  ActionId,
+  COPY_ACTION,
+  DELETE_ACTION,
+  EDIT_ACTION,
+  REALIZE_ACTION,
+  StartActions,
+} from '../../shared/actions-menu/item-action';
 import { todayIsoDate } from '../../shared/iso-date';
+import { lateLabel } from '../../shared/late-label';
 import { valueOr } from '../../shared/resource-value';
 import { uniqueId } from '../../shared/unique-id';
-import { checkedValue } from '../../shared/input-value';
 
 type InstallmentStatus = 'paid' | 'current' | 'future';
 
@@ -49,44 +44,16 @@ function statusOf(paid: boolean, current: boolean): InstallmentStatus {
   return current ? 'current' : 'future';
 }
 
-function isCut(element: HTMLElement | null): boolean {
-  return !!element && element.scrollWidth > element.clientWidth;
-}
-
 @Component({
   selector: 'app-expense-card',
-  imports: [
-    CurrencyPipe,
-    ActionsMenu,
-    NgOptimizedImage,
-    LucideChevronDown,
-    LucideCircle,
-    LucideCircleCheck,
-    LucideCircleDot,
-    LucideCopy,
-    LucidePencil,
-    LucideTrash,
-    LucideZap,
-    SwipeAction,
-    SwipeActions,
-  ],
+  imports: [CurrencyPipe, EntryCard, LucideCircle, LucideCircleCheck, LucideCircleDot],
   templateUrl: './expense-card.html',
-  styleUrls: ['./card-surface.css', './expense-card.css'],
+  styleUrl: './expense-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '[class.planned]': '!expense().realized',
-    '[class.expandable]': 'expandable()',
-    '[class.selectable]': 'selectable()',
-    '[class.selected]': 'selectable() && selected()',
-    '(click)': 'onClick()',
-  },
 })
 export class ExpenseCard {
-  protected readonly checkedValue = checkedValue;
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly api = inject(ExpensesApi);
   private readonly locale = inject(LOCALE_ID);
-  private readonly view = inject(DOCUMENT).defaultView;
 
   readonly expense = input.required<Expense>();
   readonly invoiceView = input(false, { transform: booleanAttribute });
@@ -101,20 +68,44 @@ export class ExpenseCard {
 
   protected readonly detailsId = uniqueId('gasto-detalhes');
   protected readonly expanded = signal(false);
-  private readonly textCut = signal(false);
-  private readonly installmentsRequested = signal(false);
+  protected readonly endAction = DELETE_ACTION;
+  protected readonly startActions = computed<StartActions>(() => [
+    EDIT_ACTION,
+    COPY_ACTION,
+    ...(this.expense().realized ? [] : [REALIZE_ACTION]),
+  ]);
   private readonly today = todayIsoDate();
 
-  protected readonly paymentLabel = computed(() => PAYMENT_TYPE_LABELS[this.expense().paymentType]);
-  protected readonly paymentColor = computed(() => paymentColorOf(this.expense().paymentType));
+  protected readonly late = computed(() => {
+    const { date, realized } = this.expense();
+    return date && !realized ? lateLabel(date, this.today) : null;
+  });
+  protected readonly tags = computed<EntryTag[]>(() => {
+    const expense = this.expense();
+    const late = this.late();
+    return [
+      ...(late ? [{ label: late, warning: true }] : []),
+      { label: expense.category },
+      ...(!this.invoiceView() || this.showPayment() ? [paymentTag(expense)] : []),
+      ...(expense.autoLaunched ? [AUTOMATIC_TAG] : []),
+    ];
+  });
+  protected readonly nameSuffix = computed(() => {
+    const { installment } = this.expense();
+    return this.invoiceView() && installment ? `${installment.number}/${installment.count}` : null;
+  });
+  protected readonly amountSuffix = computed(() => {
+    const { installment } = this.expense();
+    return !this.invoiceView() && installment ? `em ${installment.count}x` : null;
+  });
   protected readonly amount = computed(() => {
     const { amount, installment } = this.expense();
     return this.invoiceView() ? amount : (installment?.purchaseAmount ?? amount);
   });
-  protected readonly isRefund = computed(() => this.amount() < 0);
-  protected readonly expandable = computed(
-    () => this.expanded() || this.textCut() || this.expense().installment !== null,
-  );
+  private readonly installmentsRequested = linkedSignal<boolean, boolean>({
+    source: () => this.expanded(),
+    computation: (expanded, previous) => expanded || (previous?.value ?? false),
+  });
 
   private readonly installmentParts = rxResource({
     params: () =>
@@ -138,36 +129,16 @@ export class ExpenseCard {
     }));
   });
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      this.measureText();
-      if (!this.view?.ResizeObserver) {
-        return;
-      }
-      const observer = new this.view.ResizeObserver(() => this.measureText());
-      observer.observe(this.host.nativeElement);
-      destroyRef.onDestroy(() => observer.disconnect());
-    });
-  }
-
-  protected onClick(): void {
-    if (!this.expandable() || this.view?.getSelection()?.toString()) {
-      return;
+  protected request(action: ActionId): void {
+    switch (action) {
+      case 'edit':
+        return this.editRequested.emit();
+      case 'copy':
+        return this.copyRequested.emit();
+      case 'realize':
+        return this.realizeRequested.emit();
+      case 'delete':
+        return this.deleteRequested.emit();
     }
-    this.expanded.update((expanded) => !expanded);
-    if (this.expanded()) {
-      this.installmentsRequested.set(true);
-    }
-  }
-
-  private measureText(): void {
-    if (this.expanded()) {
-      return;
-    }
-    const element = this.host.nativeElement;
-    this.textCut.set(
-      isCut(element.querySelector('.name')) || isCut(element.querySelector('.description')),
-    );
   }
 }

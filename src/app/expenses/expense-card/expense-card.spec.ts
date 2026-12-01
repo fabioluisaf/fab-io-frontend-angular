@@ -62,13 +62,37 @@ describe('ExpenseCard', () => {
 
     expect(copied).toHaveBeenCalledTimes(1);
     expect(realizeRequested).toHaveBeenCalledTimes(1);
-    expect(element.classList).not.toContain('expanded');
+    expect(element.querySelector('.expense-card')?.classList).not.toContain('expanded');
+    expect(
+      [...element.querySelectorAll('.menu-item')].map((item) => normalized(item.textContent)),
+    ).toEqual(['Editar', 'Copiar', 'Realizar', 'Excluir']);
   });
 
   it('should tone down the colors of planned expenses', () => {
-    expect(render(buildExpense({ realized: false })).classList).toContain('planned');
+    const classes = (element: HTMLElement) => element.querySelector('app-entry-card')!.classList;
+    expect(classes(render(buildExpense({ realized: false })))).toContain('planned');
     TestBed.resetTestingModule();
-    expect(render(buildExpense()).classList).not.toContain('planned');
+    expect(classes(render(buildExpense()))).not.toContain('planned');
+  });
+
+  it('should point out only the planned expenses whose day has passed', () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 1), toFake: ['Date'] });
+    const lateness = (overrides: Partial<Expense>) => {
+      const element = render(buildExpense({ realized: false, ...overrides }));
+      const result = [
+        element.querySelector('app-entry-card')!.classList.contains('attention'),
+        normalized(element.querySelector('.tag.warning')?.textContent),
+      ];
+      TestBed.resetTestingModule();
+      return result;
+    };
+
+    expect(lateness({ date: '2026-11-27' })).toEqual([true, 'Atrasado 4 dias']);
+    expect(lateness({ date: '2026-12-01' })).toEqual([false, '']);
+    expect(lateness({ date: '2026-12-05' })).toEqual([false, '']);
+    expect(lateness({ date: null, invoiceDueDate: '2026-11-20' })).toEqual([false, '']);
+    expect(lateness({ date: '2026-11-27', realized: true })).toEqual([false, '']);
+    vi.useRealTimers();
   });
 
   it('should show the expense data without the date', () => {
@@ -171,10 +195,10 @@ describe('ExpenseCard', () => {
     const fixture = await renderFixture(buildExpense());
     const element: HTMLElement = fixture.nativeElement;
 
-    element.click();
+    element.querySelector<HTMLElement>('.name')!.click();
     await fixture.whenStable();
 
-    expect(element.classList).not.toContain('expandable');
+    expect(element.querySelector('app-entry-card')?.classList).not.toContain('expandable');
     expect(element.querySelector('.expense-card')?.classList).not.toContain('expanded');
   });
 

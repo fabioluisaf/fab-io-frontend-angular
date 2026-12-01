@@ -2,17 +2,6 @@
   display: block;
 }
 
-.name,
-.description {
-  overflow: visible;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.actions-menu {
-  align-self: start;
-}
-
 .dates,
 .increase {
   margin: 0;

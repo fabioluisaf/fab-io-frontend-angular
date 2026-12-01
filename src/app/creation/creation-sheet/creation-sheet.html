@@ -9,6 +9,8 @@
           <app-expense-form [copyOf]="request.expense" (saved)="editSaved()" />
         } @else if (request.kind === 'recurring') {
           <app-recurring-form [recurring]="request.recurring" (saved)="editSaved()" />
+        } @else if (request.kind === 'copy-recurring') {
+          <app-recurring-form [copyOf]="request.recurring" (saved)="editSaved()" />
         } @else {
           <app-recurring-form [suggestion]="request.suggestion" (saved)="editSaved()" />
         }

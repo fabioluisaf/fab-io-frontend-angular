@@ -22,13 +22,14 @@ describe('InvoicesApi', () => {
           dataFechamento: '2026-12-14',
           dataVencimento: '2026-12-21',
           valorTotal: 657.08,
+          valorPlanejado: 300,
         },
       ],
       paginacao: { pagina: 0, tamanho: 200, totalElementos: 1, totalPaginas: 1 },
     });
 
     expect(result).toHaveBeenCalledWith([
-      { id: 'f1', closingDate: '2026-12-14', dueDate: '2026-12-21', total: 657.08 },
+      { id: 'f1', closingDate: '2026-12-14', dueDate: '2026-12-21', total: 657.08, planned: 300 },
     ]);
     http.verify();
   });

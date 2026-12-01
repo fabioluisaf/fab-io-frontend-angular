@@ -73,6 +73,7 @@
       [value]="start()"
       [hint]="startHint()"
       [error]="errorFor('start')"
+      [startOpen]="copying()"
       (valueChange)="start.set($event)"
     />
     @if (onceOnCredit()) {
@@ -119,7 +120,7 @@
     (valueChange)="category.set($event)"
   />
 
-  @if (plan.count() === 1) {
+  @if (!once()) {
     <app-group-field [value]="group()" (valueChange)="group.set($event)" />
   }
 

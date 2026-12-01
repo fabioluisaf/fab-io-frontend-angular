@@ -37,6 +37,26 @@ describe('MonthStrip', () => {
     ]);
   });
 
+  it('should draw bars from zero, relative to the largest month, only when given', async () => {
+    expect(element.querySelector('.bar')).toBeNull();
+
+    fixture.componentRef.setInput(
+      'bars',
+      new Map([
+        ['2026-11', { amount: 50, description: 'R$ 50,00' }],
+        ['2026-12', { amount: 200, description: 'R$ 200,00' }],
+        ['2027-01', { amount: -10, description: '-R$ 10,00' }],
+      ]),
+    );
+    await fixture.whenStable();
+
+    expect(
+      [...element.querySelectorAll<HTMLElement>('.bar')].map(({ style }) => style.blockSize),
+    ).toEqual(['25%', '100%', '0%']);
+    expect(months().map(({ title }) => title)).toEqual(['R$ 50,00', 'R$ 200,00', '-R$ 10,00']);
+    expect(months()[1].getAttribute('aria-label')).toBe('dezembro de 2026');
+  });
+
   it('should mark the selected month and report the month the user picks', async () => {
     const picked: string[] = [];
     fixture.componentInstance.monthSelected.subscribe((key) => picked.push(key));

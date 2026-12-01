@@ -12,7 +12,7 @@
   </div>
   <p class="summary-total">{{ current.total | currency }}</p>
   <p class="summary-planned">
-    de {{ estimated() ? '~' : '' }}{{ current.total + plannedTotal() | currency }} planejados
+    de {{ plan().estimated ? '~' : '' }}{{ plan().total | currency }} planejados
   </p>
   <dl class="summary-dates">
     <div>

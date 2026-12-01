@@ -9,6 +9,7 @@ interface InvoiceDto {
   dataFechamento: string;
   dataVencimento: string;
   valorTotal: number;
+  valorPlanejado?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +28,7 @@ export class InvoicesApi {
             closingDate: dto.dataFechamento,
             dueDate: dto.dataVencimento,
             total: dto.valorTotal,
+            planned: dto.valorPlanejado ?? 0,
           })),
         ),
       );

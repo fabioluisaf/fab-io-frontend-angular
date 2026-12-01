@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.action-icon {
+  --action-icon-size: 1.375rem;
+}

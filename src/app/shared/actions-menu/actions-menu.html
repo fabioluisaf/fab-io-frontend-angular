@@ -16,38 +16,15 @@
   [style.position-anchor]="anchorName"
   (toggle)="onToggle($event)"
 >
-  <button type="button" class="menu-item" (click)="requestEdit(menu)">
-    <svg lucidePencil aria-hidden="true"></svg>
-    Editar
-  </button>
-  @if (copyable()) {
-    <button type="button" class="menu-item" (click)="requestCopy(menu)">
-      <svg lucideCopy aria-hidden="true"></svg>
-      Copiar
-    </button>
-  }
-  @if (realizable()) {
-    <button type="button" class="menu-item" (click)="requestRealize(menu)">
-      <svg lucideCircleCheck aria-hidden="true"></svg>
-      {{ realizeLabel() }}
-    </button>
-  }
-  @if (linkable()) {
-    <button type="button" class="menu-item" (click)="requestLink(menu)">
-      <svg lucideLink aria-hidden="true"></svg>
-      Já lancei
-    </button>
-  }
-  @if (skippable()) {
-    <button type="button" class="menu-item" (click)="requestSkip(menu)">
-      <svg lucideSkipForward aria-hidden="true"></svg>
-      Pular
-    </button>
-  }
-  @if (deletable()) {
-    <button type="button" class="menu-item danger" (click)="requestDelete(menu)">
-      <svg lucideTrash aria-hidden="true"></svg>
-      Excluir
+  @for (action of actions(); track action.id) {
+    <button
+      type="button"
+      class="menu-item"
+      [class.danger]="action.id === 'delete'"
+      (click)="request(action.id, menu)"
+    >
+      <app-action-icon [action]="action.id" />
+      {{ action.label }}
     </button>
   }
 </div>

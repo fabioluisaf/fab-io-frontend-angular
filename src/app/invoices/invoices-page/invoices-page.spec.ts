@@ -36,9 +36,15 @@ describe('InvoicesPage', () => {
     pending = [];
     invoicesByCard = {
       nubank: [
-        { id: 'nov', closingDate: '2026-11-14', dueDate: '2026-11-21', total: 120 },
-        { id: 'dez', closingDate: '2026-12-14', dueDate: '2026-12-21', total: 657.08 },
-        { id: 'jan', closingDate: '2027-01-14', dueDate: '2027-01-21', total: 0 },
+        { id: 'nov', closingDate: '2026-11-14', dueDate: '2026-11-21', total: 120, planned: 0 },
+        {
+          id: 'dez',
+          closingDate: '2026-12-14',
+          dueDate: '2026-12-21',
+          total: 657.08,
+          planned: 300,
+        },
+        { id: 'jan', closingDate: '2027-01-14', dueDate: '2027-01-21', total: 0, planned: 0 },
       ],
       caixa: [],
     };
@@ -194,6 +200,32 @@ describe('InvoicesPage', () => {
     expect(text('.entries-name')).toEqual(['Recorrentes']);
     expect(text('.filtered-total')[0]).toMatch(/R\$ 0,00 de R\$ 80,00 planejados/);
     expect(element.textContent).not.toContain('Nenhum gasto encontrado.');
+  });
+
+  it('should draw each month with the same planned total as its invoice', async () => {
+    pending = [
+      { recurringId: 'patins', date: '2026-11-25', automatic: false },
+      { recurringId: 'outro', date: '2026-11-25', automatic: false },
+      { recurringId: 'patins', date: '2026-12-14', automatic: false },
+    ];
+    const listPending = vi.spyOn(TestBed.inject(RecurringApi), 'listPending');
+    const { fixture, element } = await render();
+    await fixture.whenStable();
+
+    const months = [...element.querySelectorAll<HTMLElement>('app-month-strip .month')];
+    expect(months.map(({ title }) => title.replace(/\s/g, ' '))).toEqual([
+      'R$ 120,00 planejados',
+      '~R$ 997,08 planejados',
+      '~R$ 40,00 planejados',
+    ]);
+    const sizes = months.map((month) =>
+      Number.parseFloat(month.querySelector<HTMLElement>('.bar')!.style.blockSize),
+    );
+    expect(sizes[0]).toBeCloseTo((120 / 997.08) * 100, 2);
+    expect(sizes[1]).toBe(100);
+    expect(sizes[2]).toBeCloseTo((40 / 997.08) * 100, 2);
+    expect(element.querySelector('.summary-planned')?.textContent).toMatch(/~R\$\s997,08/);
+    expect(listPending).toHaveBeenCalledExactlyOnceWith('2026-10-14', '2027-01-13');
   });
 
   it('should show an invoice that only has recurring ones', async () => {

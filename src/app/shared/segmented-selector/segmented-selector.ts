@@ -18,6 +18,7 @@ import { uniqueId } from '../unique-id';
 export interface SelectorOption<T extends string = string> {
   value: T;
   label: string;
+  count?: number;
   link?: string;
   exact?: boolean;
 }

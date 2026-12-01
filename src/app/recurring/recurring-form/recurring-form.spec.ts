@@ -117,7 +117,7 @@ describe('RecurringForm', () => {
     await type('.amount-input', '25000');
     await type('input[placeholder="Ex.: Internet"]', '1Password');
     await type('input[placeholder="Ex.: Casa"]', 'Casa');
-    await type('input[placeholder="Ex.: Assinaturas"]', ' Assinaturas ');
+    expect(element.querySelector('app-group-field')).toBeNull();
     await submit();
 
     expect(create).not.toHaveBeenCalled();
@@ -127,7 +127,7 @@ describe('RecurringForm', () => {
       category: 'Casa',
       paymentMethodId: 'credito',
       description: null,
-      group: 'Assinaturas',
+      group: null,
       date: '2026-11-30',
       realized: false,
       installments: 1,
@@ -207,7 +207,7 @@ describe('RecurringForm', () => {
     await choose('Mensal');
     expect(element.querySelector('app-installments-field')).toBeNull();
     expect(element.querySelector('app-invoice-month-field')).toBeNull();
-    expect(element.querySelector('app-group-field')).not.toBeNull();
+    await type('input[placeholder="Ex.: Assinaturas"]', 'Casa');
     expect(element.querySelectorAll('.method')).toHaveLength(2);
 
     await click('.method input[value="pix"]');
@@ -218,7 +218,12 @@ describe('RecurringForm', () => {
 
     await submit();
     expect(createExpense).toHaveBeenCalledWith(
-      expect.objectContaining({ paymentMethodId: 'pix', installments: 1, invoicePeriod: null }),
+      expect.objectContaining({
+        paymentMethodId: 'pix',
+        installments: 1,
+        invoicePeriod: null,
+        group: null,
+      }),
     );
   });
 
@@ -241,6 +246,57 @@ describe('RecurringForm', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ frequency: 'SEMANAL', weekdays: ['QUARTA', 'SABADO'] }),
     );
+  });
+
+  it('should copy a recurring as a new one, asking for the date with the calendar open', async () => {
+    fixture.componentRef.setInput(
+      'copyOf',
+      buildRecurring({
+        name: 'Roller Jam',
+        amount: 40,
+        estimated: true,
+        automatic: false,
+        description: 'Entrada',
+        group: 'Patins',
+        frequency: 'SEMANAL',
+        interval: 2,
+        weekdays: ['QUARTA', 'SABADO'],
+        start: '2026-11-04',
+        end: '2026-12-31',
+      }),
+    );
+    await fixture.whenStable();
+    expect(element.querySelector('app-date-field .trigger')?.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+
+    await submit();
+    expect(create).not.toHaveBeenCalled();
+    expect(element.querySelector('app-date-field .field-error')?.textContent).toBe(
+      'Informe a data.',
+    );
+
+    [...element.querySelectorAll<HTMLButtonElement>('.shortcuts .chip')]
+      .find((chip) => chip.textContent?.trim() === 'Hoje')!
+      .click();
+    await submit();
+
+    expect(update).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledWith({
+      name: 'Roller Jam',
+      amount: 40,
+      estimated: true,
+      category: 'Casa',
+      paymentMethodId: 'pix',
+      description: 'Entrada',
+      frequency: 'SEMANAL',
+      interval: 2,
+      weekdays: ['QUARTA', 'SABADO'],
+      start: '2026-11-30',
+      end: null,
+      automatic: false,
+      group: 'Patins',
+    });
   });
 
   it('should start over when only the weekdays change', async () => {

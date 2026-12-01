@@ -1,0 +1,54 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { DataChanges } from '../core/data-changes';
+import { joinPending, needsAttention } from '../recurring/recurring';
+import { RecurringApi } from '../recurring/recurring-api';
+import { RecurringStore } from '../recurring/recurring-store';
+import { addMonths, todayIsoDate } from '../shared/iso-date';
+import { lateLabel } from '../shared/late-label';
+import { lastLoadedValue } from '../shared/resource-value';
+import { PlannedStore } from './planned-store';
+
+const YEARS_OF_PENDING = 9;
+
+export function firstPendingDate(today: string): string {
+  return `${addMonths(today.slice(0, 7), -12 * YEARS_OF_PENDING)}-01`;
+}
+
+@Injectable({ providedIn: 'root' })
+export class PlanningAttention {
+  private readonly api = inject(RecurringApi);
+  private readonly dataChanges = inject(DataChanges);
+  private readonly recurringStore = inject(RecurringStore);
+  private readonly plannedStore = inject(PlannedStore);
+
+  private readonly request = computed(() => ({
+    recurring: this.dataChanges.recurring(),
+    expenses: this.dataChanges.expenses(),
+    today: todayIsoDate(),
+  }));
+  private readonly pending = rxResource({
+    params: () => this.request(),
+    stream: ({ params: { today } }) => this.api.listPending(firstPendingDate(today), today),
+  });
+  private readonly shownPending = lastLoadedValue(this.pending);
+
+  readonly failed = computed(() => this.pending.status() === 'error');
+  readonly occurrences = computed(() =>
+    joinPending(this.recurringStore.recurring(), this.shownPending() ?? []).filter((occurrence) =>
+      needsAttention(occurrence, this.request().today),
+    ),
+  );
+  readonly recurringCount = computed(() => this.occurrences().length);
+  readonly onceCount = computed(
+    () =>
+      this.plannedStore
+        .expenses()
+        .filter(({ date }) => date && lateLabel(date, this.request().today)).length,
+  );
+  readonly total = computed(() => this.recurringCount() + this.onceCount());
+
+  reload(): void {
+    this.pending.reload();
+  }
+}

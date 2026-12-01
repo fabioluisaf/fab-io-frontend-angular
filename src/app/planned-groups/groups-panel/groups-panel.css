@@ -48,6 +48,7 @@
 
 .group-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   margin: 0;
   padding: 0;

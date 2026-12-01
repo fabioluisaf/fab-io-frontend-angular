@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, NgOptimizedImage } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,31 +9,33 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideTrendingUp, LucideZap } from '@lucide/angular';
+import { LucideTrendingUp } from '@lucide/angular';
 import { Observable } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
+import {
+  AUTOMATIC_TAG,
+  EntryCard,
+  EntryTag,
+  paymentTag,
+} from '../../expenses/entry-card/entry-card';
 import { Expense } from '../../expenses/expense';
-import { PAYMENT_TYPE_LABELS, paymentColorOf } from '../../payment-methods/payment-type';
-import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
+import {
+  ActionId,
+  COPY_ACTION,
+  DELETE_ACTION,
+  EDIT_ACTION,
+  StartActions,
+} from '../../shared/actions-menu/item-action';
 import { ExpenseLinkPicker } from '../expense-link-picker/expense-link-picker';
 import { describeSchedule, Recurring } from '../recurring';
 import { RecurringApi } from '../recurring-api';
 
 @Component({
   selector: 'app-recurring-card',
-  imports: [
-    ActionsMenu,
-    CurrencyPipe,
-    DatePipe,
-    ExpenseLinkPicker,
-    LucideTrendingUp,
-    LucideZap,
-    NgOptimizedImage,
-  ],
+  imports: [CurrencyPipe, DatePipe, EntryCard, ExpenseLinkPicker, LucideTrendingUp],
   templateUrl: './recurring-card.html',
-  styleUrls: ['../../expenses/expense-card/card-surface.css', './recurring-card.css'],
+  styleUrl: './recurring-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'planned' },
 })
 export class RecurringCard {
   private readonly api = inject(RecurringApi);
@@ -41,13 +43,20 @@ export class RecurringCard {
 
   readonly recurring = input.required<Recurring>();
   readonly editRequested = output<void>();
+  readonly copyRequested = output<void>();
   readonly deleteRequested = output<void>();
 
-  protected readonly schedule = computed(() => describeSchedule(this.recurring()));
-  protected readonly paymentLabel = computed(
-    () => PAYMENT_TYPE_LABELS[this.recurring().paymentType],
-  );
-  protected readonly paymentColor = computed(() => paymentColorOf(this.recurring().paymentType));
+  protected readonly startActions: StartActions = [EDIT_ACTION, COPY_ACTION];
+  protected readonly endAction = DELETE_ACTION;
+  protected readonly tags = computed<EntryTag[]>(() => {
+    const recurring = this.recurring();
+    return [
+      { label: describeSchedule(recurring) },
+      { label: recurring.category },
+      paymentTag(recurring),
+      ...(recurring.automatic ? [AUTOMATIC_TAG] : []),
+    ];
+  });
   private readonly historyOpen = signal(false);
   protected readonly linking = signal(false);
   protected readonly running = signal(false);
@@ -60,6 +69,17 @@ export class RecurringCard {
         : undefined,
     stream: ({ params }) => this.api.listResolved(params.id),
   });
+
+  protected request(action: ActionId): void {
+    switch (action) {
+      case 'edit':
+        return this.editRequested.emit();
+      case 'copy':
+        return this.copyRequested.emit();
+      case 'delete':
+        return this.deleteRequested.emit();
+    }
+  }
 
   protected toggleHistory(event: Event): void {
     this.historyOpen.set((event.target as HTMLDetailsElement).open);

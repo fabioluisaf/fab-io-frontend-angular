@@ -12,7 +12,16 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideArrowLeft, LucideListPlus, LucidePlus, LucideRepeat } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
+import { ActionSwipe } from '../../shared/action-swipe/action-swipe';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
+import {
+  ActionId,
+  APPLY_ACTION,
+  DELETE_ACTION,
+  EDIT_ACTION,
+  REPEAT_ACTION,
+  StartActions,
+} from '../../shared/actions-menu/item-action';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ApplyGroupForm } from '../apply-group-form/apply-group-form';
 import { ConvertGroupForm } from '../convert-group-form/convert-group-form';
@@ -31,6 +40,7 @@ type PanelView =
   selector: 'app-groups-panel',
   imports: [
     ActionsMenu,
+    ActionSwipe,
     ApplyGroupForm,
     ConfirmDialog,
     ConvertGroupForm,
@@ -52,6 +62,10 @@ export class GroupsPanel {
 
   readonly applied = output<void>();
   readonly converted = output<void>();
+
+  protected readonly startActions: StartActions = [APPLY_ACTION, REPEAT_ACTION, EDIT_ACTION];
+  protected readonly endAction = DELETE_ACTION;
+  protected readonly menuActions = [...this.startActions, this.endAction];
 
   protected readonly groups = rxResource({
     params: () => this.dataChanges.plannedGroups(),
@@ -77,6 +91,19 @@ export class GroupsPanel {
     const view = this.view();
     return 'group' in view ? [view.group] : [];
   });
+
+  protected request(action: ActionId, group: PlannedGroup): void {
+    switch (action) {
+      case 'apply':
+        return this.show({ kind: 'apply', group });
+      case 'repeat':
+        return this.show({ kind: 'convert', group });
+      case 'edit':
+        return this.show({ kind: 'edit', group });
+      case 'delete':
+        return this.confirmDelete(group);
+    }
+  }
 
   protected show(view: PanelView): void {
     this.view.set(view);

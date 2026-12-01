@@ -78,6 +78,20 @@
   white-space: nowrap;
 }
 
+.option-count {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-inline-size: 1.125rem;
+  margin-inline-start: -0.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--color-warning);
+  color: #18151f;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+}
+
 .option.active {
   color: var(--color-primary);
 }

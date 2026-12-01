@@ -18,7 +18,8 @@
 
 .costs {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
   margin: 0;
 }
 
@@ -100,20 +101,6 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-.once-total,
-.item-label {
-  color: var(--color-text-muted);
-  font-size: calc(0.8125rem * var(--font-scale));
-}
-
-.item-label {
-  margin: 0.75rem 0 0.5rem;
-}
-
-li > .item-label {
-  margin-block-start: 0;
-}
-
 .section > .section-summary + .list {
   margin-block-start: 0.5rem;
 }
@@ -171,4 +158,15 @@ li > .item-label {
 
 .suggestion-details {
   font-size: calc(0.8125rem * var(--font-scale));
+}
+
+.views {
+  container: planned-views / inline-size;
+  font-size: calc(1rem * var(--font-scale));
+}
+
+@container planned-views (inline-size < 28em) {
+  .view-icon {
+    display: none;
+  }
 }

@@ -24,16 +24,24 @@
 
 @if (entries().length > 0 || groups().length > 0) {
   <app-segmented-selector
+    class="views"
     label="Organizar planejados"
-    [options]="views"
+    scrollable
+    [options]="views()"
     [value]="view()"
     (valueChange)="changeView($event)"
   >
     <ng-template let-option>
-      @if (option.value === 'date') {
-        <svg lucideCalendarDays aria-hidden="true"></svg>
-      } @else {
-        <svg lucideLayers aria-hidden="true"></svg>
+      @switch (option.value) {
+        @case ('date') {
+          <svg lucideCalendarDays class="view-icon" aria-hidden="true"></svg>
+        }
+        @case ('recurring') {
+          <svg lucideRepeat class="view-icon" aria-hidden="true"></svg>
+        }
+        @case ('once') {
+          <svg lucideCalendar1 class="view-icon" aria-hidden="true"></svg>
+        }
       }
     </ng-template>
   </app-segmented-selector>
@@ -51,11 +59,14 @@
     (realizeRequested)="confirmations.realize($event)"
     (deleteRequested)="confirmations.delete($event)"
   />
-  @if (entries().length > 0) {
-    <p class="field-hint">
-      Cada gasto aparece no mês da própria data. Na Previsão, o crédito entra no mês em que a fatura
-      vence.
-    </p>
+} @else if (view() === 'once') {
+  <app-planned-list
+    [entries]="onceEntries()"
+    (realizeRequested)="confirmations.realize($event)"
+    (deleteRequested)="confirmations.delete($event)"
+  />
+  @if (loaded() && onceEntries().length === 0 && entries().length + groups().length > 0) {
+    <p class="status">Nenhum gasto planejado para acontecer uma vez só.</p>
   }
 } @else {
   @if (pending().length > 0) {
@@ -93,16 +104,13 @@
         <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
         <h3 class="section-title">
           {{ group.title }}
-          <span class="count">{{ group.count }}</span>
+          <span class="count">{{ group.recurring.length }}</span>
         </h3>
-        <span class="section-total">
-          @if (group.monthly !== 0) {
-            <strong>{{ group.estimated ? '~' : '' }}{{ group.monthly | currency }}/mês</strong>
-          }
-          @if (group.once !== 0) {
-            <span class="once-total">{{ group.once | currency }} uma vez</span>
-          }
-        </span>
+        @if (group.monthly !== 0) {
+          <strong class="section-total">
+            {{ group.estimated ? '~' : '' }}{{ group.monthly | currency }}/mês
+          </strong>
+        }
       </summary>
       @if (openSections().has(group.id)) {
         <ul class="list" role="list">
@@ -111,19 +119,8 @@
               <app-recurring-card
                 [recurring]="recurring"
                 (editRequested)="editRequests.editRecurring(recurring)"
+                (copyRequested)="editRequests.copyRecurring(recurring)"
                 (deleteRequested)="confirmDelete(recurring)"
-              />
-            </li>
-          }
-          @for (expense of group.expenses; track expense.id) {
-            <li>
-              <p class="item-label">{{ onceLabel(expense) }}</p>
-              <app-expense-card
-                [expense]="expense"
-                (editRequested)="editRequests.editExpense(expense)"
-                (copyRequested)="editRequests.copyExpense(expense)"
-                (realizeRequested)="confirmations.realize(expense)"
-                (deleteRequested)="confirmations.delete(expense)"
               />
             </li>
           }
@@ -131,9 +128,19 @@
       }
     </details>
   }
+  @if (loaded() && groups().length === 0 && entries().length > 0) {
+    <p class="status">Nenhum recorrente cadastrado.</p>
+  }
 }
 
-@if (suggestions().length > 0) {
+@if (view() !== 'recurring' && shownEntries().length > 0) {
+  <p class="field-hint">
+    Cada gasto aparece no mês da própria data. Na Previsão, o crédito entra no mês em que a fatura
+    vence.
+  </p>
+}
+
+@if (view() !== 'once' && suggestions().length > 0) {
   <section class="group" aria-labelledby="recorrentes-sugestoes">
     <h3 class="group-title" id="recorrentes-sugestoes">
       <svg lucideSparkles aria-hidden="true"></svg>

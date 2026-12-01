@@ -1,0 +1,9 @@
+:host {
+  display: grid;
+  flex-shrink: 0;
+}
+
+svg {
+  inline-size: var(--action-icon-size, 1rem);
+  block-size: var(--action-icon-size, 1rem);
+}

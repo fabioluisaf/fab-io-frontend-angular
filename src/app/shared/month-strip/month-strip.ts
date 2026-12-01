@@ -19,6 +19,11 @@ import { HorizontalWheelScroll } from '../horizontal-wheel-scroll';
 import { parseIsoDate } from '../iso-date';
 import { prefersReducedMotion } from '../reduced-motion';
 
+export interface MonthBar {
+  amount: number;
+  description: string;
+}
+
 interface MonthOption {
   key: string;
   label: string;
@@ -58,8 +63,12 @@ export class MonthStrip {
   readonly label = input('Meses');
   readonly months = input.required<readonly string[]>();
   readonly selected = input.required<string>();
+  readonly bars = input<ReadonlyMap<string, MonthBar> | null>(null);
   readonly monthSelected = output<string>();
 
+  private readonly largestBar = computed(() =>
+    Math.max(0, ...[...(this.bars()?.values() ?? [])].map(({ amount }) => amount)),
+  );
   protected readonly years = computed(() => {
     const groups: YearGroup[] = [];
     for (const key of this.months()) {
@@ -105,6 +114,11 @@ export class MonthStrip {
       observer.observe(this.scroller().nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  protected barSize(key: string): number {
+    const amount = this.bars()?.get(key)?.amount ?? 0;
+    return amount > 0 ? (amount / this.largestBar()) * 100 : 0;
   }
 
   protected updateScrollEdges(): void {

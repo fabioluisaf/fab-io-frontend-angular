@@ -1,0 +1,24 @@
+@let main = mainAction();
+@let end = endAction();
+<app-swipe-actions
+  [startLabel]="disabled() ? null : (main.shortLabel ?? main.label)"
+  [endLabel]="disabled() ? null : (end.shortLabel ?? end.label)"
+  [style.--swipe-start-color]="colors[main.id]"
+  [style.--swipe-end-color]="colors[end.id]"
+  (startTriggered)="actionRequested.emit(main.id)"
+  (endTriggered)="actionRequested.emit(end.id)"
+>
+  <app-action-icon swipeStartIcon class="action-icon" [action]="main.id" />
+  <app-action-icon swipeEndIcon class="action-icon" [action]="end.id" />
+  @for (action of extraActions(); track action.id) {
+    <button
+      appSwipeAction
+      [label]="action.shortLabel ?? action.label"
+      [color]="colors[action.id]"
+      (click)="actionRequested.emit(action.id)"
+    >
+      <app-action-icon class="action-icon" [action]="action.id" />
+    </button>
+  }
+  <ng-content />
+</app-swipe-actions>

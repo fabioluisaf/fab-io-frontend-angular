@@ -21,9 +21,6 @@ export class RecurringStore {
   readonly loaded = computed(() => this.shown() !== undefined);
   readonly failed = computed(() => this.resource.status() === 'error');
   readonly recurring = computed(() => this.shown() ?? []);
-  readonly pendingCount = computed(() =>
-    this.recurring().reduce((count, { pending }) => count + pending, 0),
-  );
 
   reload(): void {
     this.resource.reload();

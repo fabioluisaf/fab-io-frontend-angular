@@ -45,7 +45,6 @@ describe('PlannedPanel', () => {
     date: '2999-12-05',
     description: 'Entrada',
     realized: false,
-    group: 'Casa',
   });
   const undated = buildExpense({
     id: 'senha',
@@ -121,7 +120,7 @@ describe('PlannedPanel', () => {
     ]);
     expect(element.querySelectorAll('.day-label')).toHaveLength(3);
     expect(text('app-planned-list .name')).toEqual(['Luz', 'Internet', 'Roller Jam', '1Password']);
-    expect(text('app-planned-list .status')[0]).toMatch(/^Atrasado \d+ dias$/);
+    expect(text('app-planned-list .tag.warning')[0]).toMatch(/^Atrasado \d+ dias$/);
     expect(element.textContent).toContain('Fibra');
   });
 
@@ -136,10 +135,50 @@ describe('PlannedPanel', () => {
     expect(realize).toHaveBeenCalledWith(skates, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
   });
 
-  it('should group both kinds by name with their totals and remember the view', async () => {
+  it('should list only what happens once in its own view', async () => {
+    const panel = await render();
+    expect(panel.text('app-segmented-selector .option')).toEqual([
+      'Por data 1 para resolver',
+      'Recorrentes 1 para resolver',
+      'Uma vez',
+    ]);
+    await chooseView(panel, 'once');
+
+    expect(panel.text('app-planned-list .name')).toEqual(['Roller Jam', '1Password']);
+    expect(panel.text('.month-label')).toEqual(['Dezembro de 2999 R$ 310,00']);
+    expect(panel.element.querySelector('app-pending-occurrence-card')).toBeNull();
+    expect(panel.element.querySelector('.suggestion')).toBeNull();
+    expect((await render()).text('app-planned-list .name')).toEqual(['Roller Jam', '1Password']);
+  });
+
+  it('should count the late planned expenses without listing them with the recurring ones', async () => {
+    vi.spyOn(TestBed.inject(ExpensesApi), 'listPlanned').mockReturnValue(
+      of([{ ...skates, date: '2020-11-12' }, undated]),
+    );
+    const panel = await render();
+    expect(panel.text('app-segmented-selector .option')).toEqual([
+      'Por data 2 para resolver',
+      'Recorrentes 1 para resolver',
+      'Uma vez 1 para resolver',
+    ]);
+
+    await chooseView(panel, 'recurring');
+    expect(panel.text('.section.attention .section-summary')).toEqual([
+      'Precisa de você 1 ~R$ 180,00',
+    ]);
+  });
+
+  it('should open the recurring view for who had chosen to see by group', async () => {
+    localStorage.setItem('visao-dos-planejados', 'group');
+    const { text } = await render();
+
+    expect(text('.section-summary')).toHaveLength(3);
+  });
+
+  it('should group the recurring ones by name with their totals and remember the view', async () => {
     const panel = await render();
     const { text } = panel;
-    await chooseView(panel, 'group');
+    await chooseView(panel, 'recurring');
 
     const selector = panel.element.querySelector('app-segmented-selector')!;
     const attention = panel.element.querySelector('.section.attention')!;
@@ -159,18 +198,15 @@ describe('PlannedPanel', () => {
     expect(text('app-pending-occurrence-card .tag')).toContain('10/11/2020');
     expect(text('.section-summary')).toEqual([
       'Precisa de você 1 ~R$ 180,00',
-      'Casa 2R$ 100,00/mêsR$ 60,00 uma vez',
-      'Sem grupo 3~R$ 280,00/mêsR$ 250,00 uma vez',
+      'Casa 1 R$ 100,00/mês',
+      'Sem grupo 2 ~R$ 280,00/mês',
     ]);
     expect(text('app-recurring-card .description')).toEqual(['Fibra']);
-    expect(text('.item-label')).toEqual([
-      'Uma vez · 05/12/2999',
-      'Uma vez · sem data, fatura de 12/2999',
-    ]);
+    expect(panel.element.querySelector('app-expense-card')).toBeNull();
     expect(text('.increase')).toEqual(['Subiu de R$ 90,00 para R$ 100,00 em 05/11/2026']);
 
     await chooseView(panel, 'date');
-    await chooseView(panel, 'group');
+    await chooseView(panel, 'recurring');
     expect(panel.element.querySelectorAll('.section')).toHaveLength(3);
     expect(panel.element.querySelectorAll('.section[open], .section .list')).toHaveLength(0);
 

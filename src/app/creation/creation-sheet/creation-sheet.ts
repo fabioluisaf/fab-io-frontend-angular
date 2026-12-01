@@ -35,6 +35,7 @@ const EDIT_TITLES: Readonly<Record<EditRequest['kind'], string>> = {
   expense: 'Editar gasto',
   'copy-expense': 'Copiar gasto',
   recurring: 'Editar recorrente',
+  'copy-recurring': 'Copiar recorrente',
   'new-recurring': 'Planejar gasto',
 };
 

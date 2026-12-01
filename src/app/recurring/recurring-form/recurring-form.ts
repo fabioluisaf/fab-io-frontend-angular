@@ -77,6 +77,7 @@ export class RecurringForm {
   private readonly today = todayIsoDate();
 
   readonly recurring = input<Recurring | null>(null);
+  readonly copyOf = input<Recurring | null>(null);
   readonly suggestion = input<RecurringSuggestion | null>(null);
   readonly saved = output<void>();
 
@@ -91,33 +92,35 @@ export class RecurringForm {
   protected readonly methodsFailed = computed(() => this.methods.status() === 'error');
   protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
 
-  private readonly source = computed(() => this.recurring() ?? this.suggestion());
+  private readonly original = computed(() => this.recurring() ?? this.copyOf());
+  private readonly source = computed(() => this.original() ?? this.suggestion());
   protected readonly editing = computed(() => this.recurring() !== null);
+  protected readonly copying = computed(() => !this.editing() && this.copyOf() !== null);
   protected readonly cents = linkedSignal(() => toCents(this.source()?.amount ?? 0));
   protected readonly amountKind = linkedSignal<AmountKind>(() =>
     this.source()?.estimated ? 'estimated' : 'fixed',
   );
   protected readonly name = linkedSignal(() => this.source()?.name ?? '');
   protected readonly category = linkedSignal(() => this.source()?.category ?? '');
-  protected readonly description = linkedSignal(() => this.recurring()?.description ?? '');
-  protected readonly group = linkedSignal(() => this.recurring()?.group ?? '');
+  protected readonly description = linkedSignal(() => this.original()?.description ?? '');
+  protected readonly group = linkedSignal(() => this.original()?.group ?? '');
   protected readonly repetition = linkedSignal<Repetition>(
     () => this.source()?.frequency ?? 'UMA_VEZ',
   );
-  protected readonly interval = linkedSignal(() => this.recurring()?.interval ?? 1);
-  private readonly initialStart = computed(
-    () => this.source()?.nextDate ?? this.recurring()?.start ?? this.today,
+  protected readonly interval = linkedSignal(() => this.original()?.interval ?? 1);
+  private readonly initialStart = computed(() =>
+    this.copying() ? '' : (this.source()?.nextDate ?? this.recurring()?.start ?? this.today),
   );
   protected readonly start = linkedSignal(() => this.initialStart());
   private readonly pickedWeekdays = linkedSignal<readonly Weekday[]>(
-    () => this.recurring()?.weekdays ?? [],
+    () => this.original()?.weekdays ?? [],
   );
   protected readonly weekdays = computed<readonly Weekday[]>(() => {
     const picked = this.pickedWeekdays();
     return picked.length > 0 ? picked : [weekdayOf(this.start() || this.today)];
   });
   protected readonly end = linkedSignal(() => this.recurring()?.end ?? '');
-  protected readonly automatic = linkedSignal(() => this.recurring()?.automatic ?? true);
+  protected readonly automatic = linkedSignal(() => this.original()?.automatic ?? true);
   protected readonly methodId = linkedSignal<
     { methods: PaymentMethod[]; preferred: string | undefined },
     string | null
@@ -218,7 +221,7 @@ export class RecurringForm {
       category: this.category().trim(),
       paymentMethodId,
       description: this.description().trim() || null,
-      group: this.group().trim() || null,
+      group: this.once() ? null : this.group().trim() || null,
     };
     const repetition = this.repetition();
     if (repetition === 'UMA_VEZ') {

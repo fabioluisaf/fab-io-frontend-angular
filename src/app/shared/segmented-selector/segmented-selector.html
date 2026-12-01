@@ -63,6 +63,11 @@
         [ngTemplateOutletContext]="{ $implicit: option }"
       />
       <span class="option-label">{{ option.label }}</span>
+      @if (option.count) {
+        <span class="option-count">
+          {{ option.count }}<span class="visually-hidden"> para resolver</span>
+        </span>
+      }
     </label>
   }
 </ng-template>

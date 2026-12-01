@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DataChanges } from '../core/data-changes';
-import { totalAmount } from '../expenses/expense';
 import { ExpensesApi } from '../expenses/expenses-api';
 import { PaymentMethodsApi } from '../payment-methods/payment-methods-api';
 import { daysBetween, todayIsoDate } from '../shared/iso-date';
@@ -77,12 +76,16 @@ export class OpenInvoice {
   );
   private readonly occurrences = invoiceOccurrences(
     () => this.selection.card(),
+    () => {
+      const invoice = this.invoice();
+      return invoice ? [invoice] : [];
+    },
     () => this.invoice(),
   );
-  readonly plannedTotal = computed(
-    () => totalAmount(this.shownEntries()?.planned ?? []) + this.occurrences.total(),
-  );
-  readonly plannedEstimated = this.occurrences.estimated;
+  readonly plan = computed(() => {
+    const invoice = this.invoice();
+    return invoice ? this.occurrences.planOf(invoice) : { total: 0, estimated: false };
+  });
   readonly recent = computed(() =>
     [...(this.shownEntries()?.realized ?? [])]
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))

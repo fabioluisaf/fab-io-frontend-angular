@@ -1,10 +1,11 @@
-import { NgOptimizedImage } from '@angular/common';
+import { formatCurrency, NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   linkedSignal,
+  LOCALE_ID,
   signal,
   viewChild,
 } from '@angular/core';
@@ -13,7 +14,6 @@ import { LucideSearch } from '@lucide/angular';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
 import { CategoryChips } from '../../expenses/category-chips/category-chips';
-import { totalAmount } from '../../expenses/expense';
 import {
   categoriesOf,
   entryTotals,
@@ -34,7 +34,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { lastLoadedValue, valueOr } from '../../shared/resource-value';
 import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
-import { MonthStrip } from '../../shared/month-strip/month-strip';
+import { MonthBar, MonthStrip } from '../../shared/month-strip/month-strip';
 import { cardSelection } from '../card-selection';
 import { currentInvoice, Invoice } from '../invoice';
 import { invoiceOccurrences } from '../invoice-occurrences';
@@ -72,6 +72,7 @@ export class InvoicesPage {
   private readonly invoicesApi = inject(InvoicesApi);
   private readonly expensesApi = inject(ExpensesApi);
   private readonly dataChanges = inject(DataChanges);
+  private readonly locale = inject(LOCALE_ID);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
   protected readonly confirmations = expenseConfirmations(this.confirmDialog);
 
@@ -146,9 +147,19 @@ export class InvoicesPage {
   protected readonly entriesStale = computed(() => this.entries.isLoading());
   protected readonly realized = computed(() => this.shownEntries()?.realized ?? []);
   protected readonly planned = computed(() => this.shownEntries()?.planned ?? []);
-  protected readonly occurrences = invoiceOccurrences(this.card, this.invoice);
-  protected readonly plannedTotal = computed(
-    () => totalAmount(this.planned()) + this.occurrences.total(),
+  protected readonly occurrences = invoiceOccurrences(this.card, this.invoiceList, this.invoice);
+  protected readonly monthBars = computed(
+    () =>
+      new Map<string, MonthBar>(
+        this.invoiceList().map((invoice) => {
+          const { total, estimated } = this.occurrences.planOf(invoice);
+          const amount = formatCurrency(total, this.locale, 'R$', 'BRL');
+          return [
+            invoice.dueDate.slice(0, 7),
+            { amount: total, description: `${estimated ? '~' : ''}${amount} planejados` },
+          ];
+        }),
+      ),
   );
 
   protected readonly allEntries = computed(() => [...this.realized(), ...this.planned()]);

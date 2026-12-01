@@ -1,134 +1,51 @@
 @let item = expense();
-<app-swipe-actions
-  startLabel="Editar"
-  endLabel="Excluir"
-  (startTriggered)="editRequested.emit()"
-  (endTriggered)="deleteRequested.emit()"
+<app-entry-card
+  actionsLabel="Ações do gasto"
+  [entry]="item"
+  [amount]="amount()"
+  [tags]="tags()"
+  [nameSuffix]="nameSuffix()"
+  [amountSuffix]="amountSuffix()"
+  [planned]="!item.realized"
+  [attention]="late() !== null"
+  [detailsId]="item.installment ? detailsId : null"
+  [startActions]="startActions()"
+  [endAction]="endAction"
+  [selectable]="selectable()"
+  [selected]="selected()"
+  [(expanded)]="expanded"
+  (selectedChange)="selectedChange.emit($event)"
+  (actionRequested)="request($event)"
 >
-  <svg lucidePencil swipeStartIcon class="action-icon" aria-hidden="true"></svg>
-  <svg lucideTrash swipeEndIcon class="action-icon" aria-hidden="true"></svg>
-  <button appSwipeAction label="Copiar" color="var(--color-info)" (click)="copyRequested.emit()">
-    <svg lucideCopy class="action-icon" aria-hidden="true"></svg>
-  </button>
-  @if (!item.realized) {
-    <button
-      appSwipeAction
-      label="Realizar"
-      color="var(--color-success)"
-      (click)="realizeRequested.emit()"
-    >
-      <svg lucideCircleCheck class="action-icon" aria-hidden="true"></svg>
-    </button>
-  }
-  <article
-    class="expense-card"
-    [class.expanded]="expanded()"
-    [style.--institution-color]="item.institution.color"
-    [style.--payment-color]="paymentColor()"
-  >
-    @if (selectable()) {
-      <input
-        type="checkbox"
-        class="select"
-        [checked]="selected()"
-        [attr.aria-label]="'Selecionar ' + item.name"
-        (click)="$event.stopPropagation()"
-        (change)="selectedChange.emit(checkedValue($event))"
-      />
-    }
-    <div class="body">
-      <div class="summary">
-        <div class="heading">
-          <h4 class="name">{{ item.name }}</h4>
-          @if (invoiceView() && item.installment; as installment) {
-            <span class="installment">{{ installment.number }}/{{ installment.count }}</span>
-          }
-        </div>
-        <p class="amount" [class.refund]="isRefund()">
-          <span class="amount-value">{{ amount() | currency }}</span>
-          @if (!invoiceView() && item.installment; as installment) {
-            <span class="installment">em {{ installment.count }}x</span>
-          }
-        </p>
-      </div>
-
-      <ul class="details" role="list">
-        <li class="tag">{{ item.category }}</li>
-        @if (!invoiceView() || showPayment()) {
-          <li class="tag">
-            @if (item.institution.iconUrl; as iconUrl) {
-              <img class="institution-icon" [ngSrc]="iconUrl" width="16" height="16" alt="" />
-            }
-            {{ item.institution.name }} · {{ paymentLabel() }}
-          </li>
-        }
-        @if (item.autoLaunched) {
-          <li class="tag">
-            <svg lucideZap size="14" aria-hidden="true"></svg>
-            Automático
-          </li>
-        }
-      </ul>
-
-      @if (item.description; as description) {
-        <p class="description">{{ description }}</p>
-      }
-
-      @if (expanded() && item.installment) {
-        <section class="installments" [id]="detailsId" aria-label="Parcelas">
-          @if (installmentsLoading()) {
-            <p class="installments-status">Carregando parcelas…</p>
-          } @else if (installmentsFailed()) {
-            <p class="installments-status">Não foi possível carregar as parcelas.</p>
-          } @else {
-            <ol class="installment-list" role="list">
-              @for (part of installments(); track part.number) {
-                <li class="installment-row" [class]="part.status">
-                  <span class="installment-number"
-                    >{{ part.number }}/{{ item.installment.count }}</span
-                  >
-                  <span class="installment-invoice">{{ part.invoiceLabel }}</span>
-                  <span class="installment-amount">{{ part.amount | currency }}</span>
-                  @switch (part.status) {
-                    @case ('paid') {
-                      <svg lucideCircleCheck class="status-icon" aria-hidden="true"></svg>
-                    }
-                    @case ('current') {
-                      <svg lucideCircleDot class="status-icon" aria-hidden="true"></svg>
-                    }
-                    @default {
-                      <svg lucideCircle class="status-icon" aria-hidden="true"></svg>
-                    }
-                  }
-                  <span class="visually-hidden">{{ statusLabels[part.status] }}</span>
-                </li>
+  @if (expanded() && item.installment) {
+    <section cardDetails class="installments" [id]="detailsId" aria-label="Parcelas">
+      @if (installmentsLoading()) {
+        <p class="installments-status">Carregando parcelas…</p>
+      } @else if (installmentsFailed()) {
+        <p class="installments-status">Não foi possível carregar as parcelas.</p>
+      } @else {
+        <ol class="installment-list" role="list">
+          @for (part of installments(); track part.number) {
+            <li class="installment-row" [class]="part.status">
+              <span class="installment-number">{{ part.number }}/{{ item.installment.count }}</span>
+              <span class="installment-invoice">{{ part.invoiceLabel }}</span>
+              <span class="installment-amount">{{ part.amount | currency }}</span>
+              @switch (part.status) {
+                @case ('paid') {
+                  <svg lucideCircleCheck class="status-icon" aria-hidden="true"></svg>
+                }
+                @case ('current') {
+                  <svg lucideCircleDot class="status-icon" aria-hidden="true"></svg>
+                }
+                @default {
+                  <svg lucideCircle class="status-icon" aria-hidden="true"></svg>
+                }
               }
-            </ol>
+              <span class="visually-hidden">{{ statusLabels[part.status] }}</span>
+            </li>
           }
-        </section>
+        </ol>
       }
-
-      @if (expandable()) {
-        <button
-          type="button"
-          class="expand"
-          [attr.aria-expanded]="expanded()"
-          [attr.aria-controls]="expanded() && item.installment ? detailsId : null"
-          [attr.aria-label]="expanded() ? 'Recolher gasto' : 'Expandir gasto'"
-        >
-          <svg lucideChevronDown aria-hidden="true"></svg>
-        </button>
-      }
-    </div>
-    <app-actions-menu
-      class="actions-menu"
-      label="Ações do gasto"
-      copyable
-      [realizable]="!item.realized"
-      (editRequested)="editRequested.emit()"
-      (copyRequested)="copyRequested.emit()"
-      (realizeRequested)="realizeRequested.emit()"
-      (deleteRequested)="deleteRequested.emit()"
-    />
-  </article>
-</app-swipe-actions>
+    </section>
+  }
+</app-entry-card>

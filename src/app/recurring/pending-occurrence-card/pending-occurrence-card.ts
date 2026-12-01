@@ -1,28 +1,44 @@
-import { CurrencyPipe, DatePipe, NgOptimizedImage } from '@angular/common';
+import { formatDate } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  Injector,
   input,
   linkedSignal,
+  LOCALE_ID,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
-import { LucideCircleCheck, LucidePencil, LucideRepeat, LucideZap } from '@lucide/angular';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
+import {
+  AUTOMATIC_TAG,
+  EntryCard,
+  EntryTag,
+  paymentTag,
+  RECURRING_TAG,
+} from '../../expenses/entry-card/entry-card';
 import { Expense } from '../../expenses/expense';
-import { PAYMENT_TYPE_LABELS, paymentColorOf } from '../../payment-methods/payment-type';
-import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
+import {
+  ActionId,
+  EDIT_ACTION,
+  ItemAction,
+  LINK_ACTION,
+  SKIP_ACTION,
+  StartActions,
+} from '../../shared/actions-menu/item-action';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { toCents } from '../../shared/amount-input';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { DateField } from '../../shared/date-field/date-field';
-import { checkedValue } from '../../shared/input-value';
-import { daysBetween, todayIsoDate } from '../../shared/iso-date';
-import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-actions';
+import { parseIsoDate, todayIsoDate } from '../../shared/iso-date';
+import { lateLabel } from '../../shared/late-label';
 import { ExpenseLinkPicker } from '../expense-link-picker/expense-link-picker';
 import { needsAttention, PendingOccurrence } from '../recurring';
 import { RecurringApi } from '../recurring-api';
@@ -31,34 +47,18 @@ type Mode = 'idle' | 'launch' | 'link';
 
 @Component({
   selector: 'app-pending-occurrence-card',
-  imports: [
-    ActionsMenu,
-    AmountField,
-    CurrencyPipe,
-    DateField,
-    DatePipe,
-    ExpenseLinkPicker,
-    LucideCircleCheck,
-    LucidePencil,
-    LucideRepeat,
-    LucideZap,
-    NgOptimizedImage,
-    SwipeAction,
-    SwipeActions,
-  ],
+  imports: [AmountField, ConfirmDialog, DateField, EntryCard, ExpenseLinkPicker],
   templateUrl: './pending-occurrence-card.html',
-  styleUrls: ['../../expenses/expense-card/card-surface.css', './pending-occurrence-card.css'],
+  styleUrl: './pending-occurrence-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'planned',
-    '[class.attention]': 'attention()',
-    '[class.selectable]': 'selectable()',
-    '[class.selected]': 'selectable() && selected()',
-  },
+  host: { '[class.attention]': 'attention()' },
 })
 export class PendingOccurrenceCard {
   private readonly api = inject(RecurringApi);
   private readonly dataChanges = inject(DataChanges);
+  private readonly injector = inject(Injector);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly confirmDialog = viewChild(ConfirmDialog);
   private readonly editRequests = inject(EditRequests);
   private readonly today = todayIsoDate();
 
@@ -68,23 +68,35 @@ export class PendingOccurrenceCard {
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();
 
-  protected readonly checkedValue = checkedValue;
-
   protected readonly recurring = computed(() => this.occurrence().recurring);
-  protected readonly paymentLabel = computed(
-    () => PAYMENT_TYPE_LABELS[this.recurring().paymentType],
+  protected readonly launchAction = computed<ItemAction>(() =>
+    this.recurring().estimated
+      ? { id: 'realize', label: 'Confirmar valor', shortLabel: 'Confirmar' }
+      : { id: 'realize', label: 'Lançar' },
   );
-  protected readonly paymentColor = computed(() => paymentColorOf(this.recurring().paymentType));
-  protected readonly launchLabel = computed(() =>
-    this.recurring().estimated ? 'Confirmar valor' : 'Lançar',
-  );
+  protected readonly startActions = computed<StartActions>(() => [
+    this.launchAction(),
+    LINK_ACTION,
+    EDIT_ACTION,
+  ]);
+  protected readonly endAction = SKIP_ACTION;
   protected readonly attention = computed(() => needsAttention(this.occurrence(), this.today));
-  protected readonly status = computed(() => {
-    const late = daysBetween(this.occurrence().date, this.today);
-    if (late > 0) {
-      return late === 1 ? 'Atrasado 1 dia' : `Atrasado ${late} dias`;
-    }
-    return this.attention() ? 'É hoje' : null;
+  private readonly status = computed(
+    () => lateLabel(this.occurrence().date, this.today) ?? (this.attention() ? 'É hoje' : null),
+  );
+  private readonly dateLabel = computed(() =>
+    formatDate(parseIsoDate(this.occurrence().date), 'dd/MM/yyyy', this.locale),
+  );
+  protected readonly tags = computed<EntryTag[]>(() => {
+    const recurring = this.recurring();
+    const status = this.status();
+    return [
+      ...(status ? [{ label: status, warning: true }] : []),
+      ...(this.showDate() ? [{ label: this.dateLabel() }] : []),
+      { label: recurring.category },
+      paymentTag(recurring),
+      this.occurrence().automatic ? AUTOMATIC_TAG : RECURRING_TAG,
+    ];
   });
 
   protected readonly mode = signal<Mode>('idle');
@@ -94,9 +106,19 @@ export class PendingOccurrenceCard {
   protected readonly expenseDate = linkedSignal(() => this.expectedDate());
   protected readonly running = signal(false);
   protected readonly failed = signal(false);
+  protected readonly skipRequested = signal(false);
 
-  protected edit(): void {
-    this.editRequests.editRecurring(this.recurring());
+  protected request(action: ActionId): void {
+    switch (action) {
+      case 'realize':
+        return this.mode.set('launch');
+      case 'link':
+        return this.mode.set('link');
+      case 'edit':
+        return this.editRequests.editRecurring(this.recurring());
+      case 'skip':
+        return this.confirmSkip();
+    }
   }
 
   protected launch(): void {
@@ -104,9 +126,23 @@ export class PendingOccurrenceCard {
     this.run(this.api.launch(recurring.id, date, this.cents() / 100, this.expenseDate()));
   }
 
-  protected skip(): void {
+  protected confirmSkip(): void {
     const { recurring, date } = this.occurrence();
-    this.run(this.api.skip(recurring.id, date));
+    const message = `"${recurring.name}" de ${this.dateLabel()} não será lançado. Para desfazer, abra o histórico dele em Planejamento, na visão Recorrentes.`;
+    this.skipRequested.set(true);
+    afterNextRender(
+      () =>
+        this.confirmDialog()?.open({
+          title: 'Pular esta data?',
+          message,
+          confirmLabel: 'Pular',
+          runningLabel: 'Pulando…',
+          errorMessage: 'Não foi possível pular. Tente de novo.',
+          run: () =>
+            this.api.skip(recurring.id, date).pipe(tap(() => this.dataChanges.recurringSaved())),
+        }),
+      { injector: this.injector },
+    );
   }
 
   protected link(expense: Expense): void {

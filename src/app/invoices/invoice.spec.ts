@@ -7,7 +7,7 @@ import {
 } from './invoice';
 
 function invoice(id: string, closingDate: string, dueDate: string): Invoice {
-  return { id, closingDate, dueDate, total: 0 };
+  return { id, closingDate, dueDate, total: 0, planned: 0 };
 }
 
 describe('invoice', () => {

@@ -69,11 +69,6 @@
   cursor: pointer;
 }
 
-.menu-item svg {
-  inline-size: 1rem;
-  block-size: 1rem;
-}
-
 .menu-item:hover,
 .menu-item:focus-visible {
   outline: none;

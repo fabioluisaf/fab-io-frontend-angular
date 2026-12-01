@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { parseIsoDate, todayIsoDate } from '../../shared/iso-date';
 import { Invoice, invoiceStatus, InvoiceStatus } from '../invoice';
+import { InvoicePlan } from '../invoice-occurrences';
 
 const STATUS_LABELS: Readonly<Record<InvoiceStatus, string>> = {
   open: 'Aberta',
@@ -29,8 +30,7 @@ export class InvoiceSummary {
 
   readonly invoice = input.required<Invoice>();
   readonly color = input<string | null>(null);
-  readonly plannedTotal = input(0);
-  readonly estimated = input(false);
+  readonly plan = input.required<InvoicePlan>();
   readonly direction = input<'forward' | 'back'>('forward');
 
   protected readonly statusLabels = STATUS_LABELS;

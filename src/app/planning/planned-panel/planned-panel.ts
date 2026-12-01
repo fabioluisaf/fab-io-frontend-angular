@@ -1,33 +1,30 @@
-import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
-  LOCALE_ID,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
+  LucideCalendar1,
   LucideCalendarDays,
   LucideChevronDown,
-  LucideLayers,
   LucidePlus,
+  LucideRepeat,
   LucideSparkles,
 } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { BrowserStorage } from '../../core/browser-storage';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
-import { Expense } from '../../expenses/expense';
-import { ExpenseCard } from '../../expenses/expense-card/expense-card';
 import { expenseConfirmations } from '../../expenses/expense-confirmations';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import {
   describeFrequency,
   joinPending,
-  needsAttention,
   Recurring,
   RecurringSuggestion,
   yearlyCost,
@@ -44,16 +41,25 @@ import {
 } from '../../shared/segmented-selector/segmented-selector';
 import { withMember } from '../../shared/with-member';
 import { planEntries, planGroups, totalUntil } from '../plan';
+import { firstPendingDate, PlanningAttention } from '../planning-attention';
 import { PlannedList } from '../planned-list/planned-list';
 import { PlannedStore } from '../planned-store';
 
 const DISMISSED_KEY = 'sugestoes-recorrentes-dispensadas';
-const YEARS_OF_PENDING = 9;
 const MONTHS_AHEAD = 12;
 const UPCOMING_DAYS = 30;
 const VIEW_KEY = 'visao-dos-planejados';
 
-type PlannedView = 'date' | 'group';
+type PlannedView = 'date' | 'recurring' | 'once';
+
+const PREVIOUS_GROUP_VIEW = 'group';
+
+function parseView(text: string | null): PlannedView {
+  if (text === 'recurring' || text === PREVIOUS_GROUP_VIEW) {
+    return 'recurring';
+  }
+  return text === 'once' ? 'once' : 'date';
+}
 
 function parseDismissed(text: string | null): string[] {
   try {
@@ -70,11 +76,11 @@ function parseDismissed(text: string | null): string[] {
     ConfirmDialog,
     CurrencyPipe,
     DatePipe,
-    ExpenseCard,
+    LucideCalendar1,
     LucideCalendarDays,
     LucideChevronDown,
-    LucideLayers,
     LucidePlus,
+    LucideRepeat,
     LucideSparkles,
     PendingOccurrenceCard,
     PlannedList,
@@ -87,10 +93,10 @@ function parseDismissed(text: string | null): string[] {
 })
 export class PlannedPanel {
   private readonly api = inject(RecurringApi);
-  private readonly locale = inject(LOCALE_ID);
   private readonly storage = inject(BrowserStorage);
   private readonly dataChanges = inject(DataChanges);
   protected readonly editRequests = inject(EditRequests);
+  private readonly attention = inject(PlanningAttention);
   protected readonly recurringStore = inject(RecurringStore);
   protected readonly plannedStore = inject(PlannedStore);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
@@ -98,13 +104,12 @@ export class PlannedPanel {
   private readonly today = todayIsoDate();
 
   protected readonly describeFrequency = describeFrequency;
-  protected readonly views: SelectorOption<PlannedView>[] = [
-    { value: 'date', label: 'Por data' },
-    { value: 'group', label: 'Por grupo' },
-  ];
-  protected readonly view = signal<PlannedView>(
-    this.storage.get(VIEW_KEY) === 'group' ? 'group' : 'date',
-  );
+  protected readonly views = computed<SelectorOption<PlannedView>[]>(() => [
+    { value: 'date', label: 'Por data', count: this.attention.total() },
+    { value: 'recurring', label: 'Recorrentes', count: this.attention.recurringCount() },
+    { value: 'once', label: 'Uma vez', count: this.attention.onceCount() },
+  ]);
+  protected readonly view = signal<PlannedView>(parseView(this.storage.get(VIEW_KEY)));
   protected readonly openSections = signal<ReadonlySet<string>>(new Set());
   protected readonly monthly = computed(() => yearlyCost(this.recurringStore.recurring()) / 12);
 
@@ -116,7 +121,7 @@ export class PlannedPanel {
     params: () => this.versions(),
     stream: () =>
       this.api.listPending(
-        `${addMonths(this.today.slice(0, 7), -12 * YEARS_OF_PENDING)}-01`,
+        firstPendingDate(this.today),
         lastDayOfMonth(addMonths(this.today.slice(0, 7), MONTHS_AHEAD - 1)),
       ),
   });
@@ -124,9 +129,7 @@ export class PlannedPanel {
   private readonly occurrences = computed(() =>
     joinPending(this.recurringStore.recurring(), this.shownPending() ?? []),
   );
-  protected readonly pending = computed(() =>
-    this.occurrences().filter((occurrence) => needsAttention(occurrence, this.today)),
-  );
+  protected readonly pending = this.attention.occurrences;
   protected readonly pendingTotal = computed(() =>
     this.pending().reduce((sum, { recurring }) => sum + recurring.amount, 0),
   );
@@ -135,6 +138,12 @@ export class PlannedPanel {
   );
   protected readonly entries = computed(() =>
     planEntries(this.plannedStore.expenses(), this.occurrences()),
+  );
+  protected readonly onceEntries = computed(() =>
+    this.entries().filter(({ kind }) => kind === 'expense'),
+  );
+  protected readonly shownEntries = computed(() =>
+    this.view() === 'once' ? this.onceEntries() : this.entries(),
   );
   protected readonly upcomingTotal = computed(() =>
     totalUntil(this.entries(), addDays(this.today, UPCOMING_DAYS)),
@@ -145,11 +154,10 @@ export class PlannedPanel {
     ),
   );
   protected readonly groups = computed(() =>
-    planGroups(this.recurringStore.recurring(), this.plannedStore.expenses()).map((group) => ({
+    planGroups(this.recurringStore.recurring()).map((group) => ({
       ...group,
       id: `grupo-${group.name ?? ''}`,
       title: group.name ?? 'Sem grupo',
-      count: group.recurring.length + group.expenses.length,
     })),
   );
   protected readonly loaded = computed(
@@ -159,6 +167,7 @@ export class PlannedPanel {
     () =>
       this.recurringStore.failed() ||
       this.plannedStore.failed() ||
+      this.attention.failed() ||
       this.pendingDates.status() === 'error',
   );
 
@@ -185,18 +194,10 @@ export class PlannedPanel {
     this.openSections.update((current) => withMember(current, id, open));
   }
 
-  protected onceLabel({ date, invoiceDueDate }: Expense): string {
-    if (date) {
-      return `Uma vez · ${formatDate(`${date}T00:00`, 'dd/MM/y', this.locale)}`;
-    }
-    return invoiceDueDate
-      ? `Uma vez · sem data, fatura de ${formatDate(`${invoiceDueDate}T00:00`, 'MM/y', this.locale)}`
-      : 'Uma vez · sem data';
-  }
-
   protected reload(): void {
     this.recurringStore.reload();
     this.plannedStore.reload();
+    this.attention.reload();
     this.pendingDates.reload();
   }
 

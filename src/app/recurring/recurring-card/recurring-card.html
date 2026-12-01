@@ -1,106 +1,75 @@
 @let item = recurring();
-<article
-  class="expense-card"
-  [style.--institution-color]="item.institution.color"
-  [style.--payment-color]="paymentColor()"
+<app-entry-card
+  planned
+  noun="recorrente"
+  [entry]="item"
+  [amount]="item.amount"
+  [estimated]="item.estimated"
+  [tags]="tags()"
+  [actionsLabel]="'Ações de ' + item.name"
+  [busy]="linking() || running()"
+  [startActions]="startActions"
+  [endAction]="endAction"
+  (actionRequested)="request($event)"
 >
-  <div class="body">
-    <div class="summary">
-      <h4 class="name">{{ item.name }}</h4>
-      <p class="amount">{{ item.estimated ? '~' : '' }}{{ item.amount | currency }}</p>
-    </div>
-
-    <ul class="details" role="list">
-      <li class="tag">{{ schedule() }}</li>
-      <li class="tag">{{ item.category }}</li>
-      <li class="tag">
-        @if (item.institution.iconUrl; as iconUrl) {
-          <img class="institution-icon" [ngSrc]="iconUrl" width="16" height="16" alt="" />
-        }
-        {{ item.institution.name }} · {{ paymentLabel() }}
-      </li>
-      @if (item.automatic) {
-        <li class="tag">
-          <svg lucideZap size="14" aria-hidden="true"></svg>
-          Automático
-        </li>
-      }
-    </ul>
-
-    @if (item.description; as description) {
-      <p class="description">{{ description }}</p>
+  <p cardDetails class="dates">
+    @if (item.nextDate; as next) {
+      Próxima em {{ next | date: 'dd/MM/yyyy' }}
+    } @else {
+      Encerrado
     }
-    <p class="dates">
-      @if (item.nextDate; as next) {
-        Próxima em {{ next | date: 'dd/MM/yyyy' }}
-      } @else {
-        Encerrado
-      }
-      @if (item.end; as end) {
-        · até {{ end | date: 'dd/MM/yyyy' }}
-      }
+    @if (item.end; as end) {
+      · até {{ end | date: 'dd/MM/yyyy' }}
+    }
+  </p>
+  @if (item.increase; as increase) {
+    <p cardDetails class="increase">
+      <svg lucideTrendingUp size="16" aria-hidden="true"></svg>
+      Subiu de {{ increase.previous | currency }} para {{ increase.current | currency }} em
+      {{ increase.date | date: 'dd/MM/yyyy' }}
     </p>
-    @if (item.increase; as increase) {
-      <p class="increase">
-        <svg lucideTrendingUp size="16" aria-hidden="true"></svg>
-        Subiu de {{ increase.previous | currency }} para {{ increase.current | currency }} em
-        {{ increase.date | date: 'dd/MM/yyyy' }}
+  }
+
+  <details class="history" (toggle)="toggleHistory($event)">
+    <summary>Histórico</summary>
+    @if (history.hasValue()) {
+      <ul class="history-list" role="list">
+        @for (occurrence of history.value(); track occurrence.date) {
+          <li class="history-item">
+            <span>{{ occurrence.date | date: 'dd/MM/yyyy' }}</span>
+            @if (occurrence.amount !== null) {
+              <span class="history-kind">{{ occurrence.automatic ? 'Automático' : '' }}</span>
+              <span>{{ occurrence.amount | currency }}</span>
+            } @else {
+              <span class="history-kind">Pulado</span>
+              <button
+                type="button"
+                class="chip"
+                [disabled]="running()"
+                (click)="undoSkip(occurrence.date)"
+              >
+                Desfazer
+              </button>
+            }
+          </li>
+        } @empty {
+          <li class="field-hint">Nada lançado ainda.</li>
+        }
+      </ul>
+    } @else if (history.error()) {
+      <p class="field-hint">Não foi possível carregar o histórico.</p>
+    } @else {
+      <p class="field-hint" aria-live="polite">Carregando…</p>
+    }
+    @if (linking()) {
+      <app-expense-link-picker [name]="item.name" [disabled]="running()" (picked)="link($event)" />
+    } @else {
+      <button type="button" class="chip" (click)="linking.set(true)">Vincular gasto antigo</button>
+    }
+    @if (failed()) {
+      <p class="form-error" role="alert">
+        Não foi possível salvar. A data pode já estar resolvida ou fora da repetição.
       </p>
     }
-
-    <details class="history" (toggle)="toggleHistory($event)">
-      <summary>Histórico</summary>
-      @if (history.hasValue()) {
-        <ul class="history-list" role="list">
-          @for (occurrence of history.value(); track occurrence.date) {
-            <li class="history-item">
-              <span>{{ occurrence.date | date: 'dd/MM/yyyy' }}</span>
-              @if (occurrence.amount !== null) {
-                <span class="history-kind">{{ occurrence.automatic ? 'Automático' : '' }}</span>
-                <span>{{ occurrence.amount | currency }}</span>
-              } @else {
-                <span class="history-kind">Pulado</span>
-                <button
-                  type="button"
-                  class="chip"
-                  [disabled]="running()"
-                  (click)="undoSkip(occurrence.date)"
-                >
-                  Desfazer
-                </button>
-              }
-            </li>
-          } @empty {
-            <li class="field-hint">Nada lançado ainda.</li>
-          }
-        </ul>
-      } @else if (history.error()) {
-        <p class="field-hint">Não foi possível carregar o histórico.</p>
-      } @else {
-        <p class="field-hint" aria-live="polite">Carregando…</p>
-      }
-      @if (linking()) {
-        <app-expense-link-picker
-          [name]="item.name"
-          [disabled]="running()"
-          (picked)="link($event)"
-        />
-      } @else {
-        <button type="button" class="chip" (click)="linking.set(true)">
-          Vincular gasto antigo
-        </button>
-      }
-      @if (failed()) {
-        <p class="form-error" role="alert">
-          Não foi possível salvar. A data pode já estar resolvida ou fora da repetição.
-        </p>
-      }
-    </details>
-  </div>
-  <app-actions-menu
-    class="actions-menu"
-    [label]="'Ações de ' + item.name"
-    (editRequested)="editRequested.emit()"
-    (deleteRequested)="deleteRequested.emit()"
-  />
-</article>
+  </details>
+</app-entry-card>

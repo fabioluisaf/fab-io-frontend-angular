@@ -301,7 +301,7 @@ describe('ExpenseForm', () => {
     );
   });
 
-  it('should copy a planned expense, offering the group only while it is planned and single', async () => {
+  it('should copy a planned expense without its group', async () => {
     TestBed.inject(ExpensesApi).loadForEdit = () =>
       of({
         name: 'Roller Jam',
@@ -319,23 +319,13 @@ describe('ExpenseForm', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const groupField = () => element.querySelector('app-group-field');
     expect(element.querySelector<HTMLInputElement>('input[value="planned"]')!.checked).toBe(true);
-    expect(groupField()).not.toBeNull();
+    expect(element.querySelector('app-group-field')).toBeNull();
 
     openDateField('Mês da fatura').querySelectorAll<HTMLButtonElement>('.month')[5].click();
     fixture.detectChanges();
     submit();
-    expect(created[0]).toMatchObject({ realized: false, date: null, group: 'Patins' });
-
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
-    expect(groupField()).toBeNull();
-
-    element.querySelector<HTMLButtonElement>('button[aria-label="Menos parcelas"]')!.click();
-    element.querySelector<HTMLInputElement>('input[value="realized"]')!.click();
-    fixture.detectChanges();
-    expect(groupField()).toBeNull();
+    expect(created[0]).toMatchObject({ realized: false, date: null, group: null });
   });
 
   describe('when editing', () => {
@@ -355,7 +345,7 @@ describe('ExpenseForm', () => {
           realized: true,
           installments: installment ? installment.count : 1,
           invoicePeriod: null,
-          group: null,
+          group: 'Assinaturas',
         });
       api.update = (_: Expense, changes: NewExpense) => {
         updated.push(changes);
@@ -383,7 +373,12 @@ describe('ExpenseForm', () => {
       submit();
 
       expect(updated).toEqual([
-        expect.objectContaining({ name: 'Cinema', amount: 42.5, installments: 1 }),
+        expect.objectContaining({
+          name: 'Cinema',
+          amount: 42.5,
+          installments: 1,
+          group: 'Assinaturas',
+        }),
       ]);
       expect(saved).toHaveBeenCalledOnce();
     });

@@ -1,7 +1,8 @@
 <h1 class="title">Planejamento</h1>
 <app-segmented-selector
+  class="views"
   label="Visão do planejamento"
-  [options]="views"
+  [options]="views()"
   [value]="view()"
   (valueChange)="view.set($event)"
 >

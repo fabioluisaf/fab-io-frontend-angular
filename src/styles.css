@@ -73,6 +73,7 @@
   --color-chart-2: #e76624;
   --color-chart-3: #00a888;
   --color-chart-4: #9887ef;
+  --color-chart-muted: #746e7d;
   --color-disabled: #746c7d;
 }
 
@@ -142,6 +143,7 @@
   --color-chart-2: #f47230;
   --color-chart-3: #00b894;
   --color-chart-4: #6a4ce2;
+  --color-chart-muted: #918b98;
   --color-disabled: #b8b2c0;
 }
 
