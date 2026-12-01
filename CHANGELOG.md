@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.9.0
+- Precisa da API 2.7.0.
+- Os cartões de gastos e de recorrentes usam o mesmo componente, com as mesmas opções ao arrastar e no menu. Arrastar até o fim aciona a primeira opção daquele lado.
+  - Gasto: Editar, Copiar e, se planejado, Realizar; do outro lado, Excluir.
+  - Recorrente numa data: Confirmar ou Lançar (abre o valor antes de lançar), Já lancei e Editar; do outro lado, Pular.
+  - Recorrente inteiro: Editar e Copiar; do outro lado, Excluir.
+  - Grupo, na aba Criar: Aplicar, Repetir e Editar; do outro lado, Excluir.
+- Pular uma data agora pede confirmação.
+- Copiar um recorrente abre um novo já preenchido, pedindo a data de início.
+- Planejados tem as visões Por data, Recorrentes (por grupo) e Uma vez. Só os recorrentes podem ter grupo.
+- Um gasto planejado cujo dia já passou tem borda tracejada e a etiqueta "Atrasado". Ele conta no número do ícone, mas não aparece em "Precisa de você", que continua só com recorrentes. Os seletores do Planejamento também mostram quantos itens precisam de atenção.
+- Em Faturas, cada mês do seletor tem uma barra com o total planejado da fatura, proporcional à maior fatura do cartão.
+- Correção: em telas estreitas com letra grande, os valores do topo do Planejamento passavam da largura da tela.
+
 ## 2.8.1
 - Correção: Faturas e a fatura aberta em Gastos agora somam os recorrentes previstos no total planejado, com `~` quando há valor estimado.
 - Em Faturas, os recorrentes aparecem numa seção própria, com as mesmas ações do Planejamento, e entram na busca, nas categorias e na soma dos selecionados.
