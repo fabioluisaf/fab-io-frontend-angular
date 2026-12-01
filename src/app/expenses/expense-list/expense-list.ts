@@ -22,8 +22,10 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
+import { activeSectionIndex } from '../../shared/active-section';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { InViewport } from '../../shared/in-viewport';
+import { useTimelineScroll } from '../../shared/timeline-scroll';
 import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubber';
 import { DayLabelPipe } from '../day-label-pipe';
 import { Expense, ExpenseFilter } from '../expense';
@@ -36,8 +38,6 @@ import { deleteConfirmation } from '../delete-confirmation';
 import { onChange } from '../../shared/on-change';
 
 const PAGE_SIZE = 50;
-const SCROLL_CLASS = 'timeline-scroll';
-const ACTIVE_LINE_PX = 96;
 
 type LoadStatus = 'idle' | 'loading' | 'error';
 type Direction = 'older' | 'newer';
@@ -106,12 +106,8 @@ export class ExpenseList {
   );
 
   constructor() {
-    const root = this.document.documentElement;
-    root.classList.add(SCROLL_CLASS);
-    this.destroyRef.onDestroy(() => {
-      root.classList.remove(SCROLL_CLASS);
-      cancelAnimationFrame(this.activePeriodFrame);
-    });
+    useTimelineScroll();
+    this.destroyRef.onDestroy(() => cancelAnimationFrame(this.activePeriodFrame));
 
     onChange(this.dataChanges.expenses, () => {
       this.restartFromTop();
@@ -184,6 +180,7 @@ export class ExpenseList {
       ),
     );
     this.periods.reload();
+    this.dataChanges.expenseDeleted();
     this.expenseDeleted.emit();
     this.scheduleActivePeriodUpdate();
   }
@@ -233,22 +230,12 @@ export class ExpenseList {
     if (!view || days.length === 0) {
       return;
     }
-    const atTop = view.scrollY <= 0 && !this.hasNewer();
-    const atBottom =
-      view.scrollY + view.innerHeight >= this.document.documentElement.scrollHeight - 1 &&
-      !this.hasOlder();
-    const safeAreaTop =
-      Number.parseFloat(view.getComputedStyle(this.document.documentElement).scrollPaddingTop) || 0;
-    const activeLine = ACTIVE_LINE_PX + safeAreaTop;
-    let index = this.dayElements().findIndex(
-      ({ nativeElement }) => nativeElement.getBoundingClientRect().bottom > activeLine,
-    );
-    if (atTop) {
-      index = 0;
-    } else if (atBottom || index === -1) {
-      index = days.length - 1;
-    }
-    this.activePeriod.set(days[index].month ?? UNDATED_PERIOD_KEY);
+    const sections = this.dayElements().map(({ nativeElement }) => nativeElement);
+    const index = activeSectionIndex(sections, view, {
+      startReached: !this.hasNewer(),
+      endReached: !this.hasOlder(),
+    });
+    this.activePeriod.set(days[index]?.month ?? UNDATED_PERIOD_KEY);
   }
 
   private keepScrollPositionAfterPrepend(): void {

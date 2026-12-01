@@ -22,21 +22,7 @@
   </p>
 }
 
-@if (pending().length > 0) {
-  <section class="group" aria-labelledby="recorrentes-pendentes">
-    <h3 class="group-title attention" id="recorrentes-pendentes">
-      Precisa de você
-      <span class="count">{{ pending().length }}</span>
-    </h3>
-    <ul class="list" role="list">
-      @for (occurrence of pending(); track occurrence.recurring.id + occurrence.date) {
-        <li><app-pending-occurrence-card [occurrence]="occurrence" /></li>
-      }
-    </ul>
-  </section>
-}
-
-@if (months().length > 0 || groups().length > 0) {
+@if (entries().length > 0 || groups().length > 0) {
   <app-segmented-selector
     label="Organizar planejados"
     [options]="views"
@@ -60,55 +46,48 @@
 }
 
 @if (view() === 'date') {
-  @for (month of months(); track month.id) {
-    <details
-      class="section"
-      [open]="isOpen(month.id, month.startsOpen)"
-      (toggle)="onToggle(month.id, month.startsOpen, $event)"
-    >
-      <summary class="section-summary">
-        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
-        <h3 class="section-title">{{ month.title }}</h3>
-        <strong class="section-total">
-          {{ month.estimated ? '~' : '' }}{{ month.total | currency }}
-        </strong>
-      </summary>
-      @if (isOpen(month.id, month.startsOpen)) {
-        @for (day of month.days; track day.date) {
-          <p class="item-label">{{ day.date | dayLabel }}</p>
-          <ul class="list" role="list">
-            @for (entry of day.entries; track entry.key) {
-              <li>
-                @if (entry.kind === 'expense') {
-                  <app-expense-card
-                    [expense]="entry.expense"
-                    (editRequested)="editRequests.editExpense(entry.expense)"
-                    (copyRequested)="editRequests.copyExpense(entry.expense)"
-                    (realizeRequested)="confirmRealize(entry.expense)"
-                    (deleteRequested)="confirmDeleteExpense(entry.expense)"
-                  />
-                } @else {
-                  <app-pending-occurrence-card [occurrence]="entry.occurrence" />
-                }
-              </li>
-            }
-          </ul>
-        }
-      }
-    </details>
-  }
-  @if (months().length > 0) {
+  <app-planned-list
+    [entries]="entries()"
+    (realizeRequested)="confirmations.realize($event)"
+    (deleteRequested)="confirmations.delete($event)"
+  />
+  @if (entries().length > 0) {
     <p class="field-hint">
       Cada gasto aparece no mês da própria data. Na Previsão, o crédito entra no mês em que a fatura
       vence.
     </p>
   }
 } @else {
+  @if (pending().length > 0) {
+    <details
+      class="section attention"
+      [open]="openSections().has('pendentes')"
+      (toggle)="onToggle('pendentes', $event)"
+    >
+      <summary class="section-summary">
+        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+        <h3 class="section-title">
+          Precisa de você
+          <span class="count">{{ pending().length }}</span>
+        </h3>
+        <strong class="section-total">
+          {{ pendingEstimated() ? '~' : '' }}{{ pendingTotal() | currency }}
+        </strong>
+      </summary>
+      @if (openSections().has('pendentes')) {
+        <ul class="list" role="list">
+          @for (occurrence of pending(); track occurrence.recurring.id + occurrence.date) {
+            <li><app-pending-occurrence-card showDate [occurrence]="occurrence" /></li>
+          }
+        </ul>
+      }
+    </details>
+  }
   @for (group of groups(); track group.id) {
     <details
       class="section"
-      [open]="isOpen(group.id, true)"
-      (toggle)="onToggle(group.id, true, $event)"
+      [open]="openSections().has(group.id)"
+      (toggle)="onToggle(group.id, $event)"
     >
       <summary class="section-summary">
         <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
@@ -125,7 +104,7 @@
           }
         </span>
       </summary>
-      @if (isOpen(group.id, true)) {
+      @if (openSections().has(group.id)) {
         <ul class="list" role="list">
           @for (recurring of group.recurring; track recurring.id) {
             <li>
@@ -143,8 +122,8 @@
                 [expense]="expense"
                 (editRequested)="editRequests.editExpense(expense)"
                 (copyRequested)="editRequests.copyExpense(expense)"
-                (realizeRequested)="confirmRealize(expense)"
-                (deleteRequested)="confirmDeleteExpense(expense)"
+                (realizeRequested)="confirmations.realize(expense)"
+                (deleteRequested)="confirmations.delete(expense)"
               />
             </li>
           }

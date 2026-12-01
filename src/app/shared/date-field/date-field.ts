@@ -1,7 +1,9 @@
+import { formatDate } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -19,6 +21,7 @@ import {
 import { SlidingIndicator } from '../sliding-indicator';
 import { uniqueId } from '../unique-id';
 import { isoDate, isoMonth, parseIsoDate, todayIsoDate } from '../iso-date';
+import { DateRow } from './date-row';
 
 export type DateFieldMode = 'date' | 'month';
 
@@ -60,9 +63,11 @@ function positionOf(value: string): ViewPosition | null {
   templateUrl: './date-field.html',
   styleUrl: './date-field.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class]': 'position()' },
 })
 export class DateField {
   private readonly locale = inject(LOCALE_ID);
+  private readonly row = inject(DateRow, { optional: true });
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
   readonly label = input.required<string>();
@@ -70,14 +75,18 @@ export class DateField {
   readonly mode = input<DateFieldMode>('date');
   readonly emptyLabel = input('Selecione');
   readonly clearLabel = input<string | null>(null);
-  readonly invalid = input(false);
-  readonly describedBy = input<string | null>(null);
+  readonly hint = input<string | null>(null);
+  readonly error = input<string | null>(null);
   readonly startOpen = input(false);
   readonly valueChange = output<string>();
 
   protected readonly id = uniqueId('data');
   protected readonly weekdays = WEEKDAYS;
-  protected readonly open = linkedSignal(() => this.startOpen());
+  private readonly expanded = linkedSignal(() => this.startOpen());
+  protected readonly open = computed(
+    () => this.expanded() && (this.row?.lastOpened() ?? this.id) === this.id,
+  );
+  protected readonly position = computed(() => this.row?.positionOf(this.id) ?? 'single');
   protected readonly today = todayIsoDate();
 
   protected readonly view = linkedSignal<string, ViewPosition>({
@@ -96,14 +105,8 @@ export class DateField {
     if (!position) {
       return this.emptyLabel();
     }
-    if (this.mode() === 'month') {
-      return this.formatMonth(position.year, position.month, 'long');
-    }
-    return new Intl.DateTimeFormat(this.locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(parseIsoDate(this.value()));
+    const format = this.mode() === 'month' ? 'MMM y' : 'd MMM y';
+    return formatDate(parseIsoDate(this.value()), format, this.locale).replaceAll('.', '');
   });
 
   protected readonly title = computed(() => {
@@ -139,8 +142,16 @@ export class DateField {
     }));
   });
 
+  constructor() {
+    this.row?.register(this.id);
+    inject(DestroyRef).onDestroy(() => this.row?.unregister(this.id));
+  }
+
   protected toggle(): void {
-    this.open.update((open) => !open);
+    this.expanded.set(!this.open());
+    if (this.expanded()) {
+      this.row?.markOpened(this.id);
+    }
   }
 
   protected step(direction: number): void {
@@ -165,7 +176,7 @@ export class DateField {
   }
 
   protected close(): void {
-    this.open.set(false);
+    this.expanded.set(false);
     this.trigger().nativeElement.focus();
   }
 

@@ -1,18 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { API_URL, ApiResponse, fromBrazilianDate } from '../core/api';
-import { Frequency } from '../recurring/recurring';
+import { API_URL, ApiResponse } from '../core/api';
+import { Expense } from '../expenses/expense';
+import { ExpenseDto, toExpense } from '../expenses/expenses-api';
+import { Frequency, PendingDate } from '../recurring/recurring';
+import { PendingDto, toPendingDate } from '../recurring/recurring-api';
 
-export interface ForecastPlannedItem {
+export interface ForecastItem {
   name: string;
-  description: string | null;
-  date: string | null;
   amount: number;
-}
-
-export interface ForecastItem extends ForecastPlannedItem {
-  date: string;
   estimated: boolean;
   frequency: Frequency;
 }
@@ -26,7 +23,11 @@ export interface ForecastMonth {
   total: number;
   estimated: boolean;
   items: ForecastItem[];
-  plannedItems: ForecastPlannedItem[];
+}
+
+export interface ForecastMonthDetails {
+  expenses: Expense[];
+  pending: PendingDate[];
 }
 
 interface ForecastDto {
@@ -37,16 +38,8 @@ interface ForecastDto {
   recorrente: number;
   total: number;
   estimado: boolean;
-  planejados: {
-    nome: string;
-    descricao: string | null;
-    data: string | null;
-    valor: number;
-  }[];
   recorrentes: {
     nome: string;
-    descricao: string | null;
-    data: string;
     valor: number;
     valorEstimado: boolean;
     frequencia: Frequency;
@@ -72,22 +65,27 @@ export class ForecastApi {
             recurring: dto.recorrente,
             total: dto.total,
             estimated: dto.estimado,
-            plannedItems: dto.planejados.map((item) => ({
-              name: item.nome,
-              description: item.descricao,
-              date: fromBrazilianDate(item.data),
-              amount: item.valor,
-            })),
             items: dto.recorrentes.map((item) => ({
               name: item.nome,
-              description: item.descricao,
-              date: fromBrazilianDate(item.data) ?? '',
               amount: item.valor,
               estimated: item.valorEstimado,
               frequency: item.frequencia,
             })),
           })),
         ),
+      );
+  }
+
+  loadMonth(month: string): Observable<ForecastMonthDetails> {
+    return this.http
+      .get<ApiResponse<{ gastos: ExpenseDto[]; recorrentes: PendingDto[] }>>(
+        `${API_URL}/previsao/${month}`,
+      )
+      .pipe(
+        map(({ dados }) => ({
+          expenses: dados.gastos.map(toExpense),
+          pending: dados.recorrentes.map(toPendingDate),
+        })),
       );
   }
 }

@@ -1,15 +1,11 @@
 @for (section of sections(); track section.key) {
-  <details
-    class="entries"
+  <app-collapsible-section
+    [title]="section.title"
+    [total]="section.total"
+    [count]="section.count"
     [open]="openSections().has(section.key)"
-    (toggle)="sectionToggled(section.key, $event)"
+    (openChange)="setOpen(section.key, $event)"
   >
-    <summary class="entries-title">
-      <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
-      <span class="entries-name">{{ section.title }}</span>
-      <span class="entries-total">{{ section.total | currency }}</span>
-      <span class="entries-count">{{ section.count }}</span>
-    </summary>
     @for (group of section.groups; track group.key) {
       <section class="group" [attr.aria-label]="group.date ? (group.date | dayLabel) : null">
         @if (group.date) {
@@ -34,5 +30,5 @@
         </ul>
       </section>
     }
-  </details>
+  </app-collapsible-section>
 }

@@ -20,13 +20,9 @@ import { tap } from 'rxjs';
 import { BrowserStorage } from '../../core/browser-storage';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
-import { DayLabelPipe } from '../../expenses/day-label-pipe';
-import { deleteConfirmation } from '../../expenses/delete-confirmation';
 import { Expense } from '../../expenses/expense';
 import { ExpenseCard } from '../../expenses/expense-card/expense-card';
-import { ExpensesApi } from '../../expenses/expenses-api';
-import { realizeConfirmation } from '../../expenses/realize-confirmation';
-import { formatMonthTitle } from '../../expenses/timeline';
+import { expenseConfirmations } from '../../expenses/expense-confirmations';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import {
   describeFrequency,
@@ -46,7 +42,9 @@ import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
-import { planEntries, planGroups, planMonths, totalUntil } from '../plan';
+import { withMember } from '../../shared/with-member';
+import { planEntries, planGroups, totalUntil } from '../plan';
+import { PlannedList } from '../planned-list/planned-list';
 import { PlannedStore } from '../planned-store';
 
 const DISMISSED_KEY = 'sugestoes-recorrentes-dispensadas';
@@ -72,7 +70,6 @@ function parseDismissed(text: string | null): string[] {
     ConfirmDialog,
     CurrencyPipe,
     DatePipe,
-    DayLabelPipe,
     ExpenseCard,
     LucideCalendarDays,
     LucideChevronDown,
@@ -80,6 +77,7 @@ function parseDismissed(text: string | null): string[] {
     LucidePlus,
     LucideSparkles,
     PendingOccurrenceCard,
+    PlannedList,
     RecurringCard,
     SegmentedSelector,
   ],
@@ -89,7 +87,6 @@ function parseDismissed(text: string | null): string[] {
 })
 export class PlannedPanel {
   private readonly api = inject(RecurringApi);
-  private readonly expensesApi = inject(ExpensesApi);
   private readonly locale = inject(LOCALE_ID);
   private readonly storage = inject(BrowserStorage);
   private readonly dataChanges = inject(DataChanges);
@@ -97,6 +94,7 @@ export class PlannedPanel {
   protected readonly recurringStore = inject(RecurringStore);
   protected readonly plannedStore = inject(PlannedStore);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
+  protected readonly confirmations = expenseConfirmations(this.confirmDialog);
   private readonly today = todayIsoDate();
 
   protected readonly describeFrequency = describeFrequency;
@@ -107,7 +105,7 @@ export class PlannedPanel {
   protected readonly view = signal<PlannedView>(
     this.storage.get(VIEW_KEY) === 'group' ? 'group' : 'date',
   );
-  private readonly toggled = signal<ReadonlyMap<string, boolean>>(new Map());
+  protected readonly openSections = signal<ReadonlySet<string>>(new Set());
   protected readonly monthly = computed(() => yearlyCost(this.recurringStore.recurring()) / 12);
 
   private readonly versions = computed(() => ({
@@ -129,7 +127,13 @@ export class PlannedPanel {
   protected readonly pending = computed(() =>
     this.occurrences().filter((occurrence) => needsAttention(occurrence, this.today)),
   );
-  private readonly entries = computed(() =>
+  protected readonly pendingTotal = computed(() =>
+    this.pending().reduce((sum, { recurring }) => sum + recurring.amount, 0),
+  );
+  protected readonly pendingEstimated = computed(() =>
+    this.pending().some(({ recurring }) => recurring.estimated),
+  );
+  protected readonly entries = computed(() =>
     planEntries(this.plannedStore.expenses(), this.occurrences()),
   );
   protected readonly upcomingTotal = computed(() =>
@@ -139,14 +143,6 @@ export class PlannedPanel {
     this.entries().some(
       ({ estimated, reference }) => estimated && reference <= addDays(this.today, UPCOMING_DAYS),
     ),
-  );
-  protected readonly months = computed(() =>
-    planMonths(this.entries()).map((month, index) => ({
-      ...month,
-      id: `mes-${month.month}`,
-      title: formatMonthTitle(`${month.month}-01`, this.locale),
-      startsOpen: index === 0,
-    })),
   );
   protected readonly groups = computed(() =>
     planGroups(this.recurringStore.recurring(), this.plannedStore.expenses()).map((group) => ({
@@ -180,18 +176,13 @@ export class PlannedPanel {
 
   protected changeView(view: PlannedView): void {
     this.view.set(view);
+    this.openSections.set(new Set());
     this.storage.set(VIEW_KEY, view);
   }
 
-  protected isOpen(id: string, startsOpen: boolean): boolean {
-    return this.toggled().get(id) ?? startsOpen;
-  }
-
-  protected onToggle(id: string, startsOpen: boolean, event: Event): void {
+  protected onToggle(id: string, event: Event): void {
     const { open } = event.target as HTMLDetailsElement;
-    if (open !== this.isOpen(id, startsOpen)) {
-      this.toggled.update((toggled) => new Map(toggled).set(id, open));
-    }
+    this.openSections.update((current) => withMember(current, id, open));
   }
 
   protected onceLabel({ date, invoiceDueDate }: Expense): string {
@@ -207,24 +198,6 @@ export class PlannedPanel {
     this.recurringStore.reload();
     this.plannedStore.reload();
     this.pendingDates.reload();
-  }
-
-  protected confirmRealize(expense: Expense): void {
-    this.confirmDialog().open(
-      realizeConfirmation(expense, this.locale, () =>
-        this.expensesApi
-          .realize(expense, todayIsoDate())
-          .pipe(tap(() => this.dataChanges.expenseSaved())),
-      ),
-    );
-  }
-
-  protected confirmDeleteExpense(expense: Expense): void {
-    this.confirmDialog().open(
-      deleteConfirmation(expense, () =>
-        this.expensesApi.delete(expense).pipe(tap(() => this.dataChanges.expenseSaved())),
-      ),
-    );
   }
 
   protected dismiss({ name }: RecurringSuggestion): void {

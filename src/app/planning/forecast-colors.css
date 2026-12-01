@@ -1,0 +1,26 @@
+.swatch {
+  flex-shrink: 0;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 0.1875rem;
+}
+
+.swatch.realized,
+.segment.realized {
+  background-color: var(--color-chart-1);
+}
+
+.swatch.installments,
+.segment.installments {
+  background-color: var(--color-chart-2);
+}
+
+.swatch.planned,
+.segment.planned {
+  background-color: var(--color-chart-3);
+}
+
+.swatch.recurring,
+.segment.recurring {
+  background-color: var(--color-chart-4);
+}

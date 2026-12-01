@@ -96,8 +96,8 @@
             [(selectedIds)]="selectedExpenses.ids"
             (editRequested)="editRequests.editExpense($event)"
             (copyRequested)="editRequests.copyExpense($event)"
-            (realizeRequested)="confirmRealize($event)"
-            (deleteRequested)="confirmDelete($event)"
+            (realizeRequested)="confirmations.realize($event)"
+            (deleteRequested)="confirmations.delete($event)"
           />
         }
       </div>
@@ -107,7 +107,6 @@
 
 @if (selectedExpenses.count(); as count) {
   <app-selection-total
-    class="selection"
     [count]="count"
     [total]="selectedExpenses.total()"
     (cleared)="selectedExpenses.clear()"

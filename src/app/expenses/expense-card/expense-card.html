@@ -54,7 +54,7 @@
 
       <ul class="details" role="list">
         <li class="tag">{{ item.category }}</li>
-        @if (!invoiceView()) {
+        @if (!invoiceView() || showPayment()) {
           <li class="tag">
             @if (item.institution.iconUrl; as iconUrl) {
               <img class="institution-icon" [ngSrc]="iconUrl" width="16" height="16" alt="" />

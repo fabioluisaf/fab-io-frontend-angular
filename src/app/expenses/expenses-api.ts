@@ -26,7 +26,7 @@ import { PaymentUsage, PaymentUsageApi } from '../payment-methods/payment-usage-
 import { InstitutionDto, toInstitution } from '../payment-methods/institution';
 import { parsePeriodKey } from './timeline';
 
-interface ExpenseDto {
+export interface ExpenseDto {
   id: string;
   data: string | null;
   nome: string;
@@ -150,7 +150,7 @@ function toMonthTotals(
   };
 }
 
-function toExpense(dto: ExpenseDto): Expense {
+export function toExpense(dto: ExpenseDto): Expense {
   return {
     id: dto.id,
     date: fromBrazilianDate(dto.data),

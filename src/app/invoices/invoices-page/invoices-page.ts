@@ -5,17 +5,15 @@ import {
   computed,
   inject,
   linkedSignal,
-  LOCALE_ID,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideSearch } from '@lucide/angular';
-import { tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
 import { CategoryChips } from '../../expenses/category-chips/category-chips';
-import { Expense, totalAmount } from '../../expenses/expense';
+import { totalAmount } from '../../expenses/expense';
 import {
   categoriesOf,
   entryTotals,
@@ -23,12 +21,11 @@ import {
   filterEntries,
   isFiltering,
 } from '../../expenses/expense-groups';
+import { expenseConfirmations } from '../../expenses/expense-confirmations';
 import { ExpenseSections } from '../../expenses/expense-sections/expense-sections';
 import { expenseSelection } from '../../expenses/expense-selection';
 import { ExpensesApi } from '../../expenses/expenses-api';
-import { deleteConfirmation } from '../../expenses/delete-confirmation';
 import { SelectionTotal } from '../../expenses/selection-total/selection-total';
-import { realizeConfirmation } from '../../expenses/realize-confirmation';
 import { todayIsoDate } from '../../shared/iso-date';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
@@ -72,8 +69,8 @@ export class InvoicesPage {
   private readonly invoicesApi = inject(InvoicesApi);
   private readonly expensesApi = inject(ExpensesApi);
   private readonly dataChanges = inject(DataChanges);
-  private readonly locale = inject(LOCALE_ID);
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
+  protected readonly confirmations = expenseConfirmations(this.confirmDialog);
 
   protected readonly editRequests = inject(EditRequests);
   protected readonly today = todayIsoDate();
@@ -185,23 +182,5 @@ export class InvoicesPage {
     if (invoice) {
       this.invoiceId.set(invoice.id);
     }
-  }
-
-  protected confirmRealize(expense: Expense): void {
-    this.confirmDialog().open(
-      realizeConfirmation(expense, this.locale, () =>
-        this.expensesApi
-          .realize(expense, this.today)
-          .pipe(tap(() => this.dataChanges.expenseSaved())),
-      ),
-    );
-  }
-
-  protected confirmDelete(expense: Expense): void {
-    this.confirmDialog().open(
-      deleteConfirmation(expense, () =>
-        this.expensesApi.delete(expense).pipe(tap(() => this.dataChanges.expenseSaved())),
-      ),
-    );
   }
 }

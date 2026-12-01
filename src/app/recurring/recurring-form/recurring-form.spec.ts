@@ -77,6 +77,7 @@ describe('RecurringForm', () => {
 
   it('should create a monthly fixed expense that launches by itself', async () => {
     await fixture.whenStable();
+    await choose('Mensal');
     await submit();
     expect(create).not.toHaveBeenCalled();
 
@@ -109,8 +110,7 @@ describe('RecurringForm', () => {
 
   it('should plan something that happens only once', async () => {
     await fixture.whenStable();
-    await choose('Uma vez');
-    expect(element.querySelector('.stepper')).toBeNull();
+    expect(element.querySelector<HTMLInputElement>('input[value="UMA_VEZ"]')!.checked).toBe(true);
     expect(element.textContent).not.toContain('Lançar automaticamente');
     expect(element.textContent).not.toContain('Termina em');
 
@@ -132,7 +132,94 @@ describe('RecurringForm', () => {
       realized: false,
       installments: 1,
       invoicePeriod: null,
+      installmentAmounts: null,
     });
+  });
+
+  async function fillOnce(): Promise<void> {
+    await fixture.whenStable();
+    await type('.amount-input', '30000');
+    await type('input[placeholder="Ex.: Internet"]', 'Notebook');
+    await type('input[placeholder="Ex.: Casa"]', 'Casa');
+  }
+
+  async function click(selector: string): Promise<void> {
+    element.querySelector<HTMLButtonElement>(selector)!.click();
+    await fixture.whenStable();
+  }
+
+  async function openDateField(label: string): Promise<HTMLElement> {
+    const field = [...element.querySelectorAll<HTMLElement>('app-date-field')].find(
+      (candidate) => candidate.querySelector('.field-label')?.textContent === label,
+    )!;
+    field.querySelector<HTMLButtonElement>('.trigger')!.click();
+    await fixture.whenStable();
+    return field;
+  }
+
+  function shortcutLabels(field: HTMLElement): (string | undefined)[] {
+    return [...field.querySelectorAll('.shortcuts .chip')].map((chip) => chip.textContent?.trim());
+  }
+
+  it('should plan a credit expense without date once its invoice is chosen', async () => {
+    await fillOnce();
+    const date = await openDateField('Data');
+    [...date.querySelectorAll<HTMLButtonElement>('.shortcuts .chip')]
+      .find((chip) => chip.textContent?.trim() === 'Sem data')!
+      .click();
+    await submit();
+    expect(element.textContent).toContain('Informe a data ou o mês da fatura.');
+    expect(createExpense).not.toHaveBeenCalled();
+
+    const invoice = await openDateField('Mês da fatura');
+    invoice.querySelectorAll<HTMLButtonElement>('.month')[5].click();
+    await submit();
+
+    expect(createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({ realized: false, date: null, invoicePeriod: '2026-06' }),
+    );
+  });
+
+  it('should plan an installment purchase with its own amounts, only on credit and with a date', async () => {
+    await fillOnce();
+    await click('button[aria-label="Mais parcelas"]');
+    expect(element.querySelector('.amount-detail')?.textContent).toMatch(/em 2x de R\$\s150,00/);
+    expect(element.querySelector('app-group-field')).toBeNull();
+    expect(element.querySelectorAll('.method')).toHaveLength(1);
+    expect(shortcutLabels(await openDateField('Data'))).not.toContain('Sem data');
+
+    await type('.parcel-input', '20000');
+    await submit();
+
+    expect(createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 350,
+        realized: false,
+        installments: 2,
+        installmentAmounts: [200, 150],
+      }),
+    );
+  });
+
+  it('should offer installments, the invoice and no date only once and on credit', async () => {
+    await fillOnce();
+    await click('button[aria-label="Mais parcelas"]');
+    await choose('Mensal');
+    expect(element.querySelector('app-installments-field')).toBeNull();
+    expect(element.querySelector('app-invoice-month-field')).toBeNull();
+    expect(element.querySelector('app-group-field')).not.toBeNull();
+    expect(element.querySelectorAll('.method')).toHaveLength(2);
+
+    await click('.method input[value="pix"]');
+    await choose('Uma vez');
+    expect(element.querySelector('app-installments-field')).toBeNull();
+    expect(element.querySelector('app-invoice-month-field')).toBeNull();
+    expect(shortcutLabels(await openDateField('Data'))).not.toContain('Sem data');
+
+    await submit();
+    expect(createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({ paymentMethodId: 'pix', installments: 1, invoicePeriod: null }),
+    );
   });
 
   it('should repeat on the chosen weekdays and keep at least one', async () => {

@@ -74,8 +74,8 @@ describe('PlannedPanel', () => {
             list: () => of(recurring),
             listPending: () =>
               of([
-                { recurringId: 'luz', date: '2020-11-10' },
-                { recurringId: 'internet', date: '2999-12-05' },
+                { recurringId: 'luz', date: '2020-11-10', automatic: false },
+                { recurringId: 'internet', date: '2999-12-05', automatic: true },
               ]),
             listSuggestions: () => of([suggestion]),
             delete: remove,
@@ -111,34 +111,24 @@ describe('PlannedPanel', () => {
   }
 
   it('should list what repeats and what happens once together by date', async () => {
-    const { fixture, element, text } = await render();
+    const { element, text } = await render();
 
     expect(text('.costs dd')).toEqual(['~R$ 180,00', 'R$ 380,00']);
-    expect(text('.group-title')).toEqual(['Precisa de você 1', 'Sugestões pelo histórico 1']);
-    expect(text('.section-summary')).toEqual([
+    expect(text('.group-title')).toEqual(['Sugestões pelo histórico 1']);
+    expect(text('.month-label')).toEqual([
       'Novembro de 2020 ~R$ 180,00',
       'Dezembro de 2999 R$ 410,00',
     ]);
-
-    const december = element.querySelectorAll<HTMLDetailsElement>('details.section')[1];
-    expect(december.querySelector('.list')).toBeNull();
-    december.open = true;
-    december.dispatchEvent(new Event('toggle'));
-    await fixture.whenStable();
-
-    expect(
-      [...december.querySelectorAll('app-pending-occurrence-card, app-expense-card')].map((card) =>
-        card.querySelector('.name')?.textContent?.trim(),
-      ),
-    ).toEqual(['Internet', 'Roller Jam', '1Password']);
-    expect(december.querySelectorAll('.item-label')).toHaveLength(2);
-    expect(december.textContent).toContain('Fibra');
+    expect(element.querySelectorAll('.day-label')).toHaveLength(3);
+    expect(text('app-planned-list .name')).toEqual(['Luz', 'Internet', 'Roller Jam', '1Password']);
+    expect(text('app-planned-list .status')[0]).toMatch(/^Atrasado \d+ dias$/);
+    expect(element.textContent).toContain('Fibra');
   });
 
   it('should realize a planned expense after confirmation', async () => {
     const { fixture, element } = await render();
 
-    fixture.componentInstance['confirmRealize'](skates);
+    fixture.componentInstance['confirmations'].realize(skates);
     await fixture.whenStable();
     expect(element.querySelector('dialog')?.textContent).toContain('"Roller Jam"');
     element.querySelector<HTMLButtonElement>('dialog .success')!.click();
@@ -151,7 +141,24 @@ describe('PlannedPanel', () => {
     const { text } = panel;
     await chooseView(panel, 'group');
 
+    const selector = panel.element.querySelector('app-segmented-selector')!;
+    const attention = panel.element.querySelector('.section.attention')!;
+    expect(selector.compareDocumentPosition(attention)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(panel.element.querySelectorAll('.section[open], .section .list')).toHaveLength(0);
+    const toggled = [...panel.element.querySelectorAll<HTMLDetailsElement>('.section')].map(
+      (section) => {
+        const event = new Promise((resolve) =>
+          section.addEventListener('toggle', resolve, { once: true }),
+        );
+        section.open = true;
+        return event;
+      },
+    );
+    await Promise.all(toggled);
+    await panel.fixture.whenStable();
+    expect(text('app-pending-occurrence-card .tag')).toContain('10/11/2020');
     expect(text('.section-summary')).toEqual([
+      'Precisa de você 1 ~R$ 180,00',
       'Casa 2R$ 100,00/mêsR$ 60,00 uma vez',
       'Sem grupo 3~R$ 280,00/mêsR$ 250,00 uma vez',
     ]);
@@ -160,8 +167,14 @@ describe('PlannedPanel', () => {
       'Uma vez · 05/12/2999',
       'Uma vez · sem data, fatura de 12/2999',
     ]);
-    expect((await render()).text('.section-summary')[0]).toContain('Casa');
     expect(text('.increase')).toEqual(['Subiu de R$ 90,00 para R$ 100,00 em 05/11/2026']);
+
+    await chooseView(panel, 'date');
+    await chooseView(panel, 'group');
+    expect(panel.element.querySelectorAll('.section')).toHaveLength(3);
+    expect(panel.element.querySelectorAll('.section[open], .section .list')).toHaveLength(0);
+
+    expect((await render()).text('.section-summary')[1]).toContain('Casa');
   });
 
   it('should add a suggestion through the form and remember the dismissed ones', async () => {

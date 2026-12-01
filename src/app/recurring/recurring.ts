@@ -40,11 +40,13 @@ export interface Recurring extends NewRecurring {
 export interface PendingDate {
   recurringId: string;
   date: string;
+  automatic: boolean;
 }
 
 export interface PendingOccurrence {
   recurring: Recurring;
   date: string;
+  automatic: boolean;
 }
 
 export interface ResolvedOccurrence {
@@ -155,12 +157,12 @@ export function joinPending(
   pending: readonly PendingDate[],
 ): PendingOccurrence[] {
   const byId = new Map(recurring.map((item) => [item.id, item]));
-  return pending.flatMap(({ recurringId, date }) => {
+  return pending.flatMap(({ recurringId, date, automatic }) => {
     const item = byId.get(recurringId);
-    return item ? [{ recurring: item, date }] : [];
+    return item ? [{ recurring: item, date, automatic }] : [];
   });
 }
 
-export function needsAttention({ recurring, date }: PendingOccurrence, today: string): boolean {
-  return date < today || (date === today && !recurring.automatic);
+export function needsAttention({ date, automatic }: PendingOccurrence, today: string): boolean {
+  return date < today || (date === today && !automatic);
 }

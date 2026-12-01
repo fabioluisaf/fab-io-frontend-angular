@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.day {
+  scroll-margin-block-start: 1rem;
+}
+
+.day + .day {
+  margin-block-start: 1.5rem;
+}
+
+.day.month-start:not(:first-of-type) {
+  margin-block-start: 2.75rem;
+}
+
+.month-total {
+  color: var(--color-text-muted);
+  font-size: calc(0.875rem * var(--font-scale));
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

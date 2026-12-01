@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { CurrencyPipe, formatDate } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,17 +8,22 @@ import {
   linkedSignal,
   LOCALE_ID,
   output,
+  signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CategoryField } from '../../expenses/category-field/category-field';
 import { ExpensesApi } from '../../expenses/expenses-api';
-import { mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
+import { installmentPlan } from '../../expenses/installments-field/installment-plan';
+import { InstallmentsField } from '../../expenses/installments-field/installments-field';
+import { InvoiceMonthField } from '../../expenses/invoice-month-field/invoice-month-field';
+import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { GroupField } from '../../planning/group-field/group-field';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { toCents } from '../../shared/amount-input';
 import { DateField } from '../../shared/date-field/date-field';
+import { DateRow } from '../../shared/date-field/date-row';
 import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
 import { checkedValue, textValue } from '../../shared/input-value';
 import { todayIsoDate } from '../../shared/iso-date';
@@ -48,8 +53,12 @@ type Field = 'amount' | 'name' | 'method' | 'category' | 'start' | 'end';
   imports: [
     AmountField,
     CategoryField,
+    CurrencyPipe,
     DateField,
+    DateRow,
     GroupField,
+    InstallmentsField,
+    InvoiceMonthField,
     PaymentMethodPicker,
     ScheduleFields,
     SegmentedSelector,
@@ -93,7 +102,7 @@ export class RecurringForm {
   protected readonly description = linkedSignal(() => this.recurring()?.description ?? '');
   protected readonly group = linkedSignal(() => this.recurring()?.group ?? '');
   protected readonly repetition = linkedSignal<Repetition>(
-    () => this.source()?.frequency ?? 'MENSAL',
+    () => this.source()?.frequency ?? 'UMA_VEZ',
   );
   protected readonly interval = linkedSignal(() => this.recurring()?.interval ?? 1);
   private readonly initialStart = computed(
@@ -126,6 +135,16 @@ export class RecurringForm {
 
   protected readonly estimated = computed(() => this.amountKind() === 'estimated');
   protected readonly once = computed(() => this.repetition() === 'UMA_VEZ');
+  protected readonly onceOnCredit = computed(() => {
+    const method = this.methodsByUsage().find(({ id }) => id === this.methodId());
+    return this.once() && !!method && isCreditCard(method);
+  });
+  protected readonly plan = installmentPlan(this.cents, this.onceOnCredit);
+  protected readonly invoiceMonth = signal('');
+  protected readonly dateOptional = computed(() => this.onceOnCredit() && this.plan.count() === 1);
+  protected readonly visibleMethods = computed(() =>
+    this.plan.count() > 1 ? this.methodsByUsage().filter(isCreditCard) : this.methodsByUsage(),
+  );
   private readonly weekly = computed(() => this.repetition() === 'SEMANAL');
   private readonly scheduleChanged = computed(() => {
     const recurring = this.recurring();
@@ -154,7 +173,7 @@ export class RecurringForm {
   });
   protected readonly startHint = computed(() => {
     if (this.once()) {
-      return '';
+      return this.dateOptional() ? 'Data opcional se o mês da fatura for escolhido.' : '';
     }
     if (this.editing()) {
       return this.scheduleChanged()
@@ -206,10 +225,11 @@ export class RecurringForm {
       this.submission.send(
         this.expensesApi.create({
           ...details,
-          date: this.start(),
+          date: this.start() || null,
           realized: false,
-          installments: 1,
-          invoicePeriod: null,
+          installments: this.plan.count(),
+          invoicePeriod: this.onceOnCredit() ? this.invoiceMonth() || null : null,
+          installmentAmounts: this.plan.customAmounts(),
         }),
         () => this.saved.emit(),
       );
@@ -239,7 +259,10 @@ export class RecurringForm {
 
   private startError(): string | null {
     if (!this.start()) {
-      return 'Informe a data.';
+      if (!this.dateOptional()) {
+        return 'Informe a data.';
+      }
+      return this.invoiceMonth() ? null : 'Informe a data ou o mês da fatura.';
     }
     return this.editing() && this.scheduleChanged() && this.start() < this.today
       ? 'A próxima data não pode estar no passado.'

@@ -1,0 +1,45 @@
+@for (day of days(); track day.key) {
+  <section #day class="day" [class.month-start]="day.startsMonth">
+    @if (day.startsMonth) {
+      <h2 class="month-label">
+        {{ monthTitle(day.month) }}
+        @if (monthOf(day.month); as month) {
+          <span class="month-total">
+            {{ month.estimated ? '~' : '' }}{{ month.total | currency }}
+          </span>
+        }
+      </h2>
+    }
+    <h3 class="day-label">{{ day.date | dayLabel }}</h3>
+    <ul class="cards" role="list">
+      @for (entry of day.entries; track entry.key) {
+        <li>
+          @if (entry.kind === 'expense') {
+            <app-expense-card
+              [expense]="entry.expense"
+              (editRequested)="editRequests.editExpense(entry.expense)"
+              (copyRequested)="editRequests.copyExpense(entry.expense)"
+              (realizeRequested)="realizeRequested.emit(entry.expense)"
+              (deleteRequested)="deleteRequested.emit(entry.expense)"
+            />
+          } @else {
+            <app-pending-occurrence-card [occurrence]="entry.occurrence" />
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (hasMore()) {
+  <div appInViewport [rootMargin]="loadMargin" (inViewportChange)="showMore($event)"></div>
+}
+
+@if (marks().length > 1) {
+  <app-timeline-scrubber
+    label="Linha do tempo dos planejados"
+    [marks]="marks()"
+    [activeId]="activeMonth()"
+    (selected)="jumpTo($event)"
+  />
+}

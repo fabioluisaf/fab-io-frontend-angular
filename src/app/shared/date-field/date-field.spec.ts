@@ -42,8 +42,8 @@ describe('DateField', () => {
     fixture.detectChanges();
   }
 
-  it('should show the chosen date written out and open the calendar on its month', () => {
-    expect(trigger().textContent?.trim()).toBe('19 de novembro de 2026');
+  it('should show the chosen date in a short form and open the calendar on its month', () => {
+    expect(trigger().textContent?.trim()).toBe('19 nov 2026');
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
 
     open();
@@ -102,7 +102,7 @@ describe('DateField', () => {
     fixture.componentInstance.mode.set('month');
     fixture.componentInstance.value.set('2026-11');
     fixture.detectChanges();
-    expect(trigger().textContent?.trim()).toBe('novembro de 2026');
+    expect(trigger().textContent?.trim()).toBe('nov 2026');
 
     open();
     expect(element.querySelector('.panel-title')?.textContent).toBe('2026');

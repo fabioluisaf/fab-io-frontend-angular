@@ -19,6 +19,10 @@ export class DataChanges {
     this.paymentMethodsState.update((version) => version + 1);
   }
 
+  expenseDeleted(): void {
+    this.recurringState.update((version) => version + 1);
+  }
+
   paymentMethodSaved(): void {
     this.paymentMethodsState.update((version) => version + 1);
   }

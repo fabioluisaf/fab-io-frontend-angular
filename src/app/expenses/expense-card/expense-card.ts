@@ -26,7 +26,7 @@ import {
 } from '@lucide/angular';
 import { SwipeAction, SwipeActions } from '../../shared/swipe-actions/swipe-actions';
 import { Expense } from '../expense';
-import { PAYMENT_TYPE_LABELS } from '../../payment-methods/payment-type';
+import { PAYMENT_TYPE_LABELS, paymentColorOf } from '../../payment-methods/payment-type';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ExpensesApi } from '../expenses-api';
 import { todayIsoDate } from '../../shared/iso-date';
@@ -71,7 +71,7 @@ function isCut(element: HTMLElement | null): boolean {
     SwipeActions,
   ],
   templateUrl: './expense-card.html',
-  styleUrl: './expense-card.css',
+  styleUrls: ['./card-surface.css', './expense-card.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.planned]': '!expense().realized',
@@ -90,6 +90,7 @@ export class ExpenseCard {
 
   readonly expense = input.required<Expense>();
   readonly invoiceView = input(false, { transform: booleanAttribute });
+  readonly showPayment = input(false, { transform: booleanAttribute });
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();
@@ -105,9 +106,7 @@ export class ExpenseCard {
   private readonly today = todayIsoDate();
 
   protected readonly paymentLabel = computed(() => PAYMENT_TYPE_LABELS[this.expense().paymentType]);
-  protected readonly paymentColor = computed(
-    () => `var(--payment-${this.expense().paymentType.toLowerCase()}-border)`,
-  );
+  protected readonly paymentColor = computed(() => paymentColorOf(this.expense().paymentType));
   protected readonly amount = computed(() => {
     const { amount, installment } = this.expense();
     return this.invoiceView() ? amount : (installment?.purchaseAmount ?? amount);

@@ -2,8 +2,14 @@
   <app-amount-field
     [cents]="cents()"
     [error]="errorFor('amount')"
-    (centsChange)="cents.set($event)"
-  />
+    (centsChange)="plan.changeTotal($event)"
+  >
+    @if (plan.adjusted()) {
+      em {{ plan.count() }}x com valores ajustados
+    } @else if (plan.count() > 1) {
+      em {{ plan.count() }}x de {{ plan.installmentAmount() | currency }}
+    }
+  </app-amount-field>
 
   <app-schedule-fields
     [allowOnce]="!editing()"
@@ -59,35 +65,29 @@
     }
   </div>
 
-  <app-date-field
-    [label]="startLabel()"
-    [value]="start()"
-    [invalid]="!!errorFor('start')"
-    [describedBy]="id + '-inicio-detalhe'"
-    (valueChange)="start.set($event)"
-  >
-    <p class="field-hint" [id]="id + '-inicio-detalhe'">
-      @if (errorFor('start'); as message) {
-        <span class="field-error">{{ message }}</span>
-      } @else {
-        {{ startHint() }}
-      }
-    </p>
-  </app-date-field>
-
-  @if (!once()) {
+  <app-date-row>
     <app-date-field
-      label="Termina em"
-      emptyLabel="Sem fim"
-      clearLabel="Sem fim"
-      [value]="end()"
-      [invalid]="!!errorFor('end')"
-      [describedBy]="id + '-fim-detalhe'"
-      (valueChange)="end.set($event)"
-    >
-      <p class="field-error" [id]="id + '-fim-detalhe'">{{ errorFor('end') }}</p>
-    </app-date-field>
-  }
+      emptyLabel="Sem data"
+      [label]="startLabel()"
+      [clearLabel]="dateOptional() ? 'Sem data' : null"
+      [value]="start()"
+      [hint]="startHint()"
+      [error]="errorFor('start')"
+      (valueChange)="start.set($event)"
+    />
+    @if (onceOnCredit()) {
+      <app-invoice-month-field [installments]="plan.count()" [(value)]="invoiceMonth" />
+    } @else if (!once()) {
+      <app-date-field
+        label="Termina em"
+        emptyLabel="Sem fim"
+        clearLabel="Sem fim"
+        [value]="end()"
+        [error]="errorFor('end')"
+        (valueChange)="end.set($event)"
+      />
+    }
+  </app-date-row>
 
   <div class="field">
     <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
@@ -95,7 +95,7 @@
       <p class="field-hint">Não foi possível carregar os métodos de pagamento.</p>
     } @else {
       <app-payment-method-picker
-        [methods]="methodsByUsage()"
+        [methods]="visibleMethods()"
         [value]="methodId()"
         [labelledBy]="id + '-metodo'"
         [invalid]="!!errorFor('method')"
@@ -104,8 +104,14 @@
     }
     @if (errorFor('method'); as message) {
       <p class="field-error">{{ message }}</p>
+    } @else if (plan.count() > 1) {
+      <p class="field-hint">Compras parceladas só podem ser feitas no crédito.</p>
     }
   </div>
+
+  @if (onceOnCredit()) {
+    <app-installments-field [plan]="plan" />
+  }
 
   <app-category-field
     [value]="category()"
@@ -113,7 +119,9 @@
     (valueChange)="category.set($event)"
   />
 
-  <app-group-field [value]="group()" (valueChange)="group.set($event)" />
+  @if (plan.count() === 1) {
+    <app-group-field [value]="group()" (valueChange)="group.set($event)" />
+  }
 
   <div class="field">
     <label class="field-label" [for]="id + '-descricao'">Descrição (opcional)</label>

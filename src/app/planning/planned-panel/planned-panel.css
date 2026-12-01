@@ -63,7 +63,7 @@ svg {
   font-size: calc(1rem * var(--font-scale));
 }
 
-.group-title.attention {
+.section.attention .section-title {
   color: var(--color-warning);
 }
 

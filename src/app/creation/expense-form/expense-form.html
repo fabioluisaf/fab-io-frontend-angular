@@ -4,52 +4,51 @@
   <p class="loading">Carregando…</p>
 } @else {
   <form class="form" novalidate (submit)="save($event)">
-    <app-date-field
-      label="Data"
-      emptyLabel="Sem data"
-      [value]="date()"
-      [clearLabel]="dateOptional() ? 'Sem data' : null"
-      [invalid]="!!errorFor('date')"
-      [describedBy]="id + '-data-detalhe'"
-      [startOpen]="copying()"
-      (valueChange)="date.set($event)"
-    >
-      <p class="field-hint" [id]="id + '-data-detalhe'">
-        @if (errorFor('date'); as message) {
-          <span class="field-error">{{ message }}</span>
-        } @else if (dateOptional()) {
-          Opcional se o mês da fatura for escolhido.
-        }
-      </p>
-    </app-date-field>
+    <app-date-row>
+      <app-date-field
+        label="Data"
+        emptyLabel="Sem data"
+        [value]="date()"
+        [clearLabel]="dateOptional() ? 'Sem data' : null"
+        [hint]="dateOptional() ? 'Data opcional se o mês da fatura for escolhido.' : null"
+        [error]="errorFor('date')"
+        [startOpen]="copying()"
+        (valueChange)="date.set($event)"
+      />
+      @if (isCredit()) {
+        <app-invoice-month-field [installments]="plan.count()" [(value)]="invoiceMonth" />
+      }
+    </app-date-row>
 
     <app-amount-field
       [cents]="amountCents()"
       [error]="errorFor('amount')"
-      (centsChange)="changeAmount($event)"
+      (centsChange)="plan.changeTotal($event)"
     >
-      @if (parcelsAdjusted()) {
-        em {{ effectiveInstallments() }}x com valores ajustados
-      } @else if (effectiveInstallments() > 1) {
-        em {{ effectiveInstallments() }}x de {{ installmentAmount() | currency }}
+      @if (plan.adjusted()) {
+        em {{ plan.count() }}x com valores ajustados
+      } @else if (plan.count() > 1) {
+        em {{ plan.count() }}x de {{ plan.installmentAmount() | currency }}
       }
     </app-amount-field>
 
-    <app-segmented-selector
-      class="choices"
-      label="Situação do gasto"
-      [options]="kindOptions"
-      [value]="kind()"
-      (valueChange)="kind.set($event)"
-    >
-      <ng-template let-option>
-        @if (option.value === 'realized') {
-          <svg lucideCheck class="kind-icon" aria-hidden="true"></svg>
-        } @else {
-          <svg lucideClock class="kind-icon" aria-hidden="true"></svg>
-        }
-      </ng-template>
-    </app-segmented-selector>
+    @if (editing() || copying()) {
+      <app-segmented-selector
+        class="choices"
+        label="Situação do gasto"
+        [options]="kindOptions"
+        [value]="kind()"
+        (valueChange)="kind.set($event)"
+      >
+        <ng-template let-option>
+          @if (option.value === 'realized') {
+            <svg lucideCheck class="kind-icon" aria-hidden="true"></svg>
+          } @else {
+            <svg lucideClock class="kind-icon" aria-hidden="true"></svg>
+          }
+        </ng-template>
+      </app-segmented-selector>
+    }
 
     <div class="field">
       <label class="field-label" [for]="id + '-nome'">Nome</label>
@@ -84,90 +83,13 @@
       }
       @if (errorFor('method'); as message) {
         <p class="field-error">{{ message }}</p>
-      } @else if (effectiveInstallments() > 1) {
+      } @else if (plan.count() > 1) {
         <p class="field-hint">Compras parceladas só podem ser feitas no crédito.</p>
       }
     </div>
 
     @if (installmentsAvailable()) {
-      <div class="field">
-        <span class="field-label" [id]="id + '-parcelas'">Parcelas</span>
-        <div class="stepper" role="group" [attr.aria-labelledby]="id + '-parcelas'">
-          <button
-            type="button"
-            class="stepper-button"
-            aria-label="Menos parcelas"
-            [disabled]="installments() === 1"
-            (click)="changeInstallments(-1)"
-          >
-            <svg lucideMinus aria-hidden="true"></svg>
-          </button>
-          <output class="stepper-value" aria-live="polite">
-            {{ installments() === 1 ? 'À vista' : installments() + 'x' }}
-          </output>
-          <button
-            type="button"
-            class="stepper-button"
-            aria-label="Mais parcelas"
-            (click)="changeInstallments(1)"
-          >
-            <svg lucidePlus aria-hidden="true"></svg>
-          </button>
-        </div>
-        @if (effectiveInstallments() > 1) {
-          <details class="parcels" [open]="parcelsAdjusted()">
-            <summary class="parcels-summary">
-              <svg lucideChevronDown class="parcels-toggle" aria-hidden="true"></svg>
-              Valores das parcelas
-            </summary>
-            <ol class="parcel-list">
-              @for (cents of parcelCents(); track $index) {
-                <li class="parcel">
-                  <label class="parcel-label" [for]="id + '-parcela-' + $index">
-                    {{ $index + 1 }}ª
-                  </label>
-                  <input
-                    class="field-input parcel-input"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    [id]="id + '-parcela-' + $index"
-                    [value]="formatCents(cents)"
-                    (input)="onParcelInput($index, $event)"
-                    (focus)="moveCaretToEnd($event)"
-                  />
-                </li>
-              }
-            </ol>
-            @if (parcelsAdjusted()) {
-              <button type="button" class="split-evenly" (click)="splitParcelsEvenly()">
-                Dividir igualmente
-              </button>
-            }
-          </details>
-        }
-      </div>
-    }
-
-    @if (isCredit()) {
-      <app-date-field
-        label="Mês da fatura"
-        mode="month"
-        emptyLabel="Automática"
-        clearLabel="Automática"
-        [value]="invoiceMonth()"
-        [describedBy]="id + '-fatura-detalhe'"
-        (valueChange)="invoiceMonth.set($event)"
-      >
-        <p class="field-hint" [id]="id + '-fatura-detalhe'">
-          @if (!invoiceMonth()) {
-            Escolhida pela data do gasto.
-          } @else if (effectiveInstallments() > 1) {
-            Primeira parcela nesta fatura.
-          } @else {
-            Gasto lançado nesta fatura.
-          }
-        </p>
-      </app-date-field>
+      <app-installments-field [plan]="plan" />
     }
 
     <app-category-field

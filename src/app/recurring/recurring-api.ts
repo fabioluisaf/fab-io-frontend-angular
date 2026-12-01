@@ -46,6 +46,12 @@ interface SuggestionDto {
   vezes: number;
 }
 
+export interface PendingDto {
+  recorrenteId: string;
+  data: string;
+  lancamentoAutomatico: boolean;
+}
+
 interface ResolvedDto {
   data: string;
   gastoId: string | null;
@@ -57,6 +63,14 @@ const URL = `${API_URL}/recorrentes`;
 
 function requiredDate(date: string): string {
   return fromBrazilianDate(date) ?? '';
+}
+
+export function toPendingDate(dto: PendingDto): PendingDate {
+  return {
+    recurringId: dto.recorrenteId,
+    date: requiredDate(dto.data),
+    automatic: dto.lancamentoAutomatico,
+  };
 }
 
 function toRecurring(dto: RecurringDto): Recurring {
@@ -117,17 +131,10 @@ export class RecurringApi {
 
   listPending(from: string, to: string): Observable<PendingDate[]> {
     return this.http
-      .get<ApiResponse<{ recorrenteId: string; data: string }[]>>(`${URL}/pendentes`, {
+      .get<ApiResponse<PendingDto[]>>(`${URL}/pendentes`, {
         params: new HttpParams().set('inicio', from).set('fim', to),
       })
-      .pipe(
-        map(({ dados }) =>
-          dados.map(({ recorrenteId, data }) => ({
-            recurringId: recorrenteId,
-            date: requiredDate(data),
-          })),
-        ),
-      );
+      .pipe(map(({ dados }) => dados.map(toPendingDate)));
   }
 
   create(recurring: NewRecurring): Observable<void> {

@@ -90,25 +90,9 @@ describe('ExpenseForm', () => {
     expect(element.querySelector('.stepper')).toBeNull();
   });
 
-  it('should offer the planning group only for a single planned expense', () => {
-    const groupField = () => element.querySelector('app-group-field');
-    expect(groupField()).toBeNull();
-
-    element.querySelector<HTMLInputElement>('input[value="planned"]')!.click();
-    fixture.detectChanges();
-    type('.amount-input', '3000');
-    type('input[placeholder="Ex.: Mercado do mês"]', 'Roller Jam');
-    type('input[placeholder="Ex.: Casa"]', 'Lazer');
-    [...element.querySelectorAll<HTMLButtonElement>('.groups .chip')]
-      .find((chip) => chip.textContent?.trim() === 'Patins')!
-      .click();
-    fixture.detectChanges();
-    submit();
-    expect(created[0]).toMatchObject({ realized: false, group: 'Patins' });
-
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
-    expect(groupField()).toBeNull();
+  it('should create only realized expenses, leaving the planned ones to the planning form', () => {
+    expect(element.querySelector('input[value="planned"]')).toBeNull();
+    expect(element.querySelector('app-group-field')).toBeNull();
   });
 
   it('should point out every missing field instead of saving', () => {
@@ -191,70 +175,6 @@ describe('ExpenseForm', () => {
     fixture.detectChanges();
     return field;
   }
-
-  function shortcuts(field: HTMLElement): HTMLButtonElement[] {
-    return [...field.querySelectorAll<HTMLButtonElement>('.shortcuts .chip')];
-  }
-
-  function choosePlanned(): void {
-    element
-      .querySelectorAll<HTMLInputElement>('app-segmented-selector input[type="radio"]')[1]
-      .click();
-    fixture.detectChanges();
-  }
-
-  it('should allow a planned credit expense without date once its invoice is chosen', () => {
-    type('.amount-input', '5000');
-    type('input[placeholder="Ex.: Mercado do mês"]', 'Viagem');
-    type('input[placeholder="Ex.: Casa"]', 'Lazer');
-    choosePlanned();
-    shortcuts(openDateField('Data'))
-      .find((chip) => chip.textContent?.trim() === 'Sem data')!
-      .click();
-    fixture.detectChanges();
-
-    submit();
-    expect(element.textContent).toContain('Informe a data ou o mês da fatura.');
-    expect(created).toEqual([]);
-
-    openDateField('Mês da fatura').querySelectorAll<HTMLButtonElement>('.month')[5].click();
-    fixture.detectChanges();
-    submit();
-
-    expect(created[0]).toEqual(
-      expect.objectContaining({ realized: false, date: null, installments: 1 }),
-    );
-    expect(created[0].invoicePeriod).toMatch(/^\d{4}-06$/);
-  });
-
-  it('should require a date for planned expenses outside credit', () => {
-    type('.amount-input', '5000');
-    type('input[placeholder="Ex.: Mercado do mês"]', 'Aluguel');
-    type('input[placeholder="Ex.: Casa"]', 'Casa');
-    element.querySelector<HTMLInputElement>('.method input[value="pix"]')!.click();
-    choosePlanned();
-    expect(shortcuts(openDateField('Data')).map((chip) => chip.textContent?.trim())).toEqual([
-      'Hoje',
-      'Ontem',
-    ]);
-  });
-
-  it('should plan an installment purchase, which still needs a date', () => {
-    type('.amount-input', '30000');
-    type('input[placeholder="Ex.: Mercado do mês"]', 'Notebook');
-    type('input[placeholder="Ex.: Casa"]', 'Casa');
-    choosePlanned();
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
-
-    expect(shortcuts(openDateField('Data')).map((chip) => chip.textContent?.trim())).toEqual([
-      'Hoje',
-      'Ontem',
-    ]);
-    submit();
-
-    expect(created[0]).toEqual(expect.objectContaining({ realized: false, installments: 2 }));
-  });
 
   it('should hide the other methods while splitting into installments', () => {
     expect(element.querySelectorAll('.method').length).toBe(2);
@@ -379,6 +299,43 @@ describe('ExpenseForm', () => {
     expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
       'Salvar gasto',
     );
+  });
+
+  it('should copy a planned expense, offering the group only while it is planned and single', async () => {
+    TestBed.inject(ExpensesApi).loadForEdit = () =>
+      of({
+        name: 'Roller Jam',
+        amount: 30,
+        category: 'Lazer',
+        paymentMethodId: 'credito',
+        date: '2026-11-10',
+        description: null,
+        realized: false,
+        installments: 1,
+        invoicePeriod: null,
+        group: 'Patins',
+      });
+    fixture.componentRef.setInput('copyOf', buildExpense());
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const groupField = () => element.querySelector('app-group-field');
+    expect(element.querySelector<HTMLInputElement>('input[value="planned"]')!.checked).toBe(true);
+    expect(groupField()).not.toBeNull();
+
+    openDateField('Mês da fatura').querySelectorAll<HTMLButtonElement>('.month')[5].click();
+    fixture.detectChanges();
+    submit();
+    expect(created[0]).toMatchObject({ realized: false, date: null, group: 'Patins' });
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
+    fixture.detectChanges();
+    expect(groupField()).toBeNull();
+
+    element.querySelector<HTMLButtonElement>('button[aria-label="Menos parcelas"]')!.click();
+    element.querySelector<HTMLInputElement>('input[value="realized"]')!.click();
+    fixture.detectChanges();
+    expect(groupField()).toBeNull();
   });
 
   describe('when editing', () => {

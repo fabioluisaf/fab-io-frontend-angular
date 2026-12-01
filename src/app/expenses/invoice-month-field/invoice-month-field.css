@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+@container date-row (inline-size >= 19em) {
+  :host {
+    display: contents;
+  }
+}

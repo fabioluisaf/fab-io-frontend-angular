@@ -65,17 +65,6 @@
   border-color: var(--color-primary);
 }
 
-.selection {
-  position: fixed;
-  inset-inline: 1rem;
-  bottom: calc(
-    var(--control-bar-offset) + var(--control-bar-height) + 0.75rem + env(safe-area-inset-bottom)
-  );
-  z-index: 9;
-  max-inline-size: 30rem;
-  margin-inline: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .entries-area,
   .search {

@@ -1,0 +1,9 @@
+<app-date-field
+  label="Mês da fatura"
+  mode="month"
+  emptyLabel="Automática"
+  clearLabel="Automática"
+  [value]="value()"
+  [hint]="hint()"
+  (valueChange)="value.set($event)"
+/>

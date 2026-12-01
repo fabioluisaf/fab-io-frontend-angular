@@ -12,23 +12,20 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  LucideCheck,
-  LucideChevronDown,
-  LucideClock,
-  LucideMinus,
-  LucidePlus,
-} from '@lucide/angular';
+import { LucideCheck, LucideClock } from '@lucide/angular';
 import { CategoryField } from '../../expenses/category-field/category-field';
 import { Expense, ExpenseKind, NewExpense } from '../../expenses/expense';
 import { ExpensesApi } from '../../expenses/expenses-api';
+import { installmentPlan } from '../../expenses/installments-field/installment-plan';
+import { InstallmentsField } from '../../expenses/installments-field/installments-field';
+import { InvoiceMonthField } from '../../expenses/invoice-month-field/invoice-month-field';
 import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodPicker } from '../../payment-methods/payment-method-picker/payment-method-picker';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { GroupField } from '../../planning/group-field/group-field';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { DateField } from '../../shared/date-field/date-field';
-import { isEvenSplit, splitEvenly } from './installment-split';
+import { DateRow } from '../../shared/date-field/date-row';
 import {
   SegmentedSelector,
   SelectorOption,
@@ -36,11 +33,9 @@ import {
 import { valueOr } from '../../shared/resource-value';
 import { uniqueId } from '../../shared/unique-id';
 import { textValue } from '../../shared/input-value';
-import { centsFormatter, centsFromInput, moveCaretToEnd, toCents } from '../../shared/amount-input';
+import { toCents } from '../../shared/amount-input';
 import { todayIsoDate } from '../../shared/iso-date';
 import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
-
-const MAX_INSTALLMENTS = 1000;
 
 type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
 
@@ -51,12 +46,12 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
     CategoryField,
     CurrencyPipe,
     DateField,
+    DateRow,
     GroupField,
+    InstallmentsField,
+    InvoiceMonthField,
     LucideCheck,
-    LucideChevronDown,
     LucideClock,
-    LucideMinus,
-    LucidePlus,
     PaymentMethodPicker,
     SegmentedSelector,
   ],
@@ -66,10 +61,8 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
 })
 export class ExpenseForm {
   protected readonly textValue = textValue;
-  protected readonly moveCaretToEnd = moveCaretToEnd;
   private readonly expensesApi = inject(ExpensesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
-  protected readonly formatCents = centsFormatter();
 
   readonly expense = input<Expense | null>(null);
   readonly copyOf = input<Expense | null>(null);
@@ -99,7 +92,6 @@ export class ExpenseForm {
   protected readonly name = signal('');
   protected readonly kind = signal<ExpenseKind>('realized');
   protected readonly date = signal(todayIsoDate());
-  protected readonly installments = signal(1);
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');
@@ -135,32 +127,17 @@ export class ExpenseForm {
   protected readonly installmentsAvailable = computed(() =>
     this.editing() ? this.editingPurchase() : this.isCredit(),
   );
-  protected readonly effectiveInstallments = computed(() =>
-    this.installmentsAvailable() ? this.installments() : 1,
-  );
+  protected readonly plan = installmentPlan(this.amountCents, this.installmentsAvailable);
   protected readonly visibleMethods = computed(() =>
-    this.editingPurchase() || this.effectiveInstallments() > 1
+    this.editingPurchase() || this.plan.count() > 1
       ? this.methodsByUsage().filter(isCreditCard)
       : this.methodsByUsage(),
   );
   protected readonly dateOptional = computed(
-    () => this.kind() === 'planned' && this.effectiveInstallments() === 1 && this.isCredit(),
+    () => this.kind() === 'planned' && this.plan.count() === 1 && this.isCredit(),
   );
   protected readonly groupVisible = computed(
-    () =>
-      this.kind() === 'planned' && this.effectiveInstallments() === 1 && !this.editingPurchase(),
-  );
-  protected readonly installmentAmount = computed(
-    () => this.amountCents() / 100 / this.effectiveInstallments(),
-  );
-  private readonly customParcelCents = signal<number[] | null>(null);
-  protected readonly parcelCents = computed(() => {
-    const count = this.effectiveInstallments();
-    const custom = this.customParcelCents();
-    return custom?.length === count ? custom : splitEvenly(this.amountCents(), count);
-  });
-  protected readonly parcelsAdjusted = computed(
-    () => this.customParcelCents()?.length === this.effectiveInstallments(),
+    () => this.kind() === 'planned' && this.plan.count() === 1 && !this.editingPurchase(),
   );
 
   protected readonly errors = computed<Record<Field, string | null>>(() => {
@@ -200,29 +177,6 @@ export class ExpenseForm {
     return this.submission.submitted() ? this.errors()[field] : null;
   }
 
-  protected changeAmount(cents: number): void {
-    this.amountCents.set(cents);
-    this.customParcelCents.set(null);
-  }
-
-  protected onParcelInput(index: number, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const parcels = [...this.parcelCents()];
-    parcels[index] = centsFromInput(input.value);
-    this.customParcelCents.set(parcels);
-    this.amountCents.set(parcels.reduce((sum, cents) => sum + cents, 0));
-    input.value = this.formatCents(parcels[index]);
-  }
-
-  protected splitParcelsEvenly(): void {
-    this.customParcelCents.set(null);
-  }
-
-  protected changeInstallments(step: number): void {
-    this.installments.update((count) => Math.min(MAX_INSTALLMENTS, Math.max(1, count + step)));
-    this.customParcelCents.set(null);
-  }
-
   protected save(event: Event): void {
     this.submission.start(event);
     const method = this.methodId();
@@ -240,11 +194,9 @@ export class ExpenseForm {
       date: this.date() || null,
       description: description || null,
       realized: this.kind() === 'realized',
-      installments: this.effectiveInstallments(),
+      installments: this.plan.count(),
       invoicePeriod: this.isCredit() ? this.invoiceMonth() || null : null,
-      installmentAmounts: this.parcelsAdjusted()
-        ? this.parcelCents().map((cents) => cents / 100)
-        : null,
+      installmentAmounts: this.plan.customAmounts(),
       group: this.group().trim() || null,
     };
     this.submission.send(
@@ -258,14 +210,10 @@ export class ExpenseForm {
     this.name.set(draft.name);
     this.kind.set(draft.realized ? 'realized' : 'planned');
     this.date.set(this.copying() ? '' : (draft.date ?? ''));
-    this.installments.set(draft.installments);
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
     this.category.set(draft.category);
     this.description.set(draft.description ?? '');
     this.group.set(draft.group ?? '');
-    const parcels = draft.installmentAmounts?.map(toCents) ?? null;
-    this.customParcelCents.set(
-      parcels && parcels.length > 1 && !isEvenSplit(parcels) ? parcels : null,
-    );
+    this.plan.load(draft.installments, draft.installmentAmounts?.map(toCents) ?? null);
   }
 }

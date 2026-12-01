@@ -29,11 +29,25 @@
   @if (realizable()) {
     <button type="button" class="menu-item" (click)="requestRealize(menu)">
       <svg lucideCircleCheck aria-hidden="true"></svg>
-      Realizar
+      {{ realizeLabel() }}
     </button>
   }
-  <button type="button" class="menu-item danger" (click)="requestDelete(menu)">
-    <svg lucideTrash aria-hidden="true"></svg>
-    Excluir
-  </button>
+  @if (linkable()) {
+    <button type="button" class="menu-item" (click)="requestLink(menu)">
+      <svg lucideLink aria-hidden="true"></svg>
+      Já lancei
+    </button>
+  }
+  @if (skippable()) {
+    <button type="button" class="menu-item" (click)="requestSkip(menu)">
+      <svg lucideSkipForward aria-hidden="true"></svg>
+      Pular
+    </button>
+  }
+  @if (deletable()) {
+    <button type="button" class="menu-item danger" (click)="requestDelete(menu)">
+      <svg lucideTrash aria-hidden="true"></svg>
+      Excluir
+    </button>
+  }
 </div>

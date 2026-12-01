@@ -1,0 +1,56 @@
+<div class="field">
+  <span class="field-label" [id]="id + '-parcelas'">Parcelas</span>
+  <div class="stepper" role="group" [attr.aria-labelledby]="id + '-parcelas'">
+    <button
+      type="button"
+      class="stepper-button"
+      aria-label="Menos parcelas"
+      [disabled]="plan().count() === 1"
+      (click)="plan().changeCount(-1)"
+    >
+      <svg lucideMinus aria-hidden="true"></svg>
+    </button>
+    <output class="stepper-value" aria-live="polite">
+      {{ plan().count() === 1 ? 'À vista' : plan().count() + 'x' }}
+    </output>
+    <button
+      type="button"
+      class="stepper-button"
+      aria-label="Mais parcelas"
+      (click)="plan().changeCount(1)"
+    >
+      <svg lucidePlus aria-hidden="true"></svg>
+    </button>
+  </div>
+  @if (plan().count() > 1) {
+    <details class="parcels" [open]="plan().adjusted()">
+      <summary class="parcels-summary">
+        <svg lucideChevronDown class="parcels-toggle" aria-hidden="true"></svg>
+        Valores das parcelas
+      </summary>
+      <ol class="parcel-list">
+        @for (cents of plan().parcelCents(); track $index) {
+          <li class="parcel">
+            <label class="parcel-label" [for]="id + '-parcela-' + $index">
+              {{ $index + 1 }}ª
+            </label>
+            <input
+              class="field-input parcel-input"
+              inputmode="numeric"
+              autocomplete="off"
+              [id]="id + '-parcela-' + $index"
+              [value]="formatCents(cents)"
+              (input)="onParcelInput($index, $event)"
+              (focus)="moveCaretToEnd($event)"
+            />
+          </li>
+        }
+      </ol>
+      @if (plan().adjusted()) {
+        <button type="button" class="split-evenly" (click)="plan().splitEvenly()">
+          Dividir igualmente
+        </button>
+      }
+    </details>
+  }
+</div>

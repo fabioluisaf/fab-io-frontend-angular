@@ -10,14 +10,24 @@ import {
   LucideCircleCheck,
   LucideCopy,
   LucideEllipsis,
+  LucideLink,
   LucidePencil,
+  LucideSkipForward,
   LucideTrash,
 } from '@lucide/angular';
 import { uniqueId } from '../unique-id';
 
 @Component({
   selector: 'app-actions-menu',
-  imports: [LucideCircleCheck, LucideCopy, LucideEllipsis, LucidePencil, LucideTrash],
+  imports: [
+    LucideCircleCheck,
+    LucideCopy,
+    LucideEllipsis,
+    LucideLink,
+    LucidePencil,
+    LucideSkipForward,
+    LucideTrash,
+  ],
   templateUrl: './actions-menu.html',
   styleUrl: './actions-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,10 +39,16 @@ import { uniqueId } from '../unique-id';
 export class ActionsMenu {
   readonly label = input.required<string>();
   readonly copyable = input(false, { transform: booleanAttribute });
-  readonly realizable = input(false);
+  readonly realizable = input(false, { transform: booleanAttribute });
+  readonly realizeLabel = input('Realizar');
+  readonly linkable = input(false, { transform: booleanAttribute });
+  readonly skippable = input(false, { transform: booleanAttribute });
+  readonly deletable = input(true, { transform: booleanAttribute });
   readonly editRequested = output<void>();
   readonly copyRequested = output<void>();
   readonly realizeRequested = output<void>();
+  readonly linkRequested = output<void>();
+  readonly skipRequested = output<void>();
   readonly deleteRequested = output<void>();
 
   protected readonly menuId = uniqueId('acoes');
@@ -56,6 +72,16 @@ export class ActionsMenu {
   protected requestRealize(menu: HTMLElement): void {
     menu.hidePopover();
     this.realizeRequested.emit();
+  }
+
+  protected requestLink(menu: HTMLElement): void {
+    menu.hidePopover();
+    this.linkRequested.emit();
+  }
+
+  protected requestSkip(menu: HTMLElement): void {
+    menu.hidePopover();
+    this.skipRequested.emit();
   }
 
   protected requestDelete(menu: HTMLElement): void {

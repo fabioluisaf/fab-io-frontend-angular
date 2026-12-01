@@ -1,0 +1,12 @@
+<details class="entries" [open]="open()" (toggle)="toggled($event)">
+  <summary class="entries-title">
+    <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+    <ng-content select="[sectionMarker]" />
+    <span class="entries-name">{{ title() }}</span>
+    <span class="entries-total">{{ estimated() ? '~' : '' }}{{ total() | currency }}</span>
+    @if (count() !== null) {
+      <span class="entries-count">{{ count() }}</span>
+    }
+  </summary>
+  <ng-content />
+</details>

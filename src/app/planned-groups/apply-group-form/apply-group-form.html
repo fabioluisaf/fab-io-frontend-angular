@@ -41,32 +41,17 @@
       mode="month"
       emptyLabel="Escolha o mês"
       [value]="invoiceMonth()"
-      [invalid]="!!errorFor('target')"
-      [describedBy]="id + '-destino-detalhe'"
+      hint="Os gastos entram nesta fatura, sem data."
+      [error]="errorFor('target')"
       (valueChange)="invoiceMonth.set($event)"
-    >
-      <p class="field-hint" [id]="id + '-destino-detalhe'">
-        @if (errorFor('target'); as message) {
-          <span class="field-error">{{ message }}</span>
-        } @else {
-          Os gastos entram nesta fatura, sem data.
-        }
-      </p>
-    </app-date-field>
+    />
   } @else {
     <app-date-field
       label="Data"
       [value]="date()"
-      [invalid]="!!errorFor('target')"
-      [describedBy]="id + '-destino-detalhe'"
+      [error]="errorFor('target')"
       (valueChange)="date.set($event)"
-    >
-      <p class="field-hint" [id]="id + '-destino-detalhe'">
-        @if (errorFor('target'); as message) {
-          <span class="field-error">{{ message }}</span>
-        }
-      </p>
-    </app-date-field>
+    />
   }
 
   <section class="review" [attr.aria-labelledby]="id + '-revisao'">

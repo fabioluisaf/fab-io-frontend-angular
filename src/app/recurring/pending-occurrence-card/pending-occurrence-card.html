@@ -1,60 +1,140 @@
-<div class="summary">
-  <span class="name">{{ recurring().name }}</span>
-  <strong class="amount">
-    {{ recurring().estimated ? '~' : '' }}{{ recurring().amount | currency }}
-  </strong>
-</div>
-@if (recurring().description; as description) {
-  <p class="description">{{ description }}</p>
-}
-<p class="details">
-  <span class="status">{{ status() }}</span>
-  · {{ occurrence().date | date: 'dd/MM/yyyy' }} · {{ paymentLabel() }}
-</p>
+@let item = recurring();
+<app-swipe-actions
+  [startLabel]="mode() === 'idle' && !running() ? 'Editar' : null"
+  (startTriggered)="edit()"
+>
+  <svg lucidePencil swipeStartIcon class="action-icon" aria-hidden="true"></svg>
+  <button
+    appSwipeAction
+    color="var(--color-success)"
+    [label]="item.estimated ? 'Confirmar' : 'Lançar'"
+    (click)="mode.set('launch')"
+  >
+    <svg lucideCircleCheck class="action-icon" aria-hidden="true"></svg>
+  </button>
+  <article
+    class="expense-card"
+    [style.--institution-color]="item.institution.color"
+    [style.--payment-color]="paymentColor()"
+  >
+    @if (selectable()) {
+      <input
+        type="checkbox"
+        class="select"
+        [checked]="selected()"
+        [attr.aria-label]="'Selecionar ' + item.name"
+        (change)="selectedChange.emit(checkedValue($event))"
+      />
+    }
+    <div class="body">
+      <div class="summary">
+        <h4 class="name">{{ item.name }}</h4>
+        <p class="amount">{{ item.estimated ? '~' : '' }}{{ item.amount | currency }}</p>
+      </div>
 
-@switch (mode()) {
-  @case ('idle') {
-    <div class="actions">
-      <button type="button" class="chip main" [disabled]="running()" (click)="mode.set('launch')">
-        {{ recurring().estimated ? 'Confirmar valor' : 'Lançar' }}
-      </button>
-      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('link')">
-        Já lancei
-      </button>
-      <button type="button" class="chip" [disabled]="running()" (click)="skip()">Pular</button>
-    </div>
-  }
-  @case ('launch') {
-    <app-amount-field replaceOnFocus [cents]="cents()" (centsChange)="cents.set($event)" />
-    <app-date-field label="Data" [value]="expenseDate()" (valueChange)="expenseDate.set($event)" />
-    <div class="actions">
-      <button
-        type="button"
-        class="chip main"
-        [disabled]="running() || cents() === 0 || !expenseDate()"
-        (click)="launch()"
-      >
-        {{ running() ? 'Lançando…' : 'Lançar gasto' }}
-      </button>
-      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
-        Cancelar
-      </button>
-    </div>
-  }
-  @case ('link') {
-    <app-expense-link-picker
-      [name]="recurring().name"
-      [disabled]="running()"
-      (picked)="link($event)"
-    />
-    <div class="actions">
-      <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
-        Cancelar
-      </button>
-    </div>
-  }
-}
+      <ul class="details" role="list">
+        @if (status(); as status) {
+          <li class="tag status">{{ status }}</li>
+        }
+        @if (showDate()) {
+          <li class="tag">{{ occurrence().date | date: 'dd/MM/yyyy' }}</li>
+        }
+        <li class="tag">{{ item.category }}</li>
+        <li class="tag">
+          @if (item.institution.iconUrl; as iconUrl) {
+            <img class="institution-icon" [ngSrc]="iconUrl" width="16" height="16" alt="" />
+          }
+          {{ item.institution.name }} · {{ paymentLabel() }}
+        </li>
+        <li class="tag">
+          @if (occurrence().automatic) {
+            <svg lucideZap size="14" aria-hidden="true"></svg>
+            Automático
+          } @else {
+            <svg lucideRepeat size="14" aria-hidden="true"></svg>
+            Recorrente
+          }
+        </li>
+      </ul>
 
-@if (failed()) {
-  <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
-}
+      @if (item.description; as description) {
+        <p class="description">{{ description }}</p>
+      }
+
+      @switch (mode()) {
+        @case ('idle') {
+          @if (attention()) {
+            <div class="actions">
+              <button
+                type="button"
+                class="chip main"
+                [disabled]="running()"
+                (click)="mode.set('launch')"
+              >
+                {{ launchLabel() }}
+              </button>
+              <button type="button" class="chip" [disabled]="running()" (click)="mode.set('link')">
+                Já lancei
+              </button>
+              <button type="button" class="chip" [disabled]="running()" (click)="skip()">
+                Pular
+              </button>
+            </div>
+          }
+        }
+        @case ('launch') {
+          <app-amount-field replaceOnFocus [cents]="cents()" (centsChange)="cents.set($event)" />
+          <app-date-field
+            label="Data"
+            [value]="expenseDate()"
+            (valueChange)="expenseDate.set($event)"
+          />
+          <div class="actions">
+            <button
+              type="button"
+              class="chip main"
+              [disabled]="running() || cents() === 0 || !expenseDate()"
+              (click)="launch()"
+            >
+              {{ running() ? 'Lançando…' : 'Lançar gasto' }}
+            </button>
+            <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
+              Cancelar
+            </button>
+          </div>
+        }
+        @case ('link') {
+          <app-expense-link-picker
+            [name]="item.name"
+            [disabled]="running()"
+            (picked)="link($event)"
+          />
+          <div class="actions">
+            <button type="button" class="chip" [disabled]="running()" (click)="mode.set('idle')">
+              Cancelar
+            </button>
+          </div>
+        }
+      }
+
+      @if (failed()) {
+        <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
+      }
+    </div>
+    @if (mode() === 'idle' && !running()) {
+      <app-actions-menu
+        class="actions-menu"
+        linkable
+        skippable
+        realizable
+        [deletable]="false"
+        [label]="'Ações de ' + item.name"
+        [realizeLabel]="launchLabel()"
+        (editRequested)="edit()"
+        (realizeRequested)="mode.set('launch')"
+        (linkRequested)="mode.set('link')"
+        (skipRequested)="skip()"
+      />
+    }
+  </article>
+</app-swipe-actions>

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
+import { EditRequests } from '../../core/edit-requests';
 import { provideAppLocale } from '../../core/locale';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { buildExpense } from '../../expenses/testing/expense-builder';
@@ -13,6 +14,7 @@ describe('PendingOccurrenceCard', () => {
   const api = { launch: vi.fn(), link: vi.fn(), skip: vi.fn() };
 
   beforeEach(() => {
+    HTMLElement.prototype.hidePopover ??= vi.fn();
     vi.useFakeTimers({ now: new Date(2026, 10, 30), toFake: ['Date'] });
     Object.values(api).forEach((request) => request.mockReset().mockReturnValue(of(undefined)));
     const installment = { number: 1, count: 2, purchaseId: 'x', purchaseAmount: 10 };
@@ -35,9 +37,10 @@ describe('PendingOccurrenceCard', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  async function render(recurring: Partial<Recurring>, date: string) {
+  async function render(recurring: Partial<Recurring>, date: string, automatic = false) {
     const fixture = TestBed.createComponent(PendingOccurrenceCard);
-    fixture.componentRef.setInput('occurrence', { recurring: buildRecurring(recurring), date });
+    const occurrence = { recurring: buildRecurring(recurring), date, automatic };
+    fixture.componentRef.setInput('occurrence', occurrence);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     const click = async (label: string) => {
@@ -54,7 +57,7 @@ describe('PendingOccurrenceCard', () => {
       { name: 'Luz', amount: 180, estimated: true, automatic: false },
       '2026-11-28',
     );
-    expect(element.querySelector('.status')?.textContent).toBe('Atrasado 2 dias');
+    expect(element.querySelector('.status')?.textContent?.trim()).toBe('Atrasado 2 dias');
     expect(element.querySelector('.amount')?.textContent).toMatch(/~R\$\s180,00/);
     expect(element.classList).toContain('attention');
 
@@ -74,9 +77,27 @@ describe('PendingOccurrenceCard', () => {
     expect(TestBed.inject(DataChanges).recurring()).toBe(1);
   });
 
-  it('should tell when it launches by itself and let the user skip it', async () => {
+  it('should wait for the user when a date no longer launches by itself', async () => {
+    const { element } = await render({ automatic: true }, '2026-11-30', false);
+
+    expect(element.querySelector('.status')?.textContent?.trim()).toBe('É hoje');
+    expect(element.querySelector('.details')?.textContent).not.toContain('Automático');
+    expect(element.querySelectorAll('.actions .chip')).toHaveLength(3);
+  });
+
+  it('should ask to edit the recurring, without offering to delete it', async () => {
     const { element, click } = await render({}, '2026-12-05');
-    expect(element.querySelector('.status')?.textContent).toBe('Será lançado automaticamente');
+    expect(element.querySelector('.menu')?.textContent).not.toContain('Excluir');
+
+    await click('Editar');
+    expect(TestBed.inject(EditRequests).request()).toMatchObject({ kind: 'recurring' });
+  });
+
+  it('should tell when it launches by itself and let the user skip it from the menu', async () => {
+    const { element, click } = await render({}, '2026-12-05', true);
+    expect(element.querySelector('.details')?.textContent).toContain('Automático');
+    expect(element.querySelector('.status')).toBeNull();
+    expect(element.querySelector('.actions')).toBeNull();
     expect(element.classList).not.toContain('attention');
 
     await click('Pular');

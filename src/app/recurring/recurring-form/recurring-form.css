@@ -30,8 +30,3 @@
   display: block;
   font-weight: 600;
 }
-
-.field-hint:empty,
-.field-error:empty {
-  display: none;
-}

@@ -1,6 +1,5 @@
-import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
-import { LucideChevronDown } from '@lucide/angular';
+import { CollapsibleSection } from '../../shared/collapsible-section/collapsible-section';
 import { withMember } from '../../shared/with-member';
 import { DayLabelPipe } from '../day-label-pipe';
 import { Expense } from '../expense';
@@ -9,7 +8,7 @@ import { ExpenseSection } from '../expense-groups';
 
 @Component({
   selector: 'app-expense-sections',
-  imports: [CurrencyPipe, DayLabelPipe, ExpenseCard, LucideChevronDown],
+  imports: [CollapsibleSection, DayLabelPipe, ExpenseCard],
   templateUrl: './expense-sections.html',
   styleUrl: './expense-sections.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,11 +23,8 @@ export class ExpenseSections {
   readonly realizeRequested = output<Expense>();
   readonly deleteRequested = output<Expense>();
 
-  protected sectionToggled(key: string, event: Event): void {
-    const { open } = event.target as HTMLDetailsElement;
-    if (open !== this.openSections().has(key)) {
-      this.openSections.update((current) => withMember(current, key, open));
-    }
+  protected setOpen(key: string, open: boolean): void {
+    this.openSections.update((current) => withMember(current, key, open));
   }
 
   protected setSelected({ id }: Expense, selected: boolean): void {

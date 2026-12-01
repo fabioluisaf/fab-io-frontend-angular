@@ -1,0 +1,69 @@
+@for (part of parts; track part.key) {
+  @let section = sections()?.[part.key];
+  @if (section && section.count === 0) {
+    <p class="empty-part">
+      <span class="swatch" [class]="part.key"></span>
+      <span class="empty-name">{{ part.label }}</span>
+      <span class="empty-total">{{ month()[part.key] | currency }}</span>
+    </p>
+  } @else {
+    <app-collapsible-section
+      spread
+      [title]="part.label"
+      [total]="month()[part.key]"
+      [estimated]="part.key === 'recurring' && month().estimated"
+      [count]="section?.count ?? null"
+      [open]="openParts().has(part.key)"
+      (openChange)="setOpen(part.key, $event)"
+    >
+      <span sectionMarker class="swatch" [class]="part.key"></span>
+      @if (openParts().has(part.key)) {
+        @if (section) {
+          @for (group of section.groups; track group.key) {
+            @let heading = group.title ?? (group.date ? (group.date | dayLabel) : null);
+            <section class="group" [attr.aria-label]="heading">
+              @if (heading) {
+                <h3 class="day-label">{{ heading }}</h3>
+              }
+              <ul class="entry-list" role="list">
+                @for (entry of group.entries; track entry.key) {
+                  <li>
+                    @if (entry.expense; as expense) {
+                      <app-expense-card
+                        invoiceView
+                        showPayment
+                        selectable
+                        [expense]="expense"
+                        [selected]="selection().has(entry.key)"
+                        (selectedChange)="setSelected(entry, $event)"
+                        (editRequested)="editRequests.editExpense(expense)"
+                        (copyRequested)="editRequests.copyExpense(expense)"
+                        (realizeRequested)="realizeRequested.emit(expense)"
+                        (deleteRequested)="deleteRequested.emit(expense)"
+                      />
+                    } @else if (entry.occurrence; as occurrence) {
+                      <app-pending-occurrence-card
+                        selectable
+                        [occurrence]="occurrence"
+                        [selected]="selection().has(entry.key)"
+                        (selectedChange)="setSelected(entry, $event)"
+                      />
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        } @else if (!failed()) {
+          <p class="status" aria-live="polite">Carregando…</p>
+        }
+      }
+    </app-collapsible-section>
+  }
+}
+@if (failed()) {
+  <p class="status" role="alert">
+    Não foi possível carregar os gastos do mês.
+    <button type="button" class="inline-retry" (click)="reload()">Tentar de novo</button>
+  </p>
+}

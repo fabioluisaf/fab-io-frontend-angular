@@ -39,7 +39,7 @@
 }
 
 .options.scrollable .option {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   padding-inline: 0.875rem;
 }
 

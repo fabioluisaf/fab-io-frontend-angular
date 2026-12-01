@@ -32,3 +32,7 @@ export function byPaymentTypeThenUsage(
     (usage.get(b.id) ?? 0) - (usage.get(a.id) ?? 0) ||
     a.institution.name.localeCompare(b.institution.name, 'pt-BR');
 }
+
+export function paymentColorOf(paymentType: PaymentType): string {
+  return `var(--payment-${paymentType.toLowerCase()}-border)`;
+}

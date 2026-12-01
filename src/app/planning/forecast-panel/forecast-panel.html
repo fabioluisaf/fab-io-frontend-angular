@@ -25,7 +25,7 @@
   <ol class="months">
     @for (month of months(); track month.month) {
       <li>
-        <details class="month">
+        <details class="month" (toggle)="visit(month.month, $event)">
           <summary>
             <span class="month-heading">
               <span class="month-name">{{ month.title }}</span>
@@ -48,53 +48,13 @@
             }
           </summary>
 
-          <table class="breakdown">
-            <tbody>
-              @for (part of parts; track part.key) {
-                <tr>
-                  <th scope="row">
-                    <span class="swatch" [class]="part.key"></span>{{ part.label }}
-                  </th>
-                  <td>{{ month[part.key] | currency }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          @if (month.plannedItems.length > 0) {
-            <h4 class="section-title">Planejados uma vez</h4>
-            <ul class="items" role="list">
-              @for (item of month.plannedItems; track $index) {
-                <li>
-                  <span class="item-name">
-                    {{ item.name }}
-                    @if (item.description; as description) {
-                      <span class="item-description">{{ description }}</span>
-                    }
-                  </span>
-                  <span class="item-date">
-                    {{ item.date ? (item.date | date: 'dd/MM') : 'Sem data' }}
-                  </span>
-                  <span>{{ item.amount | currency }}</span>
-                </li>
-              }
-            </ul>
-          }
-          @if (month.items.length > 0) {
-            <h4 class="section-title">Recorrentes previstos</h4>
-            <ul class="items" role="list">
-              @for (item of month.items; track $index) {
-                <li>
-                  <span class="item-name">
-                    {{ item.name }}
-                    @if (item.description; as description) {
-                      <span class="item-description">{{ description }}</span>
-                    }
-                  </span>
-                  <span class="item-date">{{ item.date | date: 'dd/MM' }}</span>
-                  <span>{{ item.estimated ? '~' : '' }}{{ item.amount | currency }}</span>
-                </li>
-              }
-            </ul>
+          @if (visited().has(month.month)) {
+            <app-forecast-month-sections
+              [month]="month"
+              [(selection)]="selection"
+              (realizeRequested)="confirmations.realize($event)"
+              (deleteRequested)="confirmations.delete($event)"
+            />
           }
         </details>
       </li>
@@ -114,3 +74,13 @@
 } @else {
   <p class="status" aria-live="polite">Carregando…</p>
 }
+
+@if (selection().size > 0) {
+  <app-selection-total
+    [count]="selection().size"
+    [total]="selectionTotal()"
+    (cleared)="clearSelection()"
+  />
+}
+
+<app-confirm-dialog />

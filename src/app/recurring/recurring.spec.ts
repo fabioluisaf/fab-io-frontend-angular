@@ -54,7 +54,7 @@ describe('recurring', () => {
 
   it('should need attention when late, or today unless it is automatic', () => {
     const needs = (automatic: boolean, date: string) =>
-      needsAttention({ recurring: buildRecurring({ automatic }), date }, '2026-11-30');
+      needsAttention({ recurring: buildRecurring(), date, automatic }, '2026-11-30');
 
     expect(needs(true, '2026-11-29')).toBe(true);
     expect(needs(true, '2026-11-30')).toBe(false);

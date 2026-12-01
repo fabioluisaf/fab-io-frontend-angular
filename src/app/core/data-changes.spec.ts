@@ -22,5 +22,8 @@ describe('DataChanges', () => {
 
     changes.recurringSaved();
     expect([changes.recurring(), changes.expenses(), changes.paymentMethods()]).toEqual([1, 2, 4]);
+
+    changes.expenseDeleted();
+    expect([changes.recurring(), changes.expenses(), changes.paymentMethods()]).toEqual([2, 2, 4]);
   });
 });

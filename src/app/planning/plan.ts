@@ -1,5 +1,6 @@
 import { Expense } from '../expenses/expense';
 import { referenceDate } from '../expenses/group-by-day';
+import { UNDATED_PERIOD_KEY } from '../expenses/timeline';
 import { PendingOccurrence, Recurring, yearlyCost } from '../recurring/recurring';
 
 interface PlanEntryBase {
@@ -15,15 +16,18 @@ export type PlanEntry =
   | (PlanEntryBase & { kind: 'occurrence'; occurrence: PendingOccurrence });
 
 export interface PlanDay {
+  key: string;
   date: string | null;
+  month: string;
+  startsMonth: boolean;
   entries: PlanEntry[];
 }
 
 export interface PlanMonth {
   month: string;
+  offset: number;
   total: number;
   estimated: boolean;
-  days: PlanDay[];
 }
 
 export interface PlanGroup {
@@ -82,24 +86,34 @@ export function planEntries(
   ].sort(byDate);
 }
 
-export function planMonths(entries: readonly PlanEntry[]): PlanMonth[] {
-  const months: PlanMonth[] = [];
+export function planDays(entries: readonly PlanEntry[]): PlanDay[] {
+  const days: PlanDay[] = [];
   for (const entry of entries) {
-    const key = entry.reference.slice(0, 7);
-    let month = months.at(-1);
-    if (month?.month !== key) {
-      month = { month: key, total: 0, estimated: false, days: [] };
-      months.push(month);
-    }
-    month.total += entry.amount;
-    month.estimated ||= entry.estimated;
-    const day = month.days.at(-1);
-    if (day?.date === entry.date) {
-      day.entries.push(entry);
+    const month = entry.reference.slice(0, 7);
+    const key = entry.date ?? `${month}-${UNDATED_PERIOD_KEY}`;
+    const current = days.at(-1);
+    if (current?.key === key) {
+      current.entries.push(entry);
     } else {
-      month.days.push({ date: entry.date, entries: [entry] });
+      const startsMonth = month !== current?.month;
+      days.push({ key, date: entry.date, month, startsMonth, entries: [entry] });
     }
   }
+  return days;
+}
+
+export function planMonths(entries: readonly PlanEntry[]): PlanMonth[] {
+  const months: PlanMonth[] = [];
+  entries.forEach(({ reference, amount, estimated }, offset) => {
+    const key = reference.slice(0, 7);
+    let month = months.at(-1);
+    if (month?.month !== key) {
+      month = { month: key, offset, total: 0, estimated: false };
+      months.push(month);
+    }
+    month.total += amount;
+    month.estimated ||= estimated;
+  });
   return months;
 }
 

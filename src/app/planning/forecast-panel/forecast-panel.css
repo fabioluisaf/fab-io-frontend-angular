@@ -4,6 +4,10 @@
   gap: 1rem;
 }
 
+:host(.selecting) {
+  padding-block-end: 5rem;
+}
+
 .totals {
   display: flex;
   flex-wrap: wrap;
@@ -37,34 +41,10 @@
   list-style: none;
 }
 
-.legend li,
-.breakdown th {
+.legend li {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-}
-
-.swatch {
-  flex-shrink: 0;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  border-radius: 0.1875rem;
-}
-
-.realized {
-  background-color: var(--color-chart-1);
-}
-
-.installments {
-  background-color: var(--color-chart-2);
-}
-
-.planned {
-  background-color: var(--color-chart-3);
-}
-
-.recurring {
-  background-color: var(--color-chart-4);
 }
 
 .months {
@@ -128,65 +108,17 @@
   font-weight: 600;
 }
 
-.breakdown {
-  inline-size: calc(100% - 2rem);
-  margin: 0 1rem 0.75rem;
-  border-collapse: collapse;
-  font-size: calc(0.875rem * var(--font-scale));
-}
-
-.breakdown th,
-.breakdown td {
-  padding-block: 0.25rem;
-  font-weight: 400;
-}
-
-.breakdown td {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.section-title {
-  margin-inline: 1rem;
-}
-
-.items {
-  margin: 0;
-  padding: 0 1rem 0.75rem;
-  font-size: calc(0.875rem * var(--font-scale));
-  list-style: none;
-}
-
-.items li {
-  display: flex;
-  gap: 0.75rem;
-  padding-block: 0.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.item-name {
-  flex: 1;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.item-date,
 .status {
   color: var(--color-text-muted);
 }
 
 .status {
   margin: 0;
+  color: var(--color-text-muted);
 }
 
 @media (hover: hover) {
   .month summary:hover {
     background-color: var(--color-hover);
   }
-}
-
-.item-description {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: calc(0.75rem * var(--font-scale));
 }

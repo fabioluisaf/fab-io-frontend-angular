@@ -227,7 +227,7 @@ describe('InvoicesPage', () => {
     };
     const checkboxes = () => [...element.querySelectorAll<HTMLInputElement>('.select')];
 
-    expect(element.querySelector('.selection')).toBeNull();
+    expect(element.querySelector('app-selection-total')).toBeNull();
     checkboxes().forEach((checkbox) => checkbox.click());
     await settle();
     expect(element.querySelector('.selection-label')?.textContent?.trim()).toBe('2 selecionados');
@@ -240,13 +240,13 @@ describe('InvoicesPage', () => {
 
     element.querySelector<HTMLButtonElement>('.selection-clear')!.click();
     await settle();
-    expect(element.querySelector('.selection')).toBeNull();
+    expect(element.querySelector('app-selection-total')).toBeNull();
     expect(checkboxes().some(({ checked }) => checked)).toBe(false);
 
     checkboxes()[0].click();
     await settle();
     element.querySelector<HTMLButtonElement>('app-month-strip .month')!.click();
     await settle();
-    expect(element.querySelector('.selection')).toBeNull();
+    expect(element.querySelector('app-selection-total')).toBeNull();
   });
 });

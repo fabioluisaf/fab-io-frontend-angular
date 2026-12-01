@@ -5,6 +5,7 @@ import {
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { ForecastPanel } from '../forecast-panel/forecast-panel';
+import { useTimelineScroll } from '../../shared/timeline-scroll';
 import { PlannedPanel } from '../planned-panel/planned-panel';
 
 type PlanningView = 'planned' | 'forecast';
@@ -22,4 +23,8 @@ export class PlanningPage {
     { value: 'planned', label: 'Planejados' },
     { value: 'forecast', label: 'Previsão' },
   ];
+
+  constructor() {
+    useTimelineScroll();
+  }
 }
