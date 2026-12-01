@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { provideAppLocale } from '../../core/locale';
 import { Expense } from '../../expenses/expense';
@@ -7,6 +7,9 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { buildExpense } from '../../expenses/testing/expense-builder';
 import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { PendingDate } from '../../recurring/recurring';
+import { RecurringApi } from '../../recurring/recurring-api';
+import { buildRecurring } from '../../recurring/testing/recurring-builder';
 import { Invoice } from '../invoice';
 import { InvoicesApi } from '../invoices-api';
 import { InvoicesPage } from './invoices-page';
@@ -26,9 +29,11 @@ function card(id: string, name: string, usageCount: number): PaymentMethod {
 describe('InvoicesPage', () => {
   let invoicesByCard: Record<string, Invoice[]>;
   let entries: Record<string, { realized: Expense[]; planned: Expense[] }>;
+  let pending: PendingDate[];
 
   beforeEach(() => {
     vi.useFakeTimers({ now: new Date(2026, 10, 20), toFake: ['Date'] });
+    pending = [];
     invoicesByCard = {
       nubank: [
         { id: 'nov', closingDate: '2026-11-14', dueDate: '2026-11-21', total: 120 },
@@ -67,6 +72,26 @@ describe('InvoicesPage', () => {
           },
         },
         { provide: InvoicesApi, useValue: { list: (id: string) => of(invoicesByCard[id]) } },
+        {
+          provide: RecurringApi,
+          useValue: {
+            list: () =>
+              of([
+                buildRecurring({
+                  id: 'patins',
+                  name: 'Roller Jam',
+                  amount: 40,
+                  estimated: true,
+                  automatic: false,
+                  category: 'Patins',
+                  paymentMethodId: 'nubank',
+                }),
+                buildRecurring({ id: 'outro', amount: 999, paymentMethodId: 'caixa' }),
+              ]),
+            listPending: (from: string, to: string) =>
+              of(pending.filter(({ date }) => date >= from && date <= to)),
+          },
+        },
         {
           provide: ExpensesApi,
           useValue: {
@@ -131,6 +156,72 @@ describe('InvoicesPage', () => {
     expect(installment.querySelector('.heading .installment')?.textContent?.trim()).toBe('2/10');
     expect(installment.querySelector('.amount .installment')).toBeNull();
     expect(installment.querySelector('.amount-value')?.textContent).toMatch(/R\$\s300,00/);
+  });
+
+  it('should count the recurring ones of that card and invoice as planned', async () => {
+    pending = [
+      { recurringId: 'patins', date: '2026-11-13', automatic: false },
+      { recurringId: 'patins', date: '2026-11-25', automatic: false },
+      { recurringId: 'outro', date: '2026-11-25', automatic: false },
+      { recurringId: 'patins', date: '2026-12-13', automatic: false },
+      { recurringId: 'patins', date: '2026-12-14', automatic: false },
+    ];
+    const { fixture, element } = await render();
+    await fixture.whenStable();
+    const text = (selector: string) =>
+      [...element.querySelectorAll(selector)].map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+
+    expect(text('.summary-planned')).toEqual(['de ~R$ 1.037,08 planejados']);
+    expect(text('.entries-title')).toEqual([
+      'ParcelasR$ 300,001',
+      'Recorrentes~R$ 80,002',
+      'RealizadosR$ 657,081',
+    ]);
+    expect(text('app-pending-occurrence-card .name')).toEqual(['Roller Jam', 'Roller Jam']);
+
+    element
+      .querySelectorAll<HTMLInputElement>('app-pending-occurrence-card .select')
+      .forEach((checkbox) => checkbox.click());
+    await fixture.whenStable();
+    expect(text('app-selection-total .selection-total')).toEqual(['R$ 80,00']);
+
+    const search = element.querySelector<HTMLInputElement>('.search-input')!;
+    search.value = 'roller';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(text('.entries-name')).toEqual(['Recorrentes']);
+    expect(text('.filtered-total')[0]).toMatch(/R\$ 0,00 de R\$ 80,00 planejados/);
+    expect(element.textContent).not.toContain('Nenhum gasto encontrado.');
+  });
+
+  it('should show an invoice that only has recurring ones', async () => {
+    pending = [{ recurringId: 'patins', date: '2026-11-10', automatic: false }];
+    const { fixture, element } = await render();
+
+    element.querySelector<HTMLButtonElement>('app-month-strip .month')!.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(element.textContent).not.toContain('Nenhum gasto nesta fatura.');
+    expect(element.querySelectorAll('app-pending-occurrence-card')).toHaveLength(1);
+  });
+
+  it('should keep the expenses and offer a retry when the recurring ones fail to load', async () => {
+    const listPending = vi
+      .spyOn(TestBed.inject(RecurringApi), 'listPending')
+      .mockReturnValueOnce(throwError(() => new Error('offline')));
+    const { fixture, element } = await render();
+
+    expect(element.querySelectorAll('app-expense-card')).toHaveLength(2);
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      'Não foi possível carregar os recorrentes da fatura.',
+    );
+    element.querySelector<HTMLButtonElement>('.inline-retry')!.click();
+    await fixture.whenStable();
+    expect(listPending).toHaveBeenCalledTimes(2);
+    expect(element.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('should start with every section collapsed', async () => {

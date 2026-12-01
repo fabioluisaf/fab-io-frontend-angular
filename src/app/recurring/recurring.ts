@@ -163,6 +163,25 @@ export function joinPending(
   });
 }
 
+export function occurrenceKey({ recurring, date }: PendingOccurrence): string {
+  return `${recurring.id}-${date}`;
+}
+
+export function groupOccurrencesByDate(
+  occurrences: readonly PendingOccurrence[],
+): { date: string; occurrences: PendingOccurrence[] }[] {
+  const groups: { date: string; occurrences: PendingOccurrence[] }[] = [];
+  for (const occurrence of occurrences) {
+    const current = groups.at(-1);
+    if (current?.date === occurrence.date) {
+      current.occurrences.push(occurrence);
+    } else {
+      groups.push({ date: occurrence.date, occurrences: [occurrence] });
+    }
+  }
+  return groups;
+}
+
 export function needsAttention({ date, automatic }: PendingOccurrence, today: string): boolean {
   return date < today || (date === today && !automatic);
 }

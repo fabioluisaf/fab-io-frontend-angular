@@ -1,4 +1,10 @@
-import { currentInvoice, expectedOpenInvoice, Invoice, invoiceStatus } from './invoice';
+import {
+  currentInvoice,
+  expectedOpenInvoice,
+  Invoice,
+  invoicePurchaseDates,
+  invoiceStatus,
+} from './invoice';
 
 function invoice(id: string, closingDate: string, dueDate: string): Invoice {
   return { id, closingDate, dueDate, total: 0 };
@@ -21,6 +27,17 @@ describe('invoice', () => {
     expect(currentInvoice([november, december], '2026-11-10')?.id).toBe('nov');
     expect(currentInvoice([november, december], '2027-01-01')?.id).toBe('dez');
     expect(currentInvoice([], '2027-01-01')).toBeNull();
+  });
+
+  it('should cover from one closing day until the day before the next one', () => {
+    const dates = (closingDay: number | null, closingDate: string) =>
+      invoicePurchaseDates({ closingDate }, { closingDay });
+
+    expect(dates(14, '2026-12-14')).toEqual({ from: '2026-11-14', to: '2026-12-13' });
+    expect(dates(1, '2027-01-01')).toEqual({ from: '2026-12-01', to: '2026-12-31' });
+    expect(dates(31, '2027-02-28')).toEqual({ from: '2027-01-31', to: '2027-02-27' });
+    expect(dates(31, '2027-03-31')).toEqual({ from: '2027-02-28', to: '2027-03-30' });
+    expect(dates(null, '2026-12-14')).toBeNull();
   });
 
   it('should work out the open invoice from the card days', () => {

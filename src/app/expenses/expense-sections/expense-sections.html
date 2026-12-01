@@ -2,6 +2,7 @@
   <app-collapsible-section
     [title]="section.title"
     [total]="section.total"
+    [estimated]="section.estimated ?? false"
     [count]="section.count"
     [open]="openSections().has(section.key)"
     (openChange)="setOpen(section.key, $event)"
@@ -19,11 +20,22 @@
                 selectable
                 [expense]="expense"
                 [selected]="selectedIds().has(expense.id)"
-                (selectedChange)="setSelected(expense, $event)"
+                (selectedChange)="setSelected(expense.id, $event)"
                 (editRequested)="editRequested.emit(expense)"
                 (copyRequested)="copyRequested.emit(expense)"
                 (realizeRequested)="realizeRequested.emit(expense)"
                 (deleteRequested)="deleteRequested.emit(expense)"
+              />
+            </li>
+          }
+          @for (occurrence of group.occurrences; track occurrenceKey(occurrence)) {
+            @let key = occurrenceKey(occurrence);
+            <li>
+              <app-pending-occurrence-card
+                selectable
+                [occurrence]="occurrence"
+                [selected]="selectedIds().has(key)"
+                (selectedChange)="setSelected(key, $event)"
               />
             </li>
           }

@@ -21,6 +21,7 @@
     [invoice]="invoice"
     [color]="selection.card()?.institution?.color ?? null"
     [plannedTotal]="data.plannedTotal()"
+    [estimated]="data.plannedEstimated()"
   />
   @if (detailed()) {
     <section class="recent" aria-labelledby="fatura-aberta-recentes">

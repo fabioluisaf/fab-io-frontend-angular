@@ -30,6 +30,7 @@ export class InvoiceSummary {
   readonly invoice = input.required<Invoice>();
   readonly color = input<string | null>(null);
   readonly plannedTotal = input(0);
+  readonly estimated = input(false);
   readonly direction = input<'forward' | 'back'>('forward');
 
   protected readonly statusLabels = STATUS_LABELS;

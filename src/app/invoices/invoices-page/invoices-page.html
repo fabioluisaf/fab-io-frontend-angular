@@ -47,14 +47,23 @@
           [invoice]="current"
           [color]="card()?.institution?.color ?? null"
           [plannedTotal]="plannedTotal()"
+          [estimated]="occurrences.estimated()"
           [direction]="direction()"
         />
       }
 
       <div class="entries-area" [class.stale]="entriesStale()" [attr.aria-busy]="entriesStale()">
+        @if (occurrences.failed()) {
+          <p class="status" role="alert">
+            Não foi possível carregar os recorrentes da fatura.
+            <button type="button" class="inline-retry" (click)="occurrences.reload()">
+              Tentar de novo
+            </button>
+          </p>
+        }
         @if (!entriesLoaded()) {
           <p class="status" aria-live="polite">Carregando gastos…</p>
-        } @else if (allEntries().length === 0) {
+        } @else if (isEmpty()) {
           <p class="status">Nenhum gasto nesta fatura.</p>
         } @else {
           <section class="filters" aria-label="Filtrar gastos da fatura">
@@ -87,7 +96,7 @@
             }
           </section>
 
-          @if (filteredEntries().length === 0) {
+          @if (sections().length === 0) {
             <p class="status">Nenhum gasto encontrado.</p>
           }
           <app-expense-sections

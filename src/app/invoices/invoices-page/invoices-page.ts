@@ -19,6 +19,7 @@ import {
   entryTotals,
   expenseSections,
   filterEntries,
+  filterOccurrences,
   isFiltering,
 } from '../../expenses/expense-groups';
 import { expenseConfirmations } from '../../expenses/expense-confirmations';
@@ -28,6 +29,7 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { SelectionTotal } from '../../expenses/selection-total/selection-total';
 import { todayIsoDate } from '../../shared/iso-date';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { occurrenceKey } from '../../recurring/recurring';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { lastLoadedValue, valueOr } from '../../shared/resource-value';
@@ -35,6 +37,7 @@ import { SegmentedSelector } from '../../shared/segmented-selector/segmented-sel
 import { MonthStrip } from '../../shared/month-strip/month-strip';
 import { cardSelection } from '../card-selection';
 import { currentInvoice, Invoice } from '../invoice';
+import { invoiceOccurrences } from '../invoice-occurrences';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
 import { InvoicesApi } from '../invoices-api';
 import { textValue } from '../../shared/input-value';
@@ -143,10 +146,21 @@ export class InvoicesPage {
   protected readonly entriesStale = computed(() => this.entries.isLoading());
   protected readonly realized = computed(() => this.shownEntries()?.realized ?? []);
   protected readonly planned = computed(() => this.shownEntries()?.planned ?? []);
-  protected readonly plannedTotal = computed(() => totalAmount(this.planned()));
+  protected readonly occurrences = invoiceOccurrences(this.card, this.invoice);
+  protected readonly plannedTotal = computed(
+    () => totalAmount(this.planned()) + this.occurrences.total(),
+  );
 
   protected readonly allEntries = computed(() => [...this.realized(), ...this.planned()]);
-  protected readonly categories = computed(() => categoriesOf(this.allEntries()));
+  protected readonly isEmpty = computed(
+    () => this.allEntries().length === 0 && this.occurrences.items().length === 0,
+  );
+  protected readonly categories = computed(() =>
+    categoriesOf([
+      ...this.allEntries(),
+      ...this.occurrences.items().map(({ recurring }) => recurring),
+    ]),
+  );
   protected readonly selectedCategories = computed(() =>
     this.chosenCategories().filter((category) => this.categories().includes(category)),
   );
@@ -158,11 +172,27 @@ export class InvoicesPage {
   protected readonly filteredEntries = computed(() =>
     filterEntries(this.allEntries(), this.entryFilter()),
   );
-  protected readonly filteredTotals = computed(() => entryTotals(this.filteredEntries()));
-  protected readonly sections = computed(() => expenseSections(this.filteredEntries()));
+  private readonly filteredOccurrences = computed(() =>
+    filterOccurrences(this.occurrences.items(), this.entryFilter()),
+  );
+  protected readonly filteredTotals = computed(() =>
+    entryTotals(this.filteredEntries(), this.filteredOccurrences()),
+  );
+  protected readonly sections = computed(() =>
+    expenseSections(this.filteredEntries(), this.filteredOccurrences()),
+  );
 
   protected readonly openSections = signal<ReadonlySet<string>>(new Set());
-  protected readonly selectedExpenses = expenseSelection(this.allEntries, this.invoiceId);
+  protected readonly selectedExpenses = expenseSelection(
+    () => [
+      ...this.allEntries(),
+      ...this.occurrences.items().map((occurrence) => ({
+        id: occurrenceKey(occurrence),
+        amount: occurrence.recurring.amount,
+      })),
+    ],
+    this.invoiceId,
+  );
 
   protected toggleCategory(category: string): void {
     this.chosenCategories.update((current) =>

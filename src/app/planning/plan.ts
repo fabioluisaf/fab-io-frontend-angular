@@ -1,7 +1,7 @@
 import { Expense } from '../expenses/expense';
 import { referenceDate } from '../expenses/group-by-day';
 import { UNDATED_PERIOD_KEY } from '../expenses/timeline';
-import { PendingOccurrence, Recurring, yearlyCost } from '../recurring/recurring';
+import { occurrenceKey, PendingOccurrence, Recurring, yearlyCost } from '../recurring/recurring';
 
 interface PlanEntryBase {
   key: string;
@@ -76,7 +76,7 @@ export function planEntries(
     })),
     ...occurrences.map((occurrence): PlanEntry => ({
       kind: 'occurrence',
-      key: `${occurrence.recurring.id}-${occurrence.date}`,
+      key: occurrenceKey(occurrence),
       date: occurrence.date,
       reference: occurrence.date,
       amount: occurrence.recurring.amount,

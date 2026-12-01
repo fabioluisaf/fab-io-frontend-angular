@@ -1,4 +1,4 @@
-import { addMonths, dayInMonth } from '../shared/iso-date';
+import { addDays, addMonths, dayInMonth } from '../shared/iso-date';
 
 export type InvoiceStatus = 'open' | 'closed' | 'past';
 
@@ -18,6 +18,20 @@ export function invoiceStatus(invoice: Invoice, today: string): InvoiceStatus {
 
 export function currentInvoice(invoices: readonly Invoice[], today: string): Invoice | null {
   return invoices.find((invoice) => invoice.closingDate > today) ?? invoices.at(-1) ?? null;
+}
+
+export function invoicePurchaseDates(
+  { closingDate }: Pick<Invoice, 'closingDate'>,
+  { closingDay }: { closingDay: number | null },
+): { from: string; to: string } | null {
+  if (closingDay === null) {
+    return null;
+  }
+  const month = closingDate.slice(0, 7);
+  return {
+    from: dayInMonth(addMonths(month, -1), closingDay),
+    to: addDays(dayInMonth(month, closingDay), -1),
+  };
 }
 
 export function expectedOpenInvoice(

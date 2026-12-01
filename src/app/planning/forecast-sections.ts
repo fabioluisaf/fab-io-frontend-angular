@@ -1,6 +1,6 @@
 import { Expense } from '../expenses/expense';
 import { ExpenseGroup, expenseSections } from '../expenses/expense-groups';
-import { PendingOccurrence } from '../recurring/recurring';
+import { groupOccurrencesByDate, occurrenceKey, PendingOccurrence } from '../recurring/recurring';
 
 export type ForecastPart = 'realized' | 'installments' | 'planned' | 'recurring';
 
@@ -55,23 +55,17 @@ function toSection(groups: ForecastGroup[]): ForecastSection {
 }
 
 function groupOccurrences(occurrences: readonly PendingOccurrence[]): ForecastGroup[] {
-  const groups: ForecastGroup[] = [];
-  for (const occurrence of occurrences) {
-    const { date, recurring } = occurrence;
-    const entry: ForecastEntry = {
-      key: `${recurring.id}-${date}`,
-      amount: recurring.amount,
+  return groupOccurrencesByDate(occurrences).map(({ date, occurrences: sameDay }) => ({
+    key: date,
+    title: null,
+    date,
+    entries: sameDay.map((occurrence) => ({
+      key: occurrenceKey(occurrence),
+      amount: occurrence.recurring.amount,
       expense: null,
       occurrence,
-    };
-    const current = groups.at(-1);
-    if (current?.date === date) {
-      current.entries.push(entry);
-    } else {
-      groups.push({ key: date, title: null, date, entries: [entry] });
-    }
-  }
-  return groups;
+    })),
+  }));
 }
 
 export function forecastSections(

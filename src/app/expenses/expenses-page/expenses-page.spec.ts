@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { InvoicesApi } from '../../invoices/invoices-api';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { ControlBarState } from '../../control-bar/control-bar-state';
+import { RecurringApi } from '../../recurring/recurring-api';
 import { provideAppLocale } from '../../core/locale';
 import { ExpenseList } from '../expense-list/expense-list';
 import { ExpenseFilters } from '../expense-filters';
@@ -70,6 +71,7 @@ describe('ExpensesPage', () => {
           },
         },
         { provide: InvoicesApi, useValue: { list: () => of([]) } },
+        { provide: RecurringApi, useValue: { list: () => of([]), listPending: () => of([]) } },
       ],
     });
     fixture = TestBed.createComponent(ExpensesPage);

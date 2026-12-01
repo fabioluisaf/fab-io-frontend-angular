@@ -3,6 +3,8 @@ import { of } from 'rxjs';
 import { ExpensesApi } from '../expenses/expenses-api';
 import { buildExpense } from '../expenses/testing/expense-builder';
 import { PaymentMethodsApi } from '../payment-methods/payment-methods-api';
+import { RecurringApi } from '../recurring/recurring-api';
+import { buildRecurring } from '../recurring/testing/recurring-builder';
 import { Invoice } from './invoice';
 import { InvoicesApi } from './invoices-api';
 import { OpenInvoice } from './open-invoice';
@@ -25,6 +27,24 @@ describe('OpenInvoice', () => {
           },
         },
         { provide: InvoicesApi, useValue: { list: () => of(invoices) } },
+        {
+          provide: RecurringApi,
+          useValue: {
+            list: () =>
+              of([
+                buildRecurring({ id: 'luz', amount: 30, estimated: true, paymentMethodId: 'nu' }),
+                buildRecurring({ id: 'pix', amount: 1000, paymentMethodId: 'pix' }),
+              ]),
+            listPending: (from: string, to: string) =>
+              of(
+                ['2026-12-01', '2026-12-13', '2026-12-14', '2027-01-13']
+                  .filter((date) => date >= from && date <= to)
+                  .flatMap((date) =>
+                    ['luz', 'pix'].map((recurringId) => ({ recurringId, date, automatic: false })),
+                  ),
+              ),
+          },
+        },
         {
           provide: ExpensesApi,
           useValue: {
@@ -55,7 +75,8 @@ describe('OpenInvoice', () => {
 
     expect(open.invoice()?.id).toBe('dez');
     expect(open.daysToClose()).toBe(14);
-    expect(open.plannedTotal()).toBe(50);
+    expect(open.plannedTotal()).toBe(110);
+    expect(open.plannedEstimated()).toBe(true);
     expect(open.recent().map(({ id }) => id)).toEqual(['06', '05', '04', '03', '02']);
   });
 
@@ -68,6 +89,7 @@ describe('OpenInvoice', () => {
       dueDate: '2027-01-20',
       total: 0,
     });
+    expect(open.plannedTotal()).toBe(60);
     expect(open.recent()).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ import { daysBetween, todayIsoDate } from '../shared/iso-date';
 import { lastLoadedValue, valueOr } from '../shared/resource-value';
 import { cardSelection } from './card-selection';
 import { expectedOpenInvoice, Invoice } from './invoice';
+import { invoiceOccurrences } from './invoice-occurrences';
 import { InvoicesApi } from './invoices-api';
 
 const RECENT_EXPENSES = 5;
@@ -74,7 +75,14 @@ export class OpenInvoice {
   private readonly shownEntries = computed(() =>
     this.invoice()?.id ? this.loadedEntries() : undefined,
   );
-  readonly plannedTotal = computed(() => totalAmount(this.shownEntries()?.planned ?? []));
+  private readonly occurrences = invoiceOccurrences(
+    () => this.selection.card(),
+    () => this.invoice(),
+  );
+  readonly plannedTotal = computed(
+    () => totalAmount(this.shownEntries()?.planned ?? []) + this.occurrences.total(),
+  );
+  readonly plannedEstimated = this.occurrences.estimated;
   readonly recent = computed(() =>
     [...(this.shownEntries()?.realized ?? [])]
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))

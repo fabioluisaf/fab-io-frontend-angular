@@ -1,5 +1,6 @@
 import { Expense, totalAmount } from './expense';
 import { groupByDay } from './group-by-day';
+import { groupOccurrencesByDate, PendingOccurrence } from '../recurring/recurring';
 import { matchesText } from '../shared/text-search';
 
 export interface EntryFilter {
@@ -11,6 +12,7 @@ export interface ExpenseGroup {
   key: string;
   date: string | null;
   expenses: Expense[];
+  occurrences?: PendingOccurrence[];
 }
 
 export interface ExpenseSection {
@@ -18,6 +20,7 @@ export interface ExpenseSection {
   title: string;
   count: number;
   total: number;
+  estimated?: boolean;
   groups: ExpenseGroup[];
 }
 
@@ -33,12 +36,25 @@ export function isFiltering(filter: EntryFilter): boolean {
   return filter.name.trim() !== '' || filter.categories.length > 0;
 }
 
-export function filterEntries(expenses: readonly Expense[], filter: EntryFilter): Expense[] {
-  return expenses.filter(
-    (expense) =>
-      matchesText(expense.name, filter.name) &&
-      (filter.categories.length === 0 || filter.categories.includes(expense.category)),
+function matchesFilter(
+  { name, category }: Pick<Expense, 'name' | 'category'>,
+  filter: EntryFilter,
+): boolean {
+  return (
+    matchesText(name, filter.name) &&
+    (filter.categories.length === 0 || filter.categories.includes(category))
   );
+}
+
+export function filterEntries(expenses: readonly Expense[], filter: EntryFilter): Expense[] {
+  return expenses.filter((expense) => matchesFilter(expense, filter));
+}
+
+export function filterOccurrences(
+  occurrences: readonly PendingOccurrence[],
+  filter: EntryFilter,
+): PendingOccurrence[] {
+  return occurrences.filter(({ recurring }) => matchesFilter(recurring, filter));
 }
 
 function byName(a: Expense, b: Expense): number {
@@ -72,7 +88,30 @@ function datedSection(key: string, title: string, expenses: Expense[]): ExpenseS
   return toSection(key, title, expenses, groupByDay(expenses));
 }
 
-export function expenseSections(expenses: readonly Expense[]): ExpenseSection[] {
+function occurrenceSection(occurrences: readonly PendingOccurrence[]): ExpenseSection[] {
+  const recurring = occurrences.map((occurrence) => occurrence.recurring);
+  return occurrences.length > 0
+    ? [
+        {
+          key: 'recurring',
+          title: 'Recorrentes',
+          count: occurrences.length,
+          total: totalAmount(recurring),
+          estimated: recurring.some(({ estimated }) => estimated),
+          groups: groupOccurrencesByDate(occurrences).map((group) => ({
+            key: group.date,
+            expenses: [],
+            ...group,
+          })),
+        },
+      ]
+    : [];
+}
+
+export function expenseSections(
+  expenses: readonly Expense[],
+  occurrences: readonly PendingOccurrence[] = [],
+): ExpenseSection[] {
   const single = expenses.filter(({ installment }) => installment === null);
   const planned = single.filter(({ realized }) => !realized);
   return [
@@ -91,6 +130,7 @@ export function expenseSections(expenses: readonly Expense[]): ExpenseSection[] 
       'Planejados com data',
       planned.filter(({ date }) => !!date).sort(oldestFirst),
     ),
+    ...occurrenceSection(occurrences),
     ...datedSection(
       'realizedDays',
       'Realizados',
@@ -99,18 +139,25 @@ export function expenseSections(expenses: readonly Expense[]): ExpenseSection[] 
   ];
 }
 
-export function entryTotals(expenses: readonly Expense[]): EntryTotals {
+export function entryTotals(
+  expenses: readonly Expense[],
+  occurrences: readonly PendingOccurrence[] = [],
+): EntryTotals {
   return expenses.reduce<EntryTotals>(
     (totals, { amount, realized }) => ({
       count: totals.count + 1,
       realized: totals.realized + (realized ? amount : 0),
       planned: totals.planned + amount,
     }),
-    { count: 0, realized: 0, planned: 0 },
+    {
+      count: occurrences.length,
+      realized: 0,
+      planned: totalAmount(occurrences.map(({ recurring }) => recurring)),
+    },
   );
 }
 
-export function categoriesOf(expenses: readonly Expense[]): string[] {
+export function categoriesOf(expenses: readonly Pick<Expense, 'category'>[]): string[] {
   return [...new Set(expenses.map(({ category }) => category))].sort((a, b) =>
     a.localeCompare(b, 'pt-BR'),
   );
