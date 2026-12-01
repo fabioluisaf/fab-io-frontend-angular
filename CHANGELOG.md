@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.1
+- Correção: Faturas e a fatura aberta em Gastos agora somam os recorrentes previstos no total planejado, com `~` quando há valor estimado.
+- Em Faturas, os recorrentes aparecem numa seção própria, com as mesmas ações do Planejamento, e entram na busca, nas categorias e na soma dos selecionados.
+
 ## 2.8.0
 - Precisa da API 2.6.0.
 - Gastos planejados são criados só em Planejar, que agora abre em "Uma vez" e, no crédito, aceita parcelas, mês da fatura e gasto sem data. A aba Gasto cria só realizados. Ao editar ou copiar um gasto, ainda dá para escolher entre Realizado e Planejado.
