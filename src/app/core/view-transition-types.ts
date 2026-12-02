@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, ViewTransitionInfo } from '@angular/router';
 export const SECTION_FORWARD = 'section-forward';
 export const SECTION_BACK = 'section-back';
 
-const SECTION_ORDER = ['gastos', 'planejamento', 'faturas'];
+const SECTION_ORDER = ['gastos', 'gastos/planejamento', 'gastos/faturas'];
 
 export function isWebKitEngine(userAgent: string): boolean {
   return /AppleWebKit/.test(userAgent) && !/Chrome\/|Chromium\//.test(userAgent);
@@ -20,9 +20,17 @@ function leafPath(root: ActivatedRouteSnapshot): string {
     .join('/');
 }
 
+function sectionIndex(path: string): number {
+  const matches = SECTION_ORDER.map((section, index) => ({ section, index })).filter(
+    ({ section }) => path === section || path.startsWith(`${section}/`),
+  );
+
+  return matches.at(-1)?.index ?? -1;
+}
+
 export function sectionSlide(from: string, to: string): string[] {
-  const fromIndex = SECTION_ORDER.indexOf(from.split('/')[0]);
-  const toIndex = SECTION_ORDER.indexOf(to.split('/')[0]);
+  const fromIndex = sectionIndex(from);
+  const toIndex = sectionIndex(to);
   if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
     return [];
   }

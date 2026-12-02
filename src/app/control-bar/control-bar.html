@@ -3,6 +3,7 @@
     class="control"
     routerLink="/gastos"
     routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
     ariaCurrentWhenActive="page"
     aria-label="Gastos"
   >
@@ -10,7 +11,7 @@
   </a>
   <a
     class="control"
-    routerLink="/planejamento"
+    routerLink="/gastos/planejamento"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
     [attr.aria-label]="
@@ -35,7 +36,7 @@
   </button>
   <a
     class="control"
-    routerLink="/faturas"
+    routerLink="/gastos/faturas"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
     aria-label="Faturas"

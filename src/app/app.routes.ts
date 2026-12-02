@@ -1,25 +1,40 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'gastos' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Apps',
+    loadComponent: () => import('./home/home-page/home-page').then((m) => m.HomePage),
+  },
   { path: 'metodos-pagamento', redirectTo: 'gastos' },
-  { path: 'gastos/planejados', redirectTo: '/planejamento' },
+  { path: 'planejamento', redirectTo: 'gastos/planejamento' },
+  { path: 'faturas', redirectTo: 'gastos/faturas' },
   {
     path: 'gastos',
-    title: 'Gastos',
-    loadComponent: () =>
-      import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
+    loadComponent: () => import('./expenses-shell/expenses-shell').then((m) => m.ExpensesShell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Gastos',
+        loadComponent: () =>
+          import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
+      },
+      { path: 'planejados', redirectTo: 'planejamento' },
+      {
+        path: 'planejamento',
+        title: 'Planejamento',
+        loadComponent: () =>
+          import('./planning/planning-page/planning-page').then((m) => m.PlanningPage),
+      },
+      {
+        path: 'faturas',
+        title: 'Faturas',
+        loadComponent: () =>
+          import('./invoices/invoices-page/invoices-page').then((m) => m.InvoicesPage),
+      },
+    ],
   },
-  {
-    path: 'planejamento',
-    title: 'Planejamento',
-    loadComponent: () =>
-      import('./planning/planning-page/planning-page').then((m) => m.PlanningPage),
-  },
-  {
-    path: 'faturas',
-    title: 'Faturas',
-    loadComponent: () =>
-      import('./invoices/invoices-page/invoices-page').then((m) => m.InvoicesPage),
-  },
+  { path: '**', redirectTo: '' },
 ];

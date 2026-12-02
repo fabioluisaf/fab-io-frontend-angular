@@ -7,17 +7,19 @@ import {
 
 describe('sectionSlide', () => {
   it('should slide forward when moving to a section further right in the control bar', () => {
-    expect(sectionSlide('gastos', 'planejamento')).toEqual([SECTION_FORWARD]);
-    expect(sectionSlide('gastos', 'faturas')).toEqual([SECTION_FORWARD]);
+    expect(sectionSlide('gastos', 'gastos/planejamento')).toEqual([SECTION_FORWARD]);
+    expect(sectionSlide('gastos', 'gastos/faturas')).toEqual([SECTION_FORWARD]);
   });
 
   it('should slide back when returning to a section further left in the control bar', () => {
-    expect(sectionSlide('faturas', 'planejamento')).toEqual([SECTION_BACK]);
+    expect(sectionSlide('gastos/faturas', 'gastos/planejamento')).toEqual([SECTION_BACK]);
+    expect(sectionSlide('gastos/planejamento', 'gastos')).toEqual([SECTION_BACK]);
   });
 
   it('should not slide within the same section or towards unknown sections', () => {
-    expect(sectionSlide('faturas', 'faturas/detalhe')).toEqual([]);
+    expect(sectionSlide('gastos/faturas', 'gastos/faturas/detalhe')).toEqual([]);
     expect(sectionSlide('gastos', 'desconhecida')).toEqual([]);
+    expect(sectionSlide('', 'gastos')).toEqual([]);
   });
 });
 

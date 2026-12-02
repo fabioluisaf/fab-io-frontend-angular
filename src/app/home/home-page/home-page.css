@@ -1,0 +1,88 @@
+:host {
+  display: grid;
+  gap: 1.25rem;
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.75rem * var(--font-scale));
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--motion-duration-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-card:hover {
+  background-color: var(--color-hover);
+}
+
+.app-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.app-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 0.875rem;
+}
+
+.app-icon svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.app-icon.expenses {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+.app-text {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.app-name {
+  font-size: calc(1.125rem * var(--font-scale));
+  font-weight: 600;
+}
+
+.app-detail {
+  color: var(--color-text-muted);
+  font-size: calc(0.875rem * var(--font-scale));
+}
+
+.chevron {
+  flex-shrink: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--color-text-muted);
+}

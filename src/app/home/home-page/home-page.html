@@ -1,0 +1,28 @@
+<h1 class="title">
+  @if (firstName(); as name) {
+    Olá, {{ name }}
+  } @else {
+    Apps
+  }
+</h1>
+
+<ul class="apps" role="list">
+  <li>
+    <a class="app-card" routerLink="/gastos">
+      <span class="app-icon expenses" aria-hidden="true">
+        <svg lucideReceiptText></svg>
+      </span>
+      <span class="app-text">
+        <span class="app-name">Gastos</span>
+        <span class="app-detail">
+          @if (attention.total() > 0) {
+            {{ attention.total() }} para resolver no planejamento
+          } @else {
+            Gastos, planejamento e faturas
+          }
+        </span>
+      </span>
+      <svg class="chevron" lucideChevronRight aria-hidden="true"></svg>
+    </a>
+  </li>
+</ul>

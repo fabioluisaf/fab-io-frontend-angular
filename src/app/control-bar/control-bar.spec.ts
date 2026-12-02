@@ -46,7 +46,9 @@ describe('ControlBar', () => {
   it('should show how many planned items need the user', () => {
     const fixture = TestBed.createComponent(ControlBar);
     fixture.detectChanges();
-    const planning: HTMLElement = fixture.nativeElement.querySelector('[href="/planejamento"]');
+    const planning: HTMLElement = fixture.nativeElement.querySelector(
+      '[href="/gastos/planejamento"]',
+    );
     expect(planning.querySelector('.badge')).toBeNull();
 
     fixture.componentRef.setInput('pendingCount', 2);
@@ -61,7 +63,9 @@ describe('ControlBar', () => {
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('a[aria-label="Gastos"]')?.getAttribute('href')).toBe('/gastos');
-    expect(element.querySelector('a[aria-label="Faturas"]')?.getAttribute('href')).toBe('/faturas');
+    expect(element.querySelector('a[aria-label="Faturas"]')?.getAttribute('href')).toBe(
+      '/gastos/faturas',
+    );
     expect(
       [...element.querySelectorAll<HTMLButtonElement>('button.control')].map(
         (button) => button.type,

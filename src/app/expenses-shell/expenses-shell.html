@@ -1,0 +1,17 @@
+<a class="apps-link" routerLink="/">
+  <svg lucideChevronLeft aria-hidden="true"></svg>
+  Apps
+</a>
+<div class="content">
+  <router-outlet />
+</div>
+<app-control-bar
+  [pendingCount]="attention.total()"
+  [createOpen]="creation.isOpen()"
+  [createDisabled]="createDisabled()"
+  [settingsOpen]="settings.isOpen()"
+  (createRequested)="creation.open()"
+  (settingsRequested)="settings.open()"
+/>
+<app-creation-sheet #creation />
+<app-settings-sheet #settings />
