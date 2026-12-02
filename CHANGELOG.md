@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.0
+- O app passa a se chamar Fab.io, com um ícone novo. No iPhone, remova o app da tela inicial e instale de novo para ver o nome e o ícone.
+- Abrir o app leva à central, com um cartão para cada app. Por enquanto só o Gastos, que mostra quantos itens o planejamento tem para resolver.
+- O Gastos fica em /gastos, com Planejamento e Faturas em /gastos/planejamento e /gastos/faturas. Os endereços antigos continuam funcionando. O botão "‹ Fab.io" no topo volta para a central.
+
 ## 2.11.0
 - Em Gasto e em Planejar, o nome fica acima do valor, com letra maior.
 - O número de parcelas fica ao lado do valor ("R$ 300,00 em 3 vezes"), num rolo como o do relógio do iPhone, com o valor de cada parcela logo abaixo. Funciona com toque, roda do mouse, setas e clique.
