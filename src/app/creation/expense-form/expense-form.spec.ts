@@ -70,17 +70,17 @@ describe('ExpenseForm', () => {
   }
 
   function chooseInstallments(count: number): void {
-    const select = element.querySelector<HTMLSelectElement>(
-      'select[aria-label="Número de parcelas"]',
-    )!;
-    select.value = String(count);
-    select.dispatchEvent(new Event('change'));
+    element
+      .querySelectorAll<HTMLElement>('[aria-label="Número de parcelas"] .wheel-item')
+      [count - 1].click();
     fixture.detectChanges();
   }
 
   function installmentCount(): string | undefined {
-    return element.querySelector<HTMLSelectElement>('select[aria-label="Número de parcelas"]')
-      ?.value;
+    return (
+      element.querySelector('[aria-label="Número de parcelas"]')?.getAttribute('aria-valuenow') ??
+      undefined
+    );
   }
 
   function submit(): void {

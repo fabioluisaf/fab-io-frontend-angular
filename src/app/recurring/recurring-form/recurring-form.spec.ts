@@ -144,11 +144,9 @@ describe('RecurringForm', () => {
   }
 
   async function chooseInstallments(count: number): Promise<void> {
-    const select = element.querySelector<HTMLSelectElement>(
-      'select[aria-label="Número de parcelas"]',
-    )!;
-    select.value = String(count);
-    select.dispatchEvent(new Event('change'));
+    element
+      .querySelectorAll<HTMLElement>('[aria-label="Número de parcelas"] .wheel-item')
+      [count - 1].click();
     await fixture.whenStable();
   }
 

@@ -4,7 +4,12 @@ import { ContainScroll } from './contain-scroll';
 
 @Component({
   imports: [ContainScroll],
-  template: '<div appContainScroll></div>',
+  template: `
+    <div appContainScroll>
+      <div class="inner" style="overflow-y: auto"><span class="item"></span></div>
+      <div class="plain"><span class="item"></span></div>
+    </div>
+  `,
 })
 class Host {}
 
@@ -57,5 +62,19 @@ describe('ContainScroll', () => {
 
     expect(wheel(element, 40)).toBe(true);
     expect(wheel(element, -40)).toBe(true);
+  });
+
+  it('should let a scrollable element inside take the wheel while it has room', () => {
+    scrollable(element, 0, 300);
+    const inner = element.querySelector<HTMLElement>('.inner')!;
+    const plain = element.querySelector<HTMLElement>('.plain')!;
+    scrollable(plain, 0, 300);
+
+    scrollable(inner, 60, 300);
+    expect(wheel(inner.querySelector('.item')!, -40)).toBe(false);
+
+    scrollable(inner, 0, 300);
+    expect(wheel(inner.querySelector('.item')!, -40)).toBe(true);
+    expect(wheel(plain.querySelector('.item')!, -40)).toBe(true);
   });
 });

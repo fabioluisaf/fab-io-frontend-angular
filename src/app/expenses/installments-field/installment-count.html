@@ -1,10 +1,28 @@
 <span class="connector">em</span>
 <span class="picker">
-  <select class="picker-select" aria-label="Número de parcelas" (change)="choose($event)">
+  <div
+    #wheel
+    class="wheel"
+    role="spinbutton"
+    tabindex="0"
+    aria-label="Número de parcelas"
+    aria-valuemin="1"
+    [attr.aria-valuemax]="last()"
+    [attr.aria-valuenow]="plan().count()"
+    [attr.aria-valuetext]="plan().count() === 1 ? '1 vez' : plan().count() + ' vezes'"
+    (scroll)="onScroll()"
+    (keydown)="onKeydown($event)"
+  >
     @for (option of options(); track option) {
-      <option [value]="option" [selected]="option === plan().count()">{{ option }}</option>
+      <div
+        class="wheel-item"
+        aria-hidden="true"
+        [class.selected]="option === plan().count()"
+        (click)="choose(option)"
+      >
+        {{ option }}
+      </div>
     }
-  </select>
-  <svg lucideChevronDown class="picker-icon" aria-hidden="true"></svg>
+  </div>
 </span>
 <span class="connector">{{ plan().count() === 1 ? 'vez' : 'vezes' }}</span>
