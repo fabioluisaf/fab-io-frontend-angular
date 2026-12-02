@@ -4,7 +4,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Apps',
+    title: 'Fab.io',
     loadComponent: () => import('./home/home-page/home-page').then((m) => m.HomePage),
   },
   { path: 'metodos-pagamento', redirectTo: 'gastos' },
