@@ -1,0 +1,79 @@
+<a class="back-link" routerLink="/alongamentos/rotinas">
+  <svg lucideChevronLeft aria-hidden="true"></svg>
+  Rotinas
+</a>
+
+@if (routine(); as current) {
+  <header class="header">
+    <h1 class="title">{{ current.name }}</h1>
+    <p class="summary">
+      {{ current.steps.length }} {{ current.steps.length === 1 ? 'alongamento' : 'alongamentos' }}
+      @if (duration(); as text) {
+        · {{ text }}
+      }
+    </p>
+  </header>
+
+  @if (current.steps.length === 0) {
+    <p class="status">Esta rotina ainda não tem alongamentos.</p>
+  } @else {
+    <ol class="steps" role="list">
+      @for (step of current.steps; track $index) {
+        <li>
+          <app-stretch-card
+            [stretch]="step.stretch"
+            [areaName]="areaNames().get(step.stretch.area) ?? ''"
+            [target]="step.target"
+            [customTarget]="step.customTarget"
+            [position]="$index + 1"
+          >
+            <button type="button" class="secondary-button" (click)="editTarget(step, $index)">
+              <svg lucidePencil aria-hidden="true"></svg>
+              Mudar meta
+            </button>
+            <button type="button" class="secondary-button" (click)="confirmRemove(step, $index)">
+              <svg lucideX aria-hidden="true"></svg>
+              Tirar da rotina
+            </button>
+          </app-stretch-card>
+        </li>
+      }
+    </ol>
+  }
+
+  <a
+    class="secondary-button add"
+    routerLink="/alongamentos/catalogo"
+    [queryParams]="{ rotina: current.id }"
+  >
+    <svg lucideListPlus aria-hidden="true"></svg>
+    Adicionar do catálogo
+  </a>
+  <button type="button" class="delete" (click)="confirmDelete()">Excluir rotina</button>
+} @else if (store.routinesLoaded()) {
+  <p class="status">Rotina não encontrada.</p>
+} @else if (store.routinesFailed()) {
+  <p class="status" role="alert">
+    Não foi possível carregar a rotina.
+    <button type="button" class="inline-retry" (click)="store.reload()">Tentar de novo</button>
+  </p>
+} @else {
+  <p class="status">Carregando…</p>
+}
+
+<app-bottom-sheet
+  [label]="'Meta de ' + (editing()?.step?.stretch?.name ?? '')"
+  (closed)="editing.set(null)"
+>
+  @if (editing(); as current) {
+    <h2 class="sheet-title">{{ current.step.stretch.name }}</h2>
+    <app-target-form
+      [step]="current.step"
+      [saving]="saving()"
+      [failed]="failed()"
+      (saved)="saveTarget($event)"
+    />
+  }
+</app-bottom-sheet>
+
+<app-confirm-dialog />

@@ -1,7 +1,7 @@
-module.exports = {
-  '/api': {
-    target: 'http://localhost:8080',
-    pathRewrite: { '^/api': '' },
+function backend(target, prefix) {
+  return {
+    target,
+    pathRewrite: { [`^${prefix}`]: '' },
     changeOrigin: true,
     configure(proxy) {
       proxy.on('error', (error, _request, response) => {
@@ -12,5 +12,10 @@ module.exports = {
         }
       });
     },
-  },
+  };
+}
+
+module.exports = {
+  '/api/alongamentos': backend('http://localhost:8081', '/api/alongamentos'),
+  '/api': backend('http://localhost:8080', '/api'),
 };

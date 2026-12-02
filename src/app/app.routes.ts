@@ -36,5 +36,31 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'alongamentos',
+    loadComponent: () =>
+      import('./stretching/stretching-shell/stretching-shell').then((m) => m.StretchingShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'rotinas' },
+      {
+        path: 'rotinas',
+        title: 'Alongamentos',
+        loadComponent: () =>
+          import('./stretching/routines-page/routines-page').then((m) => m.RoutinesPage),
+      },
+      {
+        path: 'rotinas/:id',
+        title: 'Rotina',
+        loadComponent: () =>
+          import('./stretching/routine-page/routine-page').then((m) => m.RoutinePage),
+      },
+      {
+        path: 'catalogo',
+        title: 'Catálogo de alongamentos',
+        loadComponent: () =>
+          import('./stretching/catalog-page/catalog-page').then((m) => m.CatalogPage),
+      },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

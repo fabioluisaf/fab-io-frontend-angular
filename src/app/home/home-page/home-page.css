@@ -63,6 +63,11 @@
   color: var(--color-primary);
 }
 
+.app-icon.stretching {
+  background-color: var(--color-secondary-subtle);
+  color: var(--color-secondary);
+}
+
 .app-text {
   display: grid;
   flex: 1;

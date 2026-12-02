@@ -1,0 +1,52 @@
+import { durationLabel, routineItems, stepTarget, targetLabel } from './stretch';
+
+describe('stretch', () => {
+  it('should describe the target by measure and sides', () => {
+    expect(targetLabel('time', 'both', 30)).toBe('30 s');
+    expect(targetLabel('time', 'each', 30)).toBe('30 s cada lado');
+    expect(targetLabel('reps', 'both', 1)).toBe('1 repetição');
+    expect(targetLabel('reps', 'each', 10)).toBe('10 repetições cada lado');
+  });
+
+  it('should show short durations in seconds and longer ones in minutes', () => {
+    expect(durationLabel(45)).toBe('45 s');
+    expect(durationLabel(600)).toBe('10 min');
+  });
+
+  it('should step to the next multiple and stay within the limits', () => {
+    expect(stepTarget(30, 5, 1)).toBe(35);
+    expect(stepTarget(32, 5, 1)).toBe(35);
+    expect(stepTarget(32, 5, -1)).toBe(30);
+    expect(stepTarget(5, 5, -1)).toBe(1);
+    expect(stepTarget(3600, 5, 1)).toBe(3600);
+  });
+
+  it('should keep only the targets changed in the routine', () => {
+    const stretch = {
+      code: 'pombo',
+      area: 'GLUTEOS',
+      name: 'Pombo',
+      description: '',
+      measure: 'time' as const,
+      sides: 'each' as const,
+      target: 30,
+      customized: false,
+      imageUrl: null,
+    };
+
+    expect(
+      routineItems({
+        id: 'r',
+        name: 'Noite',
+        seconds: 0,
+        steps: [
+          { stretch, target: 45, customTarget: true },
+          { stretch, target: 30, customTarget: false },
+        ],
+      }),
+    ).toEqual([
+      { code: 'pombo', target: 45 },
+      { code: 'pombo', target: null },
+    ]);
+  });
+});

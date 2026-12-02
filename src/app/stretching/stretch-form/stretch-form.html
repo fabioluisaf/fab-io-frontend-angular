@@ -1,0 +1,84 @@
+@let invalid = submission.submitted() ? errors() : { name: null, description: null };
+<form class="form" novalidate (submit)="submit($event)">
+  <label class="field">
+    <span class="field-label">Nome</span>
+    <input
+      class="field-input"
+      [maxLength]="nameMax"
+      [value]="name()"
+      [attr.aria-invalid]="invalid.name !== null"
+      (input)="name.set($any($event.target).value)"
+    />
+    @if (invalid.name; as error) {
+      <p class="field-error">{{ error }}</p>
+    }
+  </label>
+
+  <label class="field">
+    <span class="field-label">Como fazer</span>
+    <textarea
+      class="field-input"
+      rows="5"
+      [maxLength]="descriptionMax"
+      [value]="description()"
+      [attr.aria-invalid]="invalid.description !== null"
+      (input)="description.set($any($event.target).value)"
+    ></textarea>
+    @if (invalid.description; as error) {
+      <p class="field-error">{{ error }}</p>
+    }
+  </label>
+
+  <app-segmented-selector
+    label="Medida"
+    labelVisible
+    [options]="measureOptions"
+    [value]="measure()"
+    (valueChange)="measure.set($event)"
+  />
+
+  <app-segmented-selector
+    label="Lados"
+    labelVisible
+    [options]="sidesOptions"
+    [value]="sides()"
+    (valueChange)="sides.set($event)"
+  />
+
+  <div class="field">
+    <span class="field-label" [id]="targetLabelId">Meta</span>
+    <div class="stepper" role="group" [attr.aria-labelledby]="targetLabelId">
+      <button
+        type="button"
+        class="stepper-button"
+        aria-label="Diminuir meta"
+        [disabled]="target() <= 1"
+        (click)="changeTarget(-1)"
+      >
+        <svg lucideMinus aria-hidden="true"></svg>
+      </button>
+      <span class="stepper-value" aria-live="polite">{{ targetText() }}</span>
+      <button
+        type="button"
+        class="stepper-button"
+        aria-label="Aumentar meta"
+        (click)="changeTarget(1)"
+      >
+        <svg lucidePlus aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+
+  @if (submission.failed()) {
+    <p class="form-error" role="alert">Não foi possível salvar. Tente novamente.</p>
+  }
+
+  <button type="submit" class="primary-button" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
+  </button>
+  @if (stretch().customized) {
+    <button type="button" class="restore" [disabled]="submission.saving()" (click)="restore()">
+      Voltar ao original do catálogo
+    </button>
+  }
+</form>

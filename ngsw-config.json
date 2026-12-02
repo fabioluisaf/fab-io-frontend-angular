@@ -21,6 +21,15 @@
   "navigationUrls": ["/**", "!/api/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**"],
   "dataGroups": [
     {
+      "name": "imagens-alongamentos",
+      "urls": ["/api/alongamentos/catalogo/*/imagem"],
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 200,
+        "maxAge": "30d"
+      }
+    },
+    {
       "name": "icones-instituicoes",
       "urls": ["/api/instituicoes-financeiras/*/icone"],
       "cacheConfig": {

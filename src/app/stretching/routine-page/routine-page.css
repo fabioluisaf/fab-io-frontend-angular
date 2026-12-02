@@ -1,0 +1,62 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1rem 1rem 2rem;
+}
+
+.back-link {
+  text-decoration: none;
+}
+
+.header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.75rem * var(--font-scale));
+}
+
+.summary,
+.status {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add {
+  justify-self: start;
+}
+
+.delete {
+  justify-self: start;
+  min-block-size: 2.75rem;
+  padding-inline: 0.25rem;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sheet-title {
+  margin: 0 0 1rem;
+  font-size: calc(1.25rem * var(--font-scale));
+}

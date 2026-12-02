@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+- Novo app Alongamentos em /alongamentos, com cartão na central. Precisa do back `alongamentos-backend`, ainda fora de produção.
+- Rotinas: lista com o tempo estimado de cada uma, abrindo direto quando só existe uma. Na rotina, cada alongamento aparece com imagem, descrição, lados e meta, e dá para mudar a meta só naquela rotina, tirar da rotina, adicionar do catálogo ou excluir a rotina.
+- Catálogo com busca e filtro por área do corpo. Editar um alongamento vale só para você, e dá para voltar ao original.
+- Cronômetro flutuante com Iniciar/Pausar e Zerar.
+
 ## 2.12.0
 - O app passa a se chamar Fab.io, com um ícone novo. No iPhone, remova o app da tela inicial e instale de novo para ver o nome e o ícone.
 - Abrir o app leva à central, com um cartão para cada app. Por enquanto só o Gastos, que mostra quantos itens o planejamento tem para resolver.

@@ -1,0 +1,33 @@
+@let current = stretch();
+<article class="card">
+  @if (current.imageUrl && !imageFailed()) {
+    <img
+      class="picture"
+      [src]="current.imageUrl"
+      alt=""
+      loading="lazy"
+      (error)="imageFailed.set(true)"
+    />
+  } @else {
+    <div class="picture placeholder" aria-hidden="true">{{ areaName() }}</div>
+  }
+  <div class="text">
+    <h3 class="name">
+      @if (position(); as number) {
+        <span class="position">{{ number }}.</span>
+      }
+      {{ current.name }}
+    </h3>
+    <p class="tags">
+      <span class="tag">{{ sides() }}</span>
+      <span class="tag" [class.custom]="customTarget()">{{ targetText() }}</span>
+      @if (current.customized) {
+        <span class="tag edited">Editado</span>
+      }
+    </p>
+    <p class="description">{{ current.description }}</p>
+    <div class="actions">
+      <ng-content />
+    </div>
+  </div>
+</article>
