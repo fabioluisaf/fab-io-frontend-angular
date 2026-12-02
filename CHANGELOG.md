@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.11.0
+- Em Gasto e em Planejar, o nome fica acima do valor, com letra maior.
+- O número de parcelas fica ao lado do valor ("R$ 300,00 em 3 vezes"), num rolo como o do relógio do iPhone, com o valor de cada parcela logo abaixo. Funciona com toque, roda do mouse, setas e clique.
+- Correção: dentro das abas, a roda do mouse para cima não rolava elementos roláveis quando a aba estava no topo.
+- O cache offline guarda só as contas que você ainda acessa e é apagado se outra pessoa entrar no mesmo aparelho.
+
 ## 2.10.0
 - A visão Recorrentes do Planejamento tem um filtro de Ativos e Finalizados, com a quantidade de cada um. Começa só com os ativos, e dá para marcar os dois. "Precisa de você" não é filtrado. O cartão de um recorrente sem próximas datas mostra "Finalizado" em vez de "Encerrado".
 - Na Previsão, os gastos de cada tipo aparecem num bloco com a cor da legenda, com os cartões um pouco mais estreitos.
