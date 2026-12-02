@@ -101,5 +101,5 @@ jobs:
           {
             echo "### Release $VERSAO"
             echo "- Imagem: \`$IMAGEM:$VERSAO\`"
-            echo "- O Argo CD aplica a mudança em até 3 minutos (ou clique em *Refresh* na aplicação gerenciador-gastos-prod)."
+            echo "- O Argo CD aplica a mudança em até 3 minutos (ou clique em *Refresh* na aplicação fab-io-prod)."
           } >> "$GITHUB_STEP_SUMMARY"
