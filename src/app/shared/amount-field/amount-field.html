@@ -1,17 +1,21 @@
 <label class="visually-hidden" [for]="id">Valor</label>
-<input
-  class="amount-input"
-  inputmode="numeric"
-  autocomplete="off"
-  [id]="id"
-  [value]="text()"
-  [attr.aria-invalid]="error() ? true : null"
-  [attr.aria-describedby]="id + '-detalhe'"
-  (input)="onInput($event)"
-  (pointerdown)="onPointerDown($event)"
-  (focus)="onFocus($event)"
-  (click)="onClick($event)"
-/>
+<div class="amount-row">
+  <input
+    class="amount-input"
+    inputmode="numeric"
+    autocomplete="off"
+    [id]="id"
+    [value]="text()"
+    [style.inline-size.ch]="width()"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="id + '-detalhe'"
+    (input)="onInput($event)"
+    (pointerdown)="onPointerDown($event)"
+    (focus)="onFocus($event)"
+    (click)="onClick($event)"
+  />
+  <ng-content select="[amountSuffix]" />
+</div>
 <p class="amount-detail" [id]="id + '-detalhe'">
   @if (error(); as message) {
     <span class="field-error">{{ message }}</span>

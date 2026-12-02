@@ -69,6 +69,20 @@ describe('ExpenseForm', () => {
     fixture.detectChanges();
   }
 
+  function chooseInstallments(count: number): void {
+    const select = element.querySelector<HTMLSelectElement>(
+      'select[aria-label="Número de parcelas"]',
+    )!;
+    select.value = String(count);
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+  }
+
+  function installmentCount(): string | undefined {
+    return element.querySelector<HTMLSelectElement>('select[aria-label="Número de parcelas"]')
+      ?.value;
+  }
+
   function submit(): void {
     element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     fixture.detectChanges();
@@ -83,11 +97,11 @@ describe('ExpenseForm', () => {
   it('should preselect the most used method and offer installments only on credit', () => {
     const checked = element.querySelector<HTMLInputElement>('.method input:checked');
     expect(checked?.value).toBe('credito');
-    expect(element.querySelector('.stepper')).not.toBeNull();
+    expect(element.querySelector('app-installment-count')).not.toBeNull();
 
     element.querySelector<HTMLInputElement>('.method input[value="pix"]')!.click();
     fixture.detectChanges();
-    expect(element.querySelector('.stepper')).toBeNull();
+    expect(element.querySelector('app-installment-count')).toBeNull();
   });
 
   it('should create only realized expenses, leaving the planned ones to the planning form', () => {
@@ -99,7 +113,7 @@ describe('ExpenseForm', () => {
     submit();
 
     expect([...element.querySelectorAll('.field-error')].map((error) => error.textContent)).toEqual(
-      ['Informe o valor.', 'Informe o nome do gasto.', 'Informe a categoria.'],
+      ['Informe o nome do gasto.', 'Informe o valor.', 'Informe a categoria.'],
     );
     expect(created).toEqual([]);
   });
@@ -107,14 +121,12 @@ describe('ExpenseForm', () => {
   it('should save an installment purchase and tell when it is done', () => {
     type('.amount-input', '90000');
     type('input[placeholder="Ex.: Mercado do mês"]', '  Geladeira ');
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
+    chooseInstallments(3);
     [...element.querySelectorAll<HTMLButtonElement>('.categories .chip')]
       .find((chip) => chip.textContent?.trim() === 'Casa')!
       .click();
     fixture.detectChanges();
-    expect(element.querySelector('.amount-detail')?.textContent).toMatch(/em 3x de R\$\s300,00/);
+    expect(element.querySelector('.amount-detail')?.textContent).toMatch(/parcelas de R\$\s300,00/);
 
     submit();
 
@@ -138,9 +150,7 @@ describe('ExpenseForm', () => {
 
   it('should let each installment be edited, making the total their sum', () => {
     type('.amount-input', '10000');
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
+    chooseInstallments(3);
     const parcels = () =>
       [...element.querySelectorAll<HTMLInputElement>('.parcel-input')].map((input) => input.value);
     expect(parcels().map((value) => value.replace(/\s/g, ' '))).toEqual([
@@ -179,8 +189,7 @@ describe('ExpenseForm', () => {
   it('should hide the other methods while splitting into installments', () => {
     expect(element.querySelectorAll('.method').length).toBe(2);
 
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mais parcelas"]')!.click();
-    fixture.detectChanges();
+    chooseInstallments(2);
 
     expect(
       [...element.querySelectorAll<HTMLInputElement>('.method input')].map((input) => input.value),
@@ -289,7 +298,7 @@ describe('ExpenseForm', () => {
         .querySelector('app-date-field .trigger, app-date-field button')
         ?.getAttribute('aria-expanded'),
     ).toBe('true');
-    expect(element.querySelector('.stepper-value')?.textContent?.trim()).toBe('3x');
+    expect(installmentCount()).toBe('3');
 
     submit();
     expect(created).toEqual([]);
@@ -365,7 +374,7 @@ describe('ExpenseForm', () => {
         element.querySelector<HTMLInputElement>('input[placeholder="Ex.: Mercado do mês"]')!.value,
       ).toBe('Cinema');
       expect(element.querySelector<HTMLInputElement>('.method input:checked')?.value).toBe('pix');
-      expect(element.querySelector('.stepper')).toBeNull();
+      expect(element.querySelector('app-installment-count')).toBeNull();
       expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
         'Salvar alterações',
       );
@@ -386,7 +395,7 @@ describe('ExpenseForm', () => {
     it('should let an installment purchase change its installments, only on credit', async () => {
       await renderEditing({ number: 1, count: 3, purchaseId: 'compra-1', purchaseAmount: 42.5 });
 
-      expect(element.querySelector('.stepper-value')?.textContent?.trim()).toBe('3x');
+      expect(installmentCount()).toBe('3');
       expect(
         [...element.querySelectorAll<HTMLInputElement>('.method input')].map(
           (input) => input.value,

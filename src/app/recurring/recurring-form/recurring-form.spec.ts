@@ -143,6 +143,15 @@ describe('RecurringForm', () => {
     await type('input[placeholder="Ex.: Casa"]', 'Casa');
   }
 
+  async function chooseInstallments(count: number): Promise<void> {
+    const select = element.querySelector<HTMLSelectElement>(
+      'select[aria-label="Número de parcelas"]',
+    )!;
+    select.value = String(count);
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
   async function click(selector: string): Promise<void> {
     element.querySelector<HTMLButtonElement>(selector)!.click();
     await fixture.whenStable();
@@ -182,8 +191,8 @@ describe('RecurringForm', () => {
 
   it('should plan an installment purchase with its own amounts, only on credit and with a date', async () => {
     await fillOnce();
-    await click('button[aria-label="Mais parcelas"]');
-    expect(element.querySelector('.amount-detail')?.textContent).toMatch(/em 2x de R\$\s150,00/);
+    await chooseInstallments(2);
+    expect(element.querySelector('.amount-detail')?.textContent).toMatch(/parcelas de R\$\s150,00/);
     expect(element.querySelector('app-group-field')).toBeNull();
     expect(element.querySelectorAll('.method')).toHaveLength(1);
     expect(shortcutLabels(await openDateField('Data'))).not.toContain('Sem data');
@@ -203,7 +212,7 @@ describe('RecurringForm', () => {
 
   it('should offer installments, the invoice and no date only once and on credit', async () => {
     await fillOnce();
-    await click('button[aria-label="Mais parcelas"]');
+    await chooseInstallments(2);
     await choose('Mensal');
     expect(element.querySelector('app-installments-field')).toBeNull();
     expect(element.querySelector('app-invoice-month-field')).toBeNull();

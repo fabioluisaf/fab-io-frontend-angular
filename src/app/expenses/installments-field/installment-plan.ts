@@ -10,7 +10,7 @@ export interface InstallmentPlan {
   readonly installmentAmount: Signal<number>;
   readonly customAmounts: Signal<number[] | null>;
   load(count: number, parcelCents: number[] | null): void;
-  changeCount(step: number): void;
+  setCount(count: number): void;
   changeTotal(cents: number): void;
   changeParcel(index: number, cents: number): void;
   splitEvenly(): void;
@@ -39,8 +39,8 @@ export function installmentPlan(
       chosenCount.set(newCount);
       customCents.set(parcels && parcels.length > 1 && !isEvenSplit(parcels) ? parcels : null);
     },
-    changeCount: (step) => {
-      chosenCount.update((current) => Math.min(MAX_INSTALLMENTS, Math.max(1, current + step)));
+    setCount: (newCount) => {
+      chosenCount.set(Math.min(MAX_INSTALLMENTS, Math.max(1, Math.trunc(newCount) || 1)));
       customCents.set(null);
     },
     changeTotal: (cents) => {

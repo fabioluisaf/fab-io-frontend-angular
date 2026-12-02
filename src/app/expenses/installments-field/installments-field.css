@@ -2,10 +2,6 @@
   display: block;
 }
 
-.parcels {
-  margin-block-start: 0.75rem;
-}
-
 .parcels-summary {
   display: inline-flex;
   align-items: center;

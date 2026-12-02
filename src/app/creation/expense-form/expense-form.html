@@ -20,15 +20,36 @@
       }
     </app-date-row>
 
+    <div class="field">
+      <label class="field-label" [for]="id + '-nome'">Nome</label>
+      <input
+        class="field-input name-input"
+        autocomplete="off"
+        placeholder="Ex.: Mercado do mês"
+        [id]="id + '-nome'"
+        [maxLength]="maxTextLength"
+        [value]="name()"
+        [attr.aria-invalid]="errorFor('name') ? true : null"
+        [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
+        (input)="name.set(textValue($event))"
+      />
+      @if (errorFor('name'); as message) {
+        <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+      }
+    </div>
+
     <app-amount-field
       [cents]="amountCents()"
       [error]="errorFor('amount')"
       (centsChange)="plan.changeTotal($event)"
     >
+      @if (installmentsAvailable()) {
+        <app-installment-count amountSuffix [plan]="plan" />
+      }
       @if (plan.adjusted()) {
-        em {{ plan.count() }}x com valores ajustados
+        parcelas com valores ajustados
       } @else if (plan.count() > 1) {
-        em {{ plan.count() }}x de {{ plan.installmentAmount() | currency }}
+        parcelas de {{ plan.installmentAmount() | currency }}
       }
     </app-amount-field>
 
@@ -51,24 +72,6 @@
     }
 
     <div class="field">
-      <label class="field-label" [for]="id + '-nome'">Nome</label>
-      <input
-        class="field-input"
-        autocomplete="off"
-        placeholder="Ex.: Mercado do mês"
-        [id]="id + '-nome'"
-        [maxLength]="maxTextLength"
-        [value]="name()"
-        [attr.aria-invalid]="errorFor('name') ? true : null"
-        [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
-        (input)="name.set(textValue($event))"
-      />
-      @if (errorFor('name'); as message) {
-        <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
-      }
-    </div>
-
-    <div class="field">
       <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
       @if (methodsFailed()) {
         <p class="field-hint">Não foi possível carregar os métodos de pagamento.</p>
@@ -88,7 +91,7 @@
       }
     </div>
 
-    @if (installmentsAvailable()) {
+    @if (installmentsAvailable() && plan.count() > 1) {
       <app-installments-field [plan]="plan" />
     }
 

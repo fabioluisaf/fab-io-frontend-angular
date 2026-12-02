@@ -1,0 +1,10 @@
+<span class="connector">em</span>
+<span class="picker">
+  <select class="picker-select" aria-label="Número de parcelas" (change)="choose($event)">
+    @for (option of options(); track option) {
+      <option [value]="option" [selected]="option === plan().count()">{{ option }}</option>
+    }
+  </select>
+  <svg lucideChevronDown class="picker-icon" aria-hidden="true"></svg>
+</span>
+<span class="connector">{{ plan().count() === 1 ? 'vez' : 'vezes' }}</span>

@@ -1,13 +1,34 @@
 <form class="form" novalidate (submit)="save($event)">
+  <div class="field">
+    <label class="field-label" [for]="id + '-nome'">Nome</label>
+    <input
+      class="field-input name-input"
+      autocomplete="off"
+      placeholder="Ex.: Internet"
+      [id]="id + '-nome'"
+      [maxLength]="maxTextLength"
+      [value]="name()"
+      [attr.aria-invalid]="errorFor('name') ? true : null"
+      [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
+      (input)="name.set(textValue($event))"
+    />
+    @if (errorFor('name'); as message) {
+      <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+    }
+  </div>
+
   <app-amount-field
     [cents]="cents()"
     [error]="errorFor('amount')"
     (centsChange)="plan.changeTotal($event)"
   >
+    @if (onceOnCredit()) {
+      <app-installment-count amountSuffix [plan]="plan" />
+    }
     @if (plan.adjusted()) {
-      em {{ plan.count() }}x com valores ajustados
+      parcelas com valores ajustados
     } @else if (plan.count() > 1) {
-      em {{ plan.count() }}x de {{ plan.installmentAmount() | currency }}
+      parcelas de {{ plan.installmentAmount() | currency }}
     }
   </app-amount-field>
 
@@ -46,24 +67,6 @@
       }
     </div>
   }
-
-  <div class="field">
-    <label class="field-label" [for]="id + '-nome'">Nome</label>
-    <input
-      class="field-input"
-      autocomplete="off"
-      placeholder="Ex.: Internet"
-      [id]="id + '-nome'"
-      [maxLength]="maxTextLength"
-      [value]="name()"
-      [attr.aria-invalid]="errorFor('name') ? true : null"
-      [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
-      (input)="name.set(textValue($event))"
-    />
-    @if (errorFor('name'); as message) {
-      <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
-    }
-  </div>
 
   <app-date-row>
     <app-date-field
@@ -110,7 +113,7 @@
     }
   </div>
 
-  @if (onceOnCredit()) {
+  @if (onceOnCredit() && plan.count() > 1) {
     <app-installments-field [plan]="plan" />
   }
 

@@ -564,6 +564,12 @@ html {
   border-color: var(--color-danger);
 }
 
+.name-input {
+  min-block-size: 3.5rem;
+  font-size: calc(1.25rem * var(--font-scale));
+  font-weight: 600;
+}
+
 textarea.field-input {
   min-block-size: 5rem;
   border-radius: 1.25rem;

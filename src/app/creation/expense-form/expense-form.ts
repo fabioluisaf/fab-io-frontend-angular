@@ -17,6 +17,7 @@ import { CategoryField } from '../../expenses/category-field/category-field';
 import { Expense, ExpenseKind, NewExpense } from '../../expenses/expense';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { installmentPlan } from '../../expenses/installments-field/installment-plan';
+import { InstallmentCount } from '../../expenses/installments-field/installment-count';
 import { InstallmentsField } from '../../expenses/installments-field/installments-field';
 import { InvoiceMonthField } from '../../expenses/invoice-month-field/invoice-month-field';
 import { isCreditCard, mostUsedFirst, PaymentMethod } from '../../payment-methods/payment-method';
@@ -46,6 +47,7 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
     CurrencyPipe,
     DateField,
     DateRow,
+    InstallmentCount,
     InstallmentsField,
     InvoiceMonthField,
     LucideCheck,

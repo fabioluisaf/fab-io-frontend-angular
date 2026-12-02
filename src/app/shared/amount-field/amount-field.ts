@@ -25,6 +25,7 @@ export class AmountField {
 
   protected readonly id = uniqueId('valor');
   protected readonly text = computed(() => this.formatCents(this.cents()));
+  protected readonly width = computed(() => this.text().length + 1);
   private firstClick = false;
 
   protected onInput(event: Event): void {
