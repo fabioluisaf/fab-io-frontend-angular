@@ -88,4 +88,21 @@ describe('AccountService', () => {
     expect(TestBed.inject(ActiveAccount).id()).toBeNull();
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it('should keep only the offline data of the current accounts, or drop all of it for another user', async () => {
+    const open = vi.fn(async () => ({ keys: async () => [], delete: async () => true }));
+    const deleteCache = vi.fn(async () => true);
+    vi.stubGlobal('caches', { open, delete: deleteCache });
+    const accounts = setup();
+
+    accounts.load().subscribe();
+    http.expectOne('/api/me').flush({ dados: me });
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    expect(deleteCache).not.toHaveBeenCalled();
+
+    accounts.load().subscribe();
+    http.expectOne('/api/me').flush({ dados: { ...me, id: 'outra-pessoa' } });
+    await vi.waitFor(() => expect(deleteCache).toHaveBeenCalledWith('gastos-api-v1'));
+    vi.unstubAllGlobals();
+  });
 });

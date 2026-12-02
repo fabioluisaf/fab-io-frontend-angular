@@ -5,6 +5,7 @@ import { map, Observable, tap } from 'rxjs';
 import { ActiveAccount } from './active-account';
 import { API_URL, ApiResponse } from './api';
 import { BrowserStorage } from './browser-storage';
+import { clearOffline, keepOfflineAccounts } from './offline-cache';
 
 export type AccountPermission = 'DONO' | 'EDICAO' | 'LEITURA';
 
@@ -58,6 +59,12 @@ export class AccountService {
       tap((response) => this.apiVersionState.set(response.versao ?? null)),
       map((response) => toCurrentUser(response.dados)),
       tap((user) => {
+        const previous = this.userState();
+        if (previous && previous.id !== user.id) {
+          void clearOffline();
+        } else {
+          void keepOfflineAccounts(user.accounts.map((account) => account.id));
+        }
         this.userState.set(user);
         this.storage.set(STORAGE_KEY, JSON.stringify(user));
         const selected = this.activeAccount.id();
