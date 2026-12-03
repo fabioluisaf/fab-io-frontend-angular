@@ -1,7 +1,10 @@
 # Changelog
 
-## Não lançado
-- Novo app Alongamentos em /alongamentos, com cartão na central. Precisa do back `alongamentos-backend`, ainda fora de produção.
+## 2.13.0
+- Offline: o Gastos funciona mesmo quando o servidor não responde, por exemplo com o PC desligado e o celular com internet. As leituras desistem depois de 5 segundos e mostram a última cópia salva. Enquanto estiver offline, as telas abrem direto da cópia, e o app volta sozinho quando o servidor responde.
+- Ao abrir o app online, ele salva o planejamento inteiro (planejados, recorrentes, pendentes e os 12 meses da previsão) e a primeira página de gastos (os 50 mais recentes), mesmo sem abrir essas telas.
+- Correção: os pendentes do planejamento não apareciam offline no dia seguinte, porque a cópia salva dependia da data de hoje.
+- Novo app Alongamentos em /alongamentos, com cartão na central. Precisa do back `alongamentos-backend`, ainda fora de produção: por enquanto o cartão abre com erro.
 - Rotinas: lista com o tempo estimado de cada uma, abrindo direto quando só existe uma. Na rotina, cada alongamento aparece com imagem, descrição, lados e meta, e dá para mudar a meta só naquela rotina, tirar da rotina, adicionar do catálogo ou excluir a rotina.
 - Catálogo com busca e filtro por área do corpo. Editar um alongamento vale só para você, e dá para voltar ao original.
 - Cronômetro flutuante com Iniciar/Pausar e Zerar.
