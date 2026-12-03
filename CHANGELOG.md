@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.16.0
+- Gastos: um planejado só uma vez passa a precisar de atenção já no dia dele, como os recorrentes. Ele conta no número do ícone e aparece listado em "Precisa de você", junto dos recorrentes e na ordem das datas (antes só contava depois que o dia passava, e nunca aparecia na lista).
+- O card do planejado do dia ganha a etiqueta "É hoje", com a borda de atenção, igual ao recorrente.
+
 ## 2.15.0
 - Catálogo dos alongamentos: arrastar o card para a direita edita e para a esquerda adiciona a uma rotina, com o mesmo arco da rotina. O botão "Adicionar à rotina" no card faz o mesmo.
 - Adicionar a uma rotina abre um painel com as rotinas (as que já têm o alongamento aparecem como "Já está"). Ao escolher, a linha confirma com "Adicionado" e o painel fecha sozinho. No fim, "Nova rotina" cria a rotina já com o alongamento.
