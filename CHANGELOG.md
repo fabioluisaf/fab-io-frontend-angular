@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.0
+- Catálogo dos alongamentos: arrastar o card para a direita edita e para a esquerda adiciona a uma rotina, com o mesmo arco da rotina. O botão "Adicionar à rotina" no card faz o mesmo.
+- Adicionar a uma rotina abre um painel com as rotinas (as que já têm o alongamento aparecem como "Já está"). Ao escolher, a linha confirma com "Adicionado" e o painel fecha sozinho. No fim, "Nova rotina" cria a rotina já com o alongamento.
+- O formulário de nova rotina é o mesmo na tela de Rotinas e no painel.
+
 ## 2.14.0
 - Alongamentos em produção: o nginx encaminha `/api/alongamentos` para o `alongamentos-api` (`ALONGAMENTOS_URL`, padrão `http://alongamentos-api:8080`). O cartão da central deixa de abrir com erro.
 - Barra de controles própria dos alongamentos (Rotinas, Catálogo e Configurações) com o cronômetro acima dela. Nova rotina fica só na tela de rotinas.
