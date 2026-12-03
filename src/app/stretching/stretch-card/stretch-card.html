@@ -1,10 +1,11 @@
 @let current = stretch();
-<article class="card">
+<article class="card" [class.done]="done()">
   @if (current.imageUrl && !imageFailed()) {
     <img
       class="picture"
       [src]="current.imageUrl"
       alt=""
+      draggable="false"
       loading="lazy"
       (error)="imageFailed.set(true)"
     />
@@ -19,6 +20,9 @@
       {{ current.name }}
     </h3>
     <p class="tags">
+      @if (done()) {
+        <span class="tag done"><svg lucideCheck aria-hidden="true"></svg>Feito</span>
+      }
       <span class="tag">{{ sides() }}</span>
       <span class="tag" [class.custom]="customTarget()">{{ targetText() }}</span>
       @if (current.customized) {

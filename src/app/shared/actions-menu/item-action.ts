@@ -1,5 +1,5 @@
 export type ActionId =
-  'edit' | 'copy' | 'realize' | 'link' | 'apply' | 'repeat' | 'skip' | 'delete';
+  'edit' | 'copy' | 'realize' | 'link' | 'apply' | 'repeat' | 'skip' | 'delete' | 'done' | 'undo';
 
 export interface ItemAction {
   id: ActionId;
@@ -21,6 +21,8 @@ export const REPEAT_ACTION: ItemAction = {
 };
 export const SKIP_ACTION: ItemAction = { id: 'skip', label: 'Pular' };
 export const DELETE_ACTION: ItemAction = { id: 'delete', label: 'Excluir' };
+export const DONE_ACTION: ItemAction = { id: 'done', label: 'Feito' };
+export const UNDO_ACTION: ItemAction = { id: 'undo', label: 'Desfazer' };
 
 export const ACTION_COLORS: Readonly<Record<ActionId, string>> = {
   edit: 'var(--color-primary)',
@@ -31,4 +33,6 @@ export const ACTION_COLORS: Readonly<Record<ActionId, string>> = {
   repeat: 'var(--color-info)',
   skip: 'var(--color-warning)',
   delete: 'var(--color-danger)',
+  done: 'var(--color-success)',
+  undo: 'var(--color-warning)',
 };

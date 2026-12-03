@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import {
+  LucideCheck,
   LucideCircleCheck,
   LucideCopy,
   LucideLink,
@@ -8,12 +9,14 @@ import {
   LucideRepeat,
   LucideSkipForward,
   LucideTrash,
+  LucideUndo2,
 } from '@lucide/angular';
 import { ActionId } from './item-action';
 
 @Component({
   selector: 'app-action-icon',
   imports: [
+    LucideCheck,
     LucideCircleCheck,
     LucideCopy,
     LucideLink,
@@ -22,6 +25,7 @@ import { ActionId } from './item-action';
     LucideRepeat,
     LucideSkipForward,
     LucideTrash,
+    LucideUndo2,
   ],
   templateUrl: './action-icon.html',
   styleUrl: './action-icon.css',

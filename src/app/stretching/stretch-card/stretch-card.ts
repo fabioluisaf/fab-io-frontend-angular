@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { LucideCheck } from '@lucide/angular';
 import { Measure, sidesLabel, Stretch, targetLabel } from '../stretch';
 
 @Component({
   selector: 'app-stretch-card',
+  imports: [LucideCheck],
   templateUrl: './stretch-card.html',
   styleUrl: './stretch-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,6 +16,7 @@ export class StretchCard {
   readonly target = input<number | null>(null);
   readonly customTarget = input(false);
   readonly position = input<number | null>(null);
+  readonly done = input(false);
 
   protected readonly imageFailed = signal(false);
   protected readonly sides = computed(() => sidesLabel(this.stretch().sides));

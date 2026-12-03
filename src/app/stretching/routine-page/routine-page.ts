@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   input,
   signal,
@@ -10,23 +12,49 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { LucideChevronLeft, LucideListPlus, LucidePencil, LucideX } from '@lucide/angular';
+import {
+  LucideChevronLeft,
+  LucideListPlus,
+  LucideListRestart,
+  LucidePencil,
+  LucideX,
+} from '@lucide/angular';
 import { Observable, tap } from 'rxjs';
+import { ActionSwipe } from '../../shared/action-swipe/action-swipe';
+import {
+  ActionId,
+  DONE_ACTION,
+  EDIT_ACTION,
+  StartActions,
+  UNDO_ACTION,
+} from '../../shared/actions-menu/item-action';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { animateReorder } from '../../shared/reorder-animation';
+import { RoutineProgress } from '../routine-progress';
 import { StretchCard } from '../stretch-card/stretch-card';
 import { durationLabel, Goal, Routine, RoutineItem, routineItems, RoutineStep } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
 import { TargetForm } from '../target-form/target-form';
 
+interface RoutineEntry {
+  step: RoutineStep;
+  index: number;
+  done: boolean;
+}
+
+const START_ACTIONS: StartActions = [EDIT_ACTION];
+
 @Component({
   selector: 'app-routine-page',
   imports: [
+    ActionSwipe,
     BottomSheet,
     ConfirmDialog,
     LucideChevronLeft,
     LucideListPlus,
+    LucideListRestart,
     LucidePencil,
     LucideX,
     RouterLink,
@@ -39,6 +67,9 @@ import { TargetForm } from '../target-form/target-form';
 })
 export class RoutinePage {
   private readonly api = inject(StretchingApi);
+  private readonly progress = inject(RoutineProgress);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly sheet = viewChild.required(BottomSheet);
@@ -55,9 +86,33 @@ export class RoutinePage {
     const seconds = this.routine()?.seconds ?? 0;
     return seconds > 0 ? `cerca de ${durationLabel(seconds)}` : null;
   });
+  protected readonly entries = computed<RoutineEntry[]>(() => {
+    const steps = this.routine()?.steps ?? [];
+    const done = this.progress.done(this.id()).filter((index) => index < steps.length);
+    const pending = steps
+      .map((step, index) => ({ step, index, done: false }))
+      .filter(({ index }) => !done.includes(index));
+    return [...pending, ...done.map((index) => ({ step: steps[index], index, done: true }))];
+  });
+  protected readonly doneCount = computed(() => this.entries().filter(({ done }) => done).length);
+  protected readonly startActions = START_ACTIONS;
+  protected readonly doneAction = DONE_ACTION;
+  protected readonly undoAction = UNDO_ACTION;
   protected readonly editing = signal<{ step: RoutineStep; index: number } | null>(null);
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
+
+  protected request(action: ActionId, { step, index }: RoutineEntry): void {
+    if (action === 'edit') {
+      this.editTarget(step, index);
+    } else {
+      this.animate(() => this.progress.toggle(this.id(), index));
+    }
+  }
+
+  protected clearDone(): void {
+    this.animate(() => this.progress.clear(this.id()));
+  }
 
   protected editTarget(step: RoutineStep, index: number): void {
     this.editing.set({ step, index });
@@ -104,7 +159,7 @@ export class RoutinePage {
         this.save(
           routine,
           routineItems(routine).filter((_, position) => position !== index),
-        ),
+        ).pipe(tap(() => this.progress.removed(routine.id, index))),
     });
   }
 
@@ -127,6 +182,10 @@ export class RoutinePage {
           }),
         ),
     });
+  }
+
+  private animate(change: () => void): void {
+    animateReorder(this.list()?.nativeElement, change, () => this.changeDetector.detectChanges());
   }
 
   private save(routine: Routine, items: RoutineItem[]): Observable<Routine> {

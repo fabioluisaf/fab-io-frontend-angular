@@ -17,29 +17,52 @@
   @if (current.steps.length === 0) {
     <p class="status">Esta rotina ainda não tem alongamentos.</p>
   } @else {
-    <ol class="steps" role="list">
-      @for (step of current.steps; track $index) {
-        <li>
-          <app-stretch-card
-            [stretch]="step.stretch"
-            [areaName]="areaNames().get(step.stretch.area) ?? ''"
-            [measure]="step.measure"
-            [target]="step.target"
-            [customTarget]="step.customTarget"
-            [position]="$index + 1"
+    <ol #list class="steps" role="list">
+      @for (entry of entries(); track entry.index) {
+        @let step = entry.step;
+        <li [attr.data-reorder-key]="entry.index">
+          <app-action-swipe
+            [startActions]="startActions"
+            [endAction]="entry.done ? undoAction : doneAction"
+            (actionRequested)="request($event, entry)"
           >
-            <button type="button" class="secondary-button" (click)="editTarget(step, $index)">
-              <svg lucidePencil aria-hidden="true"></svg>
-              Mudar meta
-            </button>
-            <button type="button" class="secondary-button" (click)="confirmRemove(step, $index)">
-              <svg lucideX aria-hidden="true"></svg>
-              Tirar da rotina
-            </button>
-          </app-stretch-card>
+            <app-stretch-card
+              [stretch]="step.stretch"
+              [areaName]="areaNames().get(step.stretch.area) ?? ''"
+              [measure]="step.measure"
+              [target]="step.target"
+              [customTarget]="step.customTarget"
+              [position]="entry.index + 1"
+              [done]="entry.done"
+            >
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="editTarget(step, entry.index)"
+              >
+                <svg lucidePencil aria-hidden="true"></svg>
+                Mudar meta
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="confirmRemove(step, entry.index)"
+              >
+                <svg lucideX aria-hidden="true"></svg>
+                Tirar da rotina
+              </button>
+            </app-stretch-card>
+          </app-action-swipe>
         </li>
       }
     </ol>
+
+    @if (doneCount() > 0) {
+      <button type="button" class="clear-done" (click)="clearDone()">
+        <svg lucideListRestart aria-hidden="true"></svg>
+        Limpar realizados ({{ doneCount() }})
+      </button>
+    }
   }
 
   <a
