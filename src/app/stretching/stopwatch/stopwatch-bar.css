@@ -52,7 +52,11 @@
 }
 
 .time.running {
-  color: var(--color-secondary);
+  color: var(--color-success);
+}
+
+.time.paused {
+  color: var(--color-warning);
 }
 
 .toggle,
@@ -73,15 +77,24 @@
 .toggle {
   min-inline-size: 8.5rem;
   padding-inline: 1.5rem;
-  background-color: var(--color-primary);
+  --toggle-color: var(--color-success);
+
+  background-color: var(--toggle-color);
   color: var(--color-text-inverse);
+  transition: background-color var(--motion-duration-fast) ease;
+}
+
+.toggle.running {
+  --toggle-color: var(--color-warning);
+
+  color: color-mix(in srgb, var(--color-warning) 22%, black);
 }
 
 .reset {
   flex: none;
   inline-size: var(--stopwatch-size);
-  background-color: var(--color-surface-alt);
-  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
 }
 
 .reset:disabled {
@@ -102,10 +115,10 @@ svg {
 
 @media (hover: hover) {
   .toggle:hover {
-    background-color: var(--color-primary-hover);
+    background-color: color-mix(in srgb, var(--toggle-color) 88%, black);
   }
 
   .reset:not(:disabled):hover {
-    background-color: var(--color-hover);
+    background-color: color-mix(in srgb, var(--color-danger) 24%, transparent);
   }
 }

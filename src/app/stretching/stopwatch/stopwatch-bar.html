@@ -1,8 +1,18 @@
 <section class="bar" aria-label="Cronômetro">
-  <span class="time" role="timer" [class.running]="stopwatch.running()">
+  <span
+    class="time"
+    role="timer"
+    [class.running]="stopwatch.running()"
+    [class.paused]="!stopwatch.running() && stopwatch.elapsedMs() > 0"
+  >
     {{ stopwatch.display() }}
   </span>
-  <button type="button" class="toggle" (click)="stopwatch.toggle()">
+  <button
+    type="button"
+    class="toggle"
+    [class.running]="stopwatch.running()"
+    (click)="stopwatch.toggle()"
+  >
     @if (stopwatch.running()) {
       <svg lucidePause aria-hidden="true"></svg>
       Pausar
