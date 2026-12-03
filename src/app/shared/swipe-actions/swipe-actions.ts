@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -18,6 +19,7 @@ const REVEAL_PX = 96;
 const EXTRA_REVEAL_PX = 80;
 const ARMED_MARGIN_PX = 48;
 const TRIGGER_RATIO = 0.45;
+const ARC_PIVOT_PX = 480;
 
 @Component({
   selector: 'button[appSwipeAction]',
@@ -49,7 +51,10 @@ export class SwipeAction {
   host: {
     '[class.dragging]': 'dragging()',
     '[class.armed]': 'armed()',
+    '[class.arc]': 'arc()',
     '[style.--swipe-offset.px]': 'offset()',
+    '[style.--swipe-angle.rad]': 'angle()',
+    '[style.--swipe-arc-pivot.px]': 'arcPivot',
     '(pointerdown)': 'start($event)',
     '(pointermove)': 'move($event)',
     '(pointerup)': 'end($event)',
@@ -63,6 +68,7 @@ export class SwipeActions {
 
   readonly startLabel = input<string | null>(null);
   readonly endLabel = input<string | null>(null);
+  readonly arc = input(false, { transform: booleanAttribute });
   readonly startTriggered = output<void>();
   readonly endTriggered = output<void>();
 
@@ -70,6 +76,10 @@ export class SwipeActions {
 
   protected readonly offset = signal(0);
   protected readonly dragging = signal(false);
+  protected readonly arcPivot = ARC_PIVOT_PX;
+  protected readonly angle = computed(() =>
+    this.arc() ? this.offset() / (this.host.clientHeight / 2 + ARC_PIVOT_PX) : 0,
+  );
   protected readonly openSide = computed<SwipeSide | null>(() => {
     const offset = this.offset();
     if (offset > 0) {

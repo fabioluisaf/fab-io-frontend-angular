@@ -1,6 +1,7 @@
 @let main = mainAction();
 @let end = endAction();
 <app-swipe-actions
+  [arc]="arc()"
   [startLabel]="disabled() ? null : (main.shortLabel ?? main.label)"
   [endLabel]="disabled() ? null : (end.shortLabel ?? end.label)"
   [style.--swipe-start-color]="colors[main.id]"

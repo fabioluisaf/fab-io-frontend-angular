@@ -38,6 +38,13 @@
   inline-size: max(0px, calc(-1 * var(--swipe-offset, 0px) - var(--swipe-gap)));
 }
 
+:host(.arc) .swipe-content {
+  translate: none;
+  rotate: var(--swipe-angle, 0rad);
+  transform-origin: 50% calc(100% + var(--swipe-arc-pivot, 0px));
+  transition: rotate var(--motion-duration-default) ease;
+}
+
 :host(.armed) {
   --swipe-icon-scale: 1.25;
   --swipe-extra-grow: 0;

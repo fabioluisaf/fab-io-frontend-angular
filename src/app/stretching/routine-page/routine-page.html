@@ -22,6 +22,7 @@
         @let step = entry.step;
         <li [attr.data-reorder-key]="entry.index">
           <app-action-swipe
+            arc
             [startActions]="startActions"
             [endAction]="entry.done ? undoAction : doneAction"
             (actionRequested)="request($event, entry)"
