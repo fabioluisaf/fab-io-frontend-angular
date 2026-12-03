@@ -55,6 +55,7 @@ export class SwipeAction {
     '[style.--swipe-offset.px]': 'offset()',
     '[style.--swipe-angle.rad]': 'angle()',
     '[style.--swipe-arc-pivot.px]': 'arcPivot',
+    '[style.--swipe-progress]': 'progress()',
     '(pointerdown)': 'start($event)',
     '(pointermove)': 'move($event)',
     '(pointerup)': 'end($event)',
@@ -90,11 +91,15 @@ export class SwipeActions {
   private readonly startReveal = computed(
     () => REVEAL_PX + this.extraStartActions().length * EXTRA_REVEAL_PX,
   );
-  protected readonly armed = computed(() => {
+  private readonly threshold = computed(() => {
     const reveal = this.openSide() === 'start' ? this.startReveal() : REVEAL_PX;
-    const threshold = Math.max(this.host.clientWidth * TRIGGER_RATIO, reveal + ARMED_MARGIN_PX);
-    return Math.abs(this.offset()) >= threshold;
+
+    return Math.max(this.host.clientWidth * TRIGGER_RATIO, reveal + ARMED_MARGIN_PX);
   });
+  protected readonly armed = computed(() => Math.abs(this.offset()) >= this.threshold());
+  protected readonly progress = computed(() =>
+    Math.min(1, Math.abs(this.offset()) / this.threshold()),
+  );
 
   private pointerId: number | null = null;
   private startX = 0;

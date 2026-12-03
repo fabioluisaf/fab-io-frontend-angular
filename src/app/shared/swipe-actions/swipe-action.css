@@ -4,14 +4,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: var(--swipe-action-justify, center);
-  gap: 0.25rem;
+  gap: var(--swipe-action-gap, 0.25rem);
   min-inline-size: 0;
-  overflow: hidden;
+  overflow: var(--swipe-action-overflow, hidden);
   padding: var(--swipe-action-padding, 0);
   border: 0;
   border-radius: var(--swipe-radius, 1rem);
-  background-color: var(--swipe-action-color);
-  color: var(--color-text-inverse);
+  background-color: var(--swipe-action-bg, var(--swipe-action-color));
+  color: var(--swipe-action-fg, var(--color-text-inverse));
   font: inherit;
   font-size: calc(0.8125rem * var(--font-scale));
   font-weight: 600;
@@ -35,7 +35,17 @@
 .swipe-icon {
   display: grid;
   place-items: center;
-  transition: scale var(--motion-duration-fast) ease;
+  inline-size: var(--swipe-badge-size, auto);
+  block-size: var(--swipe-badge-size, auto);
+  border-radius: 50%;
+  background: var(--swipe-badge-bg, none);
+  color: var(--swipe-badge-fg, inherit);
+  opacity: var(--swipe-badge-opacity, 1);
+  transition: scale var(--motion-duration-fast) var(--swipe-badge-easing, ease);
+}
+
+.swipe-label {
+  opacity: var(--swipe-badge-opacity, 1);
 }
 
 :host(.primary) .swipe-icon {
