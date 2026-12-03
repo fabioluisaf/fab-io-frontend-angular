@@ -1,0 +1,28 @@
+<nav class="control-bar" aria-label="Controles" appSlidingIndicator>
+  <a
+    class="control"
+    routerLink="/alongamentos/rotinas"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    aria-label="Rotinas"
+  >
+    <svg lucideListChecks aria-hidden="true"></svg>
+  </a>
+  <a
+    class="control create"
+    routerLink="/alongamentos/rotinas"
+    [queryParams]="{ nova: 1 }"
+    aria-label="Nova rotina"
+  >
+    <svg lucidePlus aria-hidden="true"></svg>
+  </a>
+  <a
+    class="control"
+    routerLink="/alongamentos/catalogo"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    aria-label="Catálogo"
+  >
+    <svg lucideLibraryBig aria-hidden="true"></svg>
+  </a>
+</nav>

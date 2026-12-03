@@ -16,20 +16,20 @@ describe('Stopwatch', () => {
 
   it('should count while running and keep the time when paused', () => {
     stopwatch.start();
-    vi.advanceTimersByTime(65_000);
+    vi.advanceTimersByTime(65_250);
 
-    expect(stopwatch.display()).toBe('01:05');
+    expect(stopwatch.display()).toBe('01:05.250');
 
     stopwatch.toggle();
     vi.advanceTimersByTime(10_000);
 
     expect(stopwatch.running()).toBe(false);
-    expect(stopwatch.elapsedSeconds()).toBe(65);
+    expect(stopwatch.elapsedMs()).toBe(65_250);
 
     stopwatch.toggle();
     vi.advanceTimersByTime(5_000);
 
-    expect(stopwatch.elapsedSeconds()).toBe(70);
+    expect(stopwatch.elapsedMs()).toBe(70_250);
   });
 
   it('should go back to zero and stop when reset', () => {
@@ -39,6 +39,6 @@ describe('Stopwatch', () => {
     vi.advanceTimersByTime(3_000);
 
     expect(stopwatch.running()).toBe(false);
-    expect(stopwatch.display()).toBe('00:00');
+    expect(stopwatch.display()).toBe('00:00.000');
   });
 });

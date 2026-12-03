@@ -32,13 +32,6 @@
   block-size: 1.25rem;
 }
 
-.sections {
-  box-sizing: border-box;
-  max-inline-size: 40rem;
-  margin-inline: auto;
-  padding: 0.25rem 1rem 0;
-}
-
 .content {
-  padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+  padding-block-end: calc(var(--control-bar-clearance) + 4.75rem);
 }

@@ -1,7 +1,9 @@
 :host {
   position: fixed;
   inset-inline: 0;
-  inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+  inset-block-end: calc(
+    var(--control-bar-offset) + var(--control-bar-height) + 0.75rem + env(safe-area-inset-bottom)
+  );
   z-index: 10;
   display: flex;
   justify-content: center;
@@ -21,7 +23,7 @@
 }
 
 .time {
-  min-inline-size: 4.5ch;
+  min-inline-size: 9ch;
   color: var(--color-text-muted);
   font-size: calc(1.5rem * var(--font-scale));
   font-variant-numeric: tabular-nums;

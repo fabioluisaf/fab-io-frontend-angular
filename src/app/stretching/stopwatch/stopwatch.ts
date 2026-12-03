@@ -1,6 +1,6 @@
 import { computed, Injectable, OnDestroy, signal } from '@angular/core';
 
-const TICK_MS = 200;
+const TICK_MS = 10;
 
 @Injectable({ providedIn: 'root' })
 export class Stopwatch implements OnDestroy {
@@ -10,16 +10,17 @@ export class Stopwatch implements OnDestroy {
   private timer: ReturnType<typeof setInterval> | null = null;
 
   readonly running = computed(() => this.startedAt() !== null);
-  readonly elapsedSeconds = computed(() => {
+  readonly elapsedMs = computed(() => {
     const startedAt = this.startedAt();
     const current = startedAt === null ? 0 : Math.max(0, this.now() - startedAt);
-    return Math.floor((this.accumulatedMs() + current) / 1000);
+    return this.accumulatedMs() + current;
   });
   readonly display = computed(() => {
-    const total = this.elapsedSeconds();
-    const minutes = Math.floor(total / 60);
-    const seconds = total % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    const total = this.elapsedMs();
+    const minutes = Math.floor(total / 60_000);
+    const seconds = Math.floor(total / 1000) % 60;
+    const milliseconds = total % 1000;
+    return `${pad(minutes, 2)}:${pad(seconds, 2)}.${pad(milliseconds, 3)}`;
   });
 
   toggle(): void {
@@ -66,4 +67,8 @@ export class Stopwatch implements OnDestroy {
       this.timer = null;
     }
   }
+}
+
+function pad(value: number, digits: number): string {
+  return String(value).padStart(digits, '0');
 }

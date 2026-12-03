@@ -15,7 +15,7 @@
     type="button"
     class="reset"
     aria-label="Zerar"
-    [disabled]="stopwatch.elapsedSeconds() === 0 && !stopwatch.running()"
+    [disabled]="stopwatch.elapsedMs() === 0 && !stopwatch.running()"
     (click)="stopwatch.reset()"
   >
     <svg lucideRotateCcw aria-hidden="true"></svg>
