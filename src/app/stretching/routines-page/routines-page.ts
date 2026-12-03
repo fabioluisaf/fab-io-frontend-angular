@@ -4,13 +4,11 @@ import {
   computed,
   effect,
   inject,
-  input,
-  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideChevronRight } from '@lucide/angular';
+import { LucideChevronRight, LucidePlus } from '@lucide/angular';
 import { formSubmission } from '../../shared/form-submission';
 import { durationLabel, Routine } from '../stretch';
 import { StretchingApi } from '../stretching-api';
@@ -20,7 +18,7 @@ const NAME_MAX = 100;
 
 @Component({
   selector: 'app-routines-page',
-  imports: [RouterLink, LucideChevronRight],
+  imports: [RouterLink, LucideChevronRight, LucidePlus],
   templateUrl: './routines-page.html',
   styleUrl: './routines-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +30,7 @@ export class RoutinesPage {
 
   protected readonly submission = formSubmission();
   protected readonly nameMax = NAME_MAX;
-  readonly nova = input<string>();
-
-  protected readonly creating = linkedSignal(() => this.nova() !== undefined);
+  protected readonly creating = signal(false);
   protected readonly name = signal('');
   protected readonly nameError = computed(() =>
     this.submission.submitted() && !this.name().trim() ? 'Informe o nome da rotina.' : null,
@@ -47,7 +43,7 @@ export class RoutinesPage {
       }
       const routines = this.store.routines();
       untracked(() => {
-        if (!this.creating() && this.store.claimAutoOpen() && routines.length === 1) {
+        if (this.store.claimAutoOpen() && routines.length === 1) {
           void this.router.navigate(['/alongamentos/rotinas', routines[0].id], {
             replaceUrl: true,
           });
@@ -60,12 +56,6 @@ export class RoutinesPage {
     const count = routine.steps.length;
     const stretches = `${count} ${count === 1 ? 'alongamento' : 'alongamentos'}`;
     return routine.seconds > 0 ? `${stretches} · ${durationLabel(routine.seconds)}` : stretches;
-  }
-
-  protected cancel(): void {
-    this.name.set('');
-    this.creating.set(false);
-    void this.router.navigate(['/alongamentos/rotinas'], { replaceUrl: true });
   }
 
   protected create(event: Event): void {

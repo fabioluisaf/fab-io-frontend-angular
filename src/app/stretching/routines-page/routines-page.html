@@ -2,9 +2,7 @@
 
 @if (store.routinesLoaded()) {
   @if (store.routines().length === 0) {
-    <p class="status">
-      Nenhuma rotina ainda. Toque em + para criar uma e escolher os alongamentos no catálogo.
-    </p>
+    <p class="status">Nenhuma rotina ainda. Crie uma e escolha os alongamentos no catálogo.</p>
   } @else {
     <ul class="routines" role="list">
       @for (routine of store.routines(); track routine.id) {
@@ -49,10 +47,15 @@
       <p class="form-error" role="alert">Não foi possível criar a rotina. Tente novamente.</p>
     }
     <div class="new-actions">
-      <button type="button" class="secondary-button" (click)="cancel()">Cancelar</button>
+      <button type="button" class="secondary-button" (click)="creating.set(false)">Cancelar</button>
       <button type="submit" class="primary-button" [disabled]="submission.saving()">
         {{ submission.saving() ? 'Criando…' : 'Criar' }}
       </button>
     </div>
   </form>
+} @else if (store.routinesLoaded()) {
+  <button type="button" class="secondary-button new" (click)="creating.set(true)">
+    <svg lucidePlus aria-hidden="true"></svg>
+    Nova rotina
+  </button>
 }

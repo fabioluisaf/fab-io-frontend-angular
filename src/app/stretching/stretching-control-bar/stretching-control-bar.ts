@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideLibraryBig, LucideListChecks, LucidePlus, LucideSettings } from '@lucide/angular';
+import { LucideLibraryBig, LucideListChecks, LucideSettings } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { SlidingIndicator } from '../../shared/sliding-indicator';
 
@@ -11,7 +11,6 @@ import { SlidingIndicator } from '../../shared/sliding-indicator';
     RouterLinkActive,
     LucideLibraryBig,
     LucideListChecks,
-    LucidePlus,
     LucideSettings,
     SlidingIndicator,
   ],

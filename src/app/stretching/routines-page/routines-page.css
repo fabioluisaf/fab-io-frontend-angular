@@ -72,6 +72,10 @@
   color: var(--color-text-muted);
 }
 
+.new {
+  justify-self: start;
+}
+
 .new-form {
   display: grid;
   gap: 1rem;
