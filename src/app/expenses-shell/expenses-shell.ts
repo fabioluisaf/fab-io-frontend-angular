@@ -16,7 +16,7 @@ import { SettingsSheet } from '../settings/settings-sheet/settings-sheet';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExpensesShell {
-  private readonly accounts = inject(AccountService);
+  protected readonly accounts = inject(AccountService);
   private readonly connectivity = inject(Connectivity);
   protected readonly attention = inject(PlanningAttention);
 

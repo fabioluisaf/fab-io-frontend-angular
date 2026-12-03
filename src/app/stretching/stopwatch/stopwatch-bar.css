@@ -8,6 +8,24 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
+  transition:
+    translate var(--motion-duration-default) ease,
+    opacity var(--motion-duration-default) ease;
+}
+
+:host(.hidden) {
+  translate: 0 calc(100% + var(--control-bar-offset) + var(--control-bar-height));
+  opacity: 0;
+}
+
+:host(.hidden) .bar {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
 }
 
 .bar {

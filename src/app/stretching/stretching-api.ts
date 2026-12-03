@@ -102,6 +102,12 @@ function toRoutineBody({ name, items }: RoutineChanges) {
 export class StretchingApi {
   private readonly http = inject(HttpClient);
 
+  version(): Observable<string | null> {
+    return this.http
+      .get<ApiResponse<unknown>>(`${STRETCHING_URL}/me`)
+      .pipe(map(({ versao }) => versao ?? null));
+  }
+
   areas(): Observable<BodyArea[]> {
     return this.http
       .get<ApiResponse<{ codigo: string; nome: string }[]>>(`${STRETCHING_URL}/catalogo/areas`)

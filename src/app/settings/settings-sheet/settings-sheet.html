@@ -1,7 +1,7 @@
 <app-bottom-sheet [label]="label()" [closeGuard]="closeGuard" (closed)="onClosed()">
   <div class="slide-view" [class]="entrance()" [hidden]="screens().length > 0">
     <h2 class="title">{{ rootTitle }}</h2>
-    @for (group of menu; track $index) {
+    @for (group of menu(); track $index) {
       <ul class="menu" role="list">
         @for (item of group; track item) {
           <li>
@@ -182,7 +182,7 @@
             <dt>Front</dt>
             <dd>{{ webVersion }}</dd>
             <dt>Back</dt>
-            <dd>{{ accounts.apiVersion() ?? 'Indisponível' }}</dd>
+            <dd>{{ apiVersion() ?? 'Indisponível' }}</dd>
           </dl>
         }
       }

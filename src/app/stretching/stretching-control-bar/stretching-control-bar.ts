@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideLibraryBig, LucideListChecks, LucidePlus } from '@lucide/angular';
+import { LucideLibraryBig, LucideListChecks, LucidePlus, LucideSettings } from '@lucide/angular';
+import { ControlBarState } from '../../control-bar/control-bar-state';
 import { SlidingIndicator } from '../../shared/sliding-indicator';
 
 @Component({
@@ -11,10 +12,20 @@ import { SlidingIndicator } from '../../shared/sliding-indicator';
     LucideLibraryBig,
     LucideListChecks,
     LucidePlus,
+    LucideSettings,
     SlidingIndicator,
   ],
   templateUrl: './stretching-control-bar.html',
   styleUrl: '../../control-bar/control-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.hidden]': 'state.hidden()',
+    '[attr.inert]': 'state.hidden() ? "" : null',
+  },
 })
-export class StretchingControlBar {}
+export class StretchingControlBar {
+  protected readonly state = inject(ControlBarState);
+
+  readonly settingsOpen = input(false);
+  readonly settingsRequested = output<void>();
+}

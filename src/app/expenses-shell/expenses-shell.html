@@ -14,4 +14,4 @@
   (settingsRequested)="settings.open()"
 />
 <app-creation-sheet #creation />
-<app-settings-sheet #settings />
+<app-settings-sheet #settings [apiVersion]="accounts.apiVersion()" />

@@ -6,4 +6,8 @@
   <router-outlet />
 </div>
 <app-stopwatch-bar />
-<app-stretching-control-bar />
+<app-stretching-control-bar
+  [settingsOpen]="settings.isOpen()"
+  (settingsRequested)="settings.open()"
+/>
+<app-settings-sheet #settings app="stretching" [apiVersion]="apiVersion()" />

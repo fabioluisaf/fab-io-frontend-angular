@@ -25,4 +25,14 @@
   >
     <svg lucideLibraryBig aria-hidden="true"></svg>
   </a>
+  <button
+    type="button"
+    class="control"
+    aria-label="Configurações"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="settingsOpen()"
+    (click)="settingsRequested.emit()"
+  >
+    <svg lucideSettings aria-hidden="true"></svg>
+  </button>
 </nav>

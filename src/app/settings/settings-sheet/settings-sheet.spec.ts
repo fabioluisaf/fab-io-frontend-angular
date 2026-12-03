@@ -14,12 +14,10 @@ import { SettingsSheet } from './settings-sheet';
 
 describe('SettingsSheet', () => {
   let restoreDialogs: () => void;
-  let apiVersion: ReturnType<typeof signal<string | null>>;
 
   beforeEach(() => {
     restoreDialogs = stubDialogs();
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    apiVersion = signal<string | null>(null);
   });
 
   afterEach(() => {
@@ -34,7 +32,7 @@ describe('SettingsSheet', () => {
         { provide: BackupApi, useValue: { download } },
         {
           provide: AccountService,
-          useValue: { apiVersion, user: signal({ name: 'Fábio' }), load: () => new Subject() },
+          useValue: { user: signal({ name: 'Fábio' }), load: () => new Subject() },
         },
         {
           provide: InstitutionsApi,
@@ -201,6 +199,17 @@ describe('SettingsSheet', () => {
     expect(TestBed.inject(FontSizeService).size()).toBe('large');
   });
 
+  it('should show only the general sections in apps without their own settings', async () => {
+    const { fixture, element } = await render();
+    fixture.componentRef.setInput('app', 'stretching');
+    await fixture.whenStable();
+
+    expect([...element.querySelectorAll('.menu-label')].map((label) => label.textContent)).toEqual([
+      'Aparência',
+      'Sobre',
+    ]);
+  });
+
   it('should show the web version and the API version once known', async () => {
     const { fixture, element, enter } = await render();
     await enter('Sobre');
@@ -209,7 +218,7 @@ describe('SettingsSheet', () => {
 
     expect(versions()).toEqual([WEB_VERSION, 'Indisponível']);
 
-    apiVersion.set('2.3.0');
+    fixture.componentRef.setInput('apiVersion', '2.3.0');
     await fixture.whenStable();
     expect(versions()).toEqual([WEB_VERSION, '2.3.0']);
   });

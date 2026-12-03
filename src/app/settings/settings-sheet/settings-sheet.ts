@@ -6,6 +6,7 @@ import {
   DestroyRef,
   inject,
   Injector,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -55,6 +56,17 @@ import { SharingSection } from '../sharing-section/sharing-section';
 
 type MenuScreen =
   'account' | 'sharing' | 'methods' | 'institutions' | 'appearance' | 'data' | 'about';
+
+export type SettingsApp = 'expenses' | 'stretching';
+
+const MENUS: Readonly<Record<SettingsApp, readonly (readonly MenuScreen[])[]>> = {
+  expenses: [
+    ['account', 'sharing'],
+    ['methods', 'institutions'],
+    ['appearance', 'data', 'about'],
+  ],
+  stretching: [['appearance', 'about']],
+};
 
 type Screen =
   | { kind: MenuScreen }
@@ -150,11 +162,10 @@ export class SettingsSheet {
   private readonly dirty = signal(false);
   protected readonly backupState = signal<'idle' | 'loading' | 'failed'>('idle');
 
-  protected readonly menu: readonly (readonly MenuScreen[])[] = [
-    ['account', 'sharing'],
-    ['methods', 'institutions'],
-    ['appearance', 'data', 'about'],
-  ];
+  readonly app = input<SettingsApp>('expenses');
+  readonly apiVersion = input<string | null>(null);
+
+  protected readonly menu = computed(() => MENUS[this.app()]);
   protected readonly menuTitles = MENU_TITLES;
 
   protected readonly themeOptions: SelectorOption<ThemePreference>[] = [
