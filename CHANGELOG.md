@@ -1,10 +1,18 @@
 # Changelog
 
+## 2.14.0
+- Alongamentos em produção: o nginx encaminha `/api/alongamentos` para o `alongamentos-api` (`ALONGAMENTOS_URL`, padrão `http://alongamentos-api:8080`). O cartão da central deixa de abrir com erro.
+- Barra de controles própria dos alongamentos (Rotinas, Catálogo e Configurações) com o cronômetro acima dela. Nova rotina fica só na tela de rotinas.
+- Configurações também nos alongamentos, com Aparência e Sobre (versões do front e da API).
+- Cronômetro com milissegundos e cores por estado: Iniciar verde, Pausar âmbar e Zerar vermelho. O tempo fica verde rodando e âmbar pausado.
+- A meta na rotina escolhe a medida: tempo (alongamento) ou repetições (mobilidade).
+- Na rotina, arrastar o card para a direita edita a meta e para a esquerda marca como feito. Os feitos vão para o fim da lista e o progresso fica salvo no aparelho, com o botão "Limpar realizados". O card gira em arco ao arrastar, com um selo que enche um anel até o ponto de confirmar.
+
 ## 2.13.0
 - Offline: o Gastos funciona mesmo quando o servidor não responde, por exemplo com o PC desligado e o celular com internet. As leituras desistem depois de 5 segundos e mostram a última cópia salva. Enquanto estiver offline, as telas abrem direto da cópia, e o app volta sozinho quando o servidor responde.
 - Ao abrir o app online, ele salva o planejamento inteiro (planejados, recorrentes, pendentes e os 12 meses da previsão) e a primeira página de gastos (os 50 mais recentes), mesmo sem abrir essas telas.
 - Correção: os pendentes do planejamento não apareciam offline no dia seguinte, porque a cópia salva dependia da data de hoje.
-- Novo app Alongamentos em /alongamentos, com cartão na central. Precisa do back `alongamentos-backend`, ainda fora de produção: por enquanto o cartão abre com erro.
+- Novo app Alongamentos em /alongamentos, com cartão na central. Precisa do back `alongamentos-backend`, que entrou em produção na 2.14.0.
 - Rotinas: lista com o tempo estimado de cada uma, abrindo direto quando só existe uma. Na rotina, cada alongamento aparece com imagem, descrição, lados e meta, e dá para mudar a meta só naquela rotina, tirar da rotina, adicionar do catálogo ou excluir a rotina.
 - Catálogo com busca e filtro por área do corpo. Editar um alongamento vale só para você, e dá para voltar ao original.
 - Cronômetro flutuante com Iniciar/Pausar e Zerar.

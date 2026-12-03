@@ -5,6 +5,17 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # Encaminha /api/alongamentos para o backend dos alongamentos removendo o prefixo
+    location /api/alongamentos/ {
+        proxy_pass ${ALONGAMENTOS_URL}/;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-Prefix /api/alongamentos;
+    }
+
     # Encaminha /api para o backend removendo o prefixo (mesmo comportamento do proxy.conf.cjs)
     location /api/ {
         proxy_pass ${BACKEND_URL}/;
