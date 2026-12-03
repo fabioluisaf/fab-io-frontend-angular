@@ -44,30 +44,43 @@
       <ul class="stretches" role="list">
         @for (stretch of section.stretches; track stretch.code) {
           <li>
-            <app-stretch-card [stretch]="stretch" [areaName]="section.area.name">
-              @if (targetRoutine()) {
-                @if (inRoutine().has(stretch.code)) {
-                  <span class="included">
-                    <svg lucideCheck aria-hidden="true"></svg>
-                    Na rotina
-                  </span>
-                } @else {
-                  <button
-                    type="button"
-                    class="secondary-button add"
-                    [disabled]="adding() !== null"
-                    (click)="add(stretch)"
-                  >
-                    <svg lucidePlus aria-hidden="true"></svg>
-                    {{ adding() === stretch.code ? 'Adicionando…' : 'Adicionar' }}
+            <app-action-swipe
+              arc
+              [startActions]="startActions"
+              [endAction]="addAction"
+              (actionRequested)="request($event, stretch)"
+            >
+              <app-stretch-card [stretch]="stretch" [areaName]="section.area.name">
+                @if (targetRoutine()) {
+                  @if (inRoutine().has(stretch.code)) {
+                    <span class="included">
+                      <svg lucideCheck aria-hidden="true"></svg>
+                      Na rotina
+                    </span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="secondary-button add"
+                      [disabled]="adding() !== null"
+                      (click)="add(stretch)"
+                    >
+                      <svg lucidePlus aria-hidden="true"></svg>
+                      {{ adding() === stretch.code ? 'Adicionando…' : 'Adicionar' }}
+                    </button>
+                  }
+                }
+                <button type="button" class="secondary-button" (click)="edit(stretch)">
+                  <svg lucidePencil aria-hidden="true"></svg>
+                  Editar
+                </button>
+                @if (!targetRoutine()) {
+                  <button type="button" class="secondary-button" (click)="request('add', stretch)">
+                    <svg lucideListPlus aria-hidden="true"></svg>
+                    Adicionar à rotina
                   </button>
                 }
-              }
-              <button type="button" class="secondary-button" (click)="edit(stretch)">
-                <svg lucidePencil aria-hidden="true"></svg>
-                Editar
-              </button>
-            </app-stretch-card>
+              </app-stretch-card>
+            </app-action-swipe>
           </li>
         }
       </ul>
@@ -83,6 +96,8 @@
 } @else {
   <p class="status">Carregando…</p>
 }
+
+<app-add-to-routine-sheet />
 
 <app-bottom-sheet [label]="'Editar ' + (editing()?.name ?? '')" (closed)="editing.set(null)">
   @if (editing(); as stretch) {

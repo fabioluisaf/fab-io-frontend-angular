@@ -10,20 +10,39 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { LucideCheck, LucidePencil, LucidePlus, LucideSearch } from '@lucide/angular';
+import {
+  LucideCheck,
+  LucideListPlus,
+  LucidePencil,
+  LucidePlus,
+  LucideSearch,
+} from '@lucide/angular';
+import { ActionSwipe } from '../../shared/action-swipe/action-swipe';
+import {
+  ActionId,
+  ADD_ACTION,
+  EDIT_ACTION,
+  StartActions,
+} from '../../shared/actions-menu/item-action';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { matchesText } from '../../shared/text-search';
+import { AddToRoutineSheet } from '../add-to-routine-sheet/add-to-routine-sheet';
 import { StretchCard } from '../stretch-card/stretch-card';
 import { StretchForm } from '../stretch-form/stretch-form';
 import { routineItems, Stretch } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
 
+const START_ACTIONS: StartActions = [EDIT_ACTION];
+
 @Component({
   selector: 'app-catalog-page',
   imports: [
+    ActionSwipe,
+    AddToRoutineSheet,
     BottomSheet,
     LucideCheck,
+    LucideListPlus,
     LucidePencil,
     LucidePlus,
     LucideSearch,
@@ -39,9 +58,13 @@ export class CatalogPage {
   private readonly api = inject(StretchingApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly sheet = viewChild.required(BottomSheet);
+  private readonly addSheet = viewChild.required(AddToRoutineSheet);
   protected readonly store = inject(StretchingStore);
 
   readonly rotina = input<string>();
+
+  protected readonly startActions = START_ACTIONS;
+  protected readonly addAction = ADD_ACTION;
 
   protected readonly search = signal('');
   protected readonly area = signal<string | null>(null);
@@ -74,6 +97,14 @@ export class CatalogPage {
 
   protected selectArea(code: string | null): void {
     this.area.update((current) => (current === code ? null : code));
+  }
+
+  protected request(action: ActionId, stretch: Stretch): void {
+    if (action === 'edit') {
+      this.edit(stretch);
+    } else if (action === 'add') {
+      this.addSheet().open(stretch);
+    }
   }
 
   protected edit(stretch: Stretch): void {

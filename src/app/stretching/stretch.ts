@@ -92,6 +92,12 @@ export function durationLabel(seconds: number): string {
   return `${Math.round(seconds / 60)} min`;
 }
 
+export function routineSummary(routine: Routine): string {
+  const count = routine.steps.length;
+  const stretches = `${count} ${count === 1 ? 'alongamento' : 'alongamentos'}`;
+  return routine.seconds > 0 ? `${stretches} · ${durationLabel(routine.seconds)}` : stretches;
+}
+
 export function routineItems(routine: Routine): RoutineItem[] {
   return routine.steps.map((step) => ({
     code: step.stretch.code,

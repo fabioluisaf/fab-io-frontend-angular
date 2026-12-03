@@ -75,18 +75,3 @@
 .new {
   justify-self: start;
 }
-
-.new-form {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background-color: var(--color-surface);
-}
-
-.new-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}

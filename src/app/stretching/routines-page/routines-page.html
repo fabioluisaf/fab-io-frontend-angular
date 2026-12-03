@@ -28,31 +28,7 @@
 }
 
 @if (creating()) {
-  <form class="new-form" novalidate (submit)="create($event)">
-    <label class="field">
-      <span class="field-label">Nome da rotina</span>
-      <input
-        class="field-input"
-        placeholder="Ex.: Antes de dormir"
-        [maxLength]="nameMax"
-        [value]="name()"
-        [attr.aria-invalid]="nameError() !== null"
-        (input)="name.set($any($event.target).value)"
-      />
-      @if (nameError(); as error) {
-        <p class="field-error">{{ error }}</p>
-      }
-    </label>
-    @if (submission.failed()) {
-      <p class="form-error" role="alert">Não foi possível criar a rotina. Tente novamente.</p>
-    }
-    <div class="new-actions">
-      <button type="button" class="secondary-button" (click)="creating.set(false)">Cancelar</button>
-      <button type="submit" class="primary-button" [disabled]="submission.saving()">
-        {{ submission.saving() ? 'Criando…' : 'Criar' }}
-      </button>
-    </div>
-  </form>
+  <app-new-routine-form (created)="open($event)" (cancelled)="creating.set(false)" />
 } @else if (store.routinesLoaded()) {
   <button type="button" class="secondary-button new" (click)="creating.set(true)">
     <svg lucidePlus aria-hidden="true"></svg>

@@ -1,0 +1,60 @@
+<app-bottom-sheet label="Adicionar a uma rotina" (closed)="reset()">
+  @if (stretch(); as stretch) {
+    <h2 class="title">Adicionar a uma rotina</h2>
+    <p class="hint">{{ stretch.name }}</p>
+
+    @if (store.routines().length > 0) {
+      <ul class="menu" role="list">
+        @for (routine of store.routines(); track routine.id) {
+          @let included = contains(routine, stretch);
+          <li>
+            <button
+              type="button"
+              class="menu-item"
+              [class.added]="added() === routine.id"
+              [disabled]="included || busy()"
+              (click)="add(routine)"
+            >
+              <span class="menu-text">
+                <span class="menu-label">{{ routine.name }}</span>
+                <span class="menu-detail">{{ summary(routine) }}</span>
+              </span>
+              @if (added() === routine.id) {
+                <span class="state">
+                  <svg lucideCheck aria-hidden="true"></svg>
+                  Adicionado
+                </span>
+              } @else if (saving() === routine.id) {
+                <span class="state">Adicionando…</span>
+              } @else if (included) {
+                <span class="state">
+                  <svg lucideCheck aria-hidden="true"></svg>
+                  Já está
+                </span>
+              } @else {
+                <svg class="plus" lucidePlus aria-hidden="true"></svg>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (failed()) {
+      <p class="form-error" role="alert">Não foi possível adicionar. Tente novamente.</p>
+    }
+
+    @if (creating()) {
+      <app-new-routine-form
+        [items]="newItems()"
+        (created)="confirm($event.id)"
+        (cancelled)="creating.set(false)"
+      />
+    } @else {
+      <button type="button" class="new-button" [disabled]="busy()" (click)="creating.set(true)">
+        <svg lucidePlus aria-hidden="true"></svg>
+        Nova rotina
+      </button>
+    }
+  }
+</app-bottom-sheet>

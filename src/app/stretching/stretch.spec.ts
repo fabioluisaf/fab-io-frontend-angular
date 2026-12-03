@@ -1,4 +1,4 @@
-import { durationLabel, routineItems, stepTarget, targetLabel } from './stretch';
+import { durationLabel, routineItems, routineSummary, stepTarget, targetLabel } from './stretch';
 
 describe('stretch', () => {
   it('should describe the target by measure and sides', () => {
@@ -48,5 +48,13 @@ describe('stretch', () => {
       { code: 'pombo', goal: { measure: 'reps', target: 8 } },
       { code: 'pombo', goal: null },
     ]);
+  });
+
+  it('should summarize the routine with the count and, when known, the duration', () => {
+    const routine = { id: 'r', name: 'Noite', seconds: 0, steps: [] };
+    expect(routineSummary(routine)).toBe('0 alongamentos');
+    expect(routineSummary({ ...routine, seconds: 630, steps: [{} as never] })).toBe(
+      '1 alongamento · 11 min',
+    );
   });
 });
