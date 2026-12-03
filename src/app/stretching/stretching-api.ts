@@ -31,12 +31,18 @@ interface RoutineDto {
   id: string;
   nome: string;
   segundos: number;
-  etapas: { alongamento: StretchDto; meta: number; metaPersonalizada: boolean }[];
+  etapas: {
+    alongamento: StretchDto;
+    medida: MeasureDto;
+    meta: number;
+    metaPersonalizada: boolean;
+  }[];
 }
 
 export const STRETCHING_URL = `${API_URL}/alongamentos`;
 
 const MEASURES: Readonly<Record<MeasureDto, Measure>> = { TEMPO: 'time', REPETICOES: 'reps' };
+const MEASURE_DTOS: Readonly<Record<Measure, MeasureDto>> = { time: 'TEMPO', reps: 'REPETICOES' };
 const SIDES: Readonly<Record<SidesDto, Sides>> = { COMPLETO: 'both', UNILATERAL: 'each' };
 
 export function stretchImageUrl(code: string): string {
@@ -64,6 +70,7 @@ function toRoutine(dto: RoutineDto): Routine {
     seconds: dto.segundos,
     steps: dto.etapas.map((etapa) => ({
       stretch: toStretch(etapa.alongamento),
+      measure: MEASURES[etapa.medida],
       target: etapa.meta,
       customTarget: etapa.metaPersonalizada,
     })),
@@ -74,7 +81,7 @@ function toStretchBody(details: StretchDetails) {
   return {
     nome: details.name,
     descricao: details.description,
-    medida: details.measure === 'time' ? 'TEMPO' : 'REPETICOES',
+    medida: MEASURE_DTOS[details.measure],
     lados: details.sides === 'each' ? 'UNILATERAL' : 'COMPLETO',
     meta: details.target,
   };
@@ -83,7 +90,11 @@ function toStretchBody(details: StretchDetails) {
 function toRoutineBody({ name, items }: RoutineChanges) {
   return {
     nome: name,
-    itens: items.map(({ code, target }) => ({ alongamento: code, meta: target })),
+    itens: items.map(({ code, goal }) => ({
+      alongamento: code,
+      meta: goal?.target ?? null,
+      medida: goal ? MEASURE_DTOS[goal.measure] : null,
+    })),
   };
 }
 

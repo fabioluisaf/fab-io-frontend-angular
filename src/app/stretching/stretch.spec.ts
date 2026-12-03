@@ -40,13 +40,13 @@ describe('stretch', () => {
         name: 'Noite',
         seconds: 0,
         steps: [
-          { stretch, target: 45, customTarget: true },
-          { stretch, target: 30, customTarget: false },
+          { stretch, measure: 'reps', target: 8, customTarget: true },
+          { stretch, measure: 'time', target: 30, customTarget: false },
         ],
       }),
     ).toEqual([
-      { code: 'pombo', target: 45 },
-      { code: 'pombo', target: null },
+      { code: 'pombo', goal: { measure: 'reps', target: 8 } },
+      { code: 'pombo', goal: null },
     ]);
   });
 });

@@ -100,7 +100,7 @@ describe('StretchingApi', () => {
           id: 'r',
           nome: 'Noite',
           segundos: 90,
-          etapas: [{ alongamento: POMBO_DTO, meta: 45, metaPersonalizada: true }],
+          etapas: [{ alongamento: POMBO_DTO, medida: 'TEMPO', meta: 45, metaPersonalizada: true }],
         },
       ],
     });
@@ -109,16 +109,27 @@ describe('StretchingApi', () => {
         id: 'r',
         name: 'Noite',
         seconds: 90,
-        steps: [{ stretch: POMBO, target: 45, customTarget: true }],
+        steps: [{ stretch: POMBO, measure: 'time', target: 45, customTarget: true }],
       },
     ]);
 
-    api.updateRoutine('r', { name: 'Noite', items: [{ code: 'pombo', target: null }] }).subscribe();
+    api
+      .updateRoutine('r', {
+        name: 'Noite',
+        items: [
+          { code: 'pombo', goal: null },
+          { code: 'pombo', goal: { measure: 'reps', target: 8 } },
+        ],
+      })
+      .subscribe();
     const updated = http.expectOne('/api/alongamentos/rotinas/r');
     expect(updated.request.method).toBe('PUT');
     expect(updated.request.body).toEqual({
       nome: 'Noite',
-      itens: [{ alongamento: 'pombo', meta: null }],
+      itens: [
+        { alongamento: 'pombo', meta: null, medida: null },
+        { alongamento: 'pombo', meta: 8, medida: 'REPETICOES' },
+      ],
     });
     updated.flush({ dados: { id: 'r', nome: 'Noite', segundos: 60, etapas: [] } });
 

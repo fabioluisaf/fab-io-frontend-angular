@@ -1,4 +1,12 @@
 <form class="form" (submit)="save($event)">
+  <app-segmented-selector
+    label="Medida nesta rotina"
+    labelVisible
+    [options]="measureOptions"
+    [value]="measure()"
+    (valueChange)="measure.set($event)"
+  />
+
   <div class="field">
     <span class="field-label" [id]="labelId">Meta nesta rotina</span>
     <div class="stepper" role="group" [attr.aria-labelledby]="labelId">

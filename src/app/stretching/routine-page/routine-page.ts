@@ -15,7 +15,7 @@ import { Observable, tap } from 'rxjs';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { StretchCard } from '../stretch-card/stretch-card';
-import { durationLabel, Routine, RoutineItem, routineItems, RoutineStep } from '../stretch';
+import { durationLabel, Goal, Routine, RoutineItem, routineItems, RoutineStep } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
 import { TargetForm } from '../target-form/target-form';
@@ -65,14 +65,14 @@ export class RoutinePage {
     this.sheet().open();
   }
 
-  protected saveTarget(target: number | null): void {
+  protected saveTarget(goal: Goal | null): void {
     const routine = this.routine();
     const editing = this.editing();
     if (!routine || !editing) {
       return;
     }
     const items = routineItems(routine);
-    items[editing.index] = { ...items[editing.index], target };
+    items[editing.index] = { ...items[editing.index], goal };
     this.saving.set(true);
     this.failed.set(false);
     this.save(routine, items)

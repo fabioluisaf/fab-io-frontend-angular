@@ -15,13 +15,18 @@ import {
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
 import { uniqueId } from '../../shared/unique-id';
-import { Measure, Sides, stepTarget, Stretch, targetLabel, targetStep } from '../stretch';
+import {
+  Measure,
+  MEASURE_OPTIONS,
+  Sides,
+  stepTarget,
+  Stretch,
+  targetFor,
+  targetLabel,
+  targetStep,
+} from '../stretch';
 import { StretchingApi } from '../stretching-api';
 
-const MEASURE_OPTIONS: readonly SelectorOption<Measure>[] = [
-  { value: 'time', label: 'Tempo' },
-  { value: 'reps', label: 'Repetições' },
-];
 const SIDES_OPTIONS: readonly SelectorOption<Sides>[] = [
   { value: 'both', label: 'Completo' },
   { value: 'each', label: 'Unilateral' },
@@ -53,7 +58,7 @@ export class StretchForm {
   protected readonly description = linkedSignal(() => this.stretch().description);
   protected readonly measure = linkedSignal<Measure>(() => this.stretch().measure);
   protected readonly sides = linkedSignal<Sides>(() => this.stretch().sides);
-  protected readonly target = linkedSignal(() => this.stretch().target);
+  protected readonly target = linkedSignal(() => targetFor(this.measure(), [this.stretch()]));
 
   protected readonly step = computed(() => targetStep(this.measure()));
   protected readonly targetText = computed(() =>

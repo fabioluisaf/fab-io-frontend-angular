@@ -23,6 +23,7 @@
           <app-stretch-card
             [stretch]="step.stretch"
             [areaName]="areaNames().get(step.stretch.area) ?? ''"
+            [measure]="step.measure"
             [target]="step.target"
             [customTarget]="step.customTarget"
             [position]="$index + 1"

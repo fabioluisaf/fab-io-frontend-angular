@@ -96,7 +96,7 @@ export class CatalogPage {
     this.api
       .updateRoutine(routine.id, {
         name: routine.name,
-        items: [...routineItems(routine), { code: stretch.code, target: null }],
+        items: [...routineItems(routine), { code: stretch.code, goal: null }],
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

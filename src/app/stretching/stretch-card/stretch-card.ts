@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { sidesLabel, Stretch, targetLabel } from '../stretch';
+import { Measure, sidesLabel, Stretch, targetLabel } from '../stretch';
 
 @Component({
   selector: 'app-stretch-card',
@@ -10,6 +10,7 @@ import { sidesLabel, Stretch, targetLabel } from '../stretch';
 export class StretchCard {
   readonly stretch = input.required<Stretch>();
   readonly areaName = input('');
+  readonly measure = input<Measure | null>(null);
   readonly target = input<number | null>(null);
   readonly customTarget = input(false);
   readonly position = input<number | null>(null);
@@ -18,6 +19,10 @@ export class StretchCard {
   protected readonly sides = computed(() => sidesLabel(this.stretch().sides));
   protected readonly targetText = computed(() => {
     const stretch = this.stretch();
-    return targetLabel(stretch.measure, stretch.sides, this.target() ?? stretch.target);
+    return targetLabel(
+      this.measure() ?? stretch.measure,
+      stretch.sides,
+      this.target() ?? stretch.target,
+    );
   });
 }

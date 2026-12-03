@@ -1,3 +1,5 @@
+import { SelectorOption } from '../shared/segmented-selector/segmented-selector';
+
 export type Measure = 'time' | 'reps';
 export type Sides = 'both' | 'each';
 
@@ -21,9 +23,13 @@ export interface Stretch extends StretchDetails {
   imageUrl: string | null;
 }
 
-export interface RoutineStep {
-  stretch: Stretch;
+export interface Goal {
+  measure: Measure;
   target: number;
+}
+
+export interface RoutineStep extends Goal {
+  stretch: Stretch;
   customTarget: boolean;
 }
 
@@ -36,7 +42,7 @@ export interface Routine {
 
 export interface RoutineItem {
   code: string;
-  target: number | null;
+  goal: Goal | null;
 }
 
 export interface RoutineChanges {
@@ -45,6 +51,17 @@ export interface RoutineChanges {
 }
 
 export const MAX_TARGET = 3600;
+
+export const MEASURE_OPTIONS: readonly SelectorOption<Measure>[] = [
+  { value: 'time', label: 'Tempo' },
+  { value: 'reps', label: 'Repetições' },
+];
+
+const DEFAULT_TARGETS: Readonly<Record<Measure, number>> = { time: 30, reps: 10 };
+
+export function targetFor(measure: Measure, known: readonly Goal[]): number {
+  return known.find((goal) => goal.measure === measure)?.target ?? DEFAULT_TARGETS[measure];
+}
 
 export function targetStep(measure: Measure): number {
   return measure === 'time' ? 5 : 1;
@@ -78,6 +95,6 @@ export function durationLabel(seconds: number): string {
 export function routineItems(routine: Routine): RoutineItem[] {
   return routine.steps.map((step) => ({
     code: step.stretch.code,
-    target: step.customTarget ? step.target : null,
+    goal: step.customTarget ? { measure: step.measure, target: step.target } : null,
   }));
 }
