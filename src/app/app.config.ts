@@ -12,9 +12,11 @@ import { routes } from './app.routes';
 import { AccountService } from './core/account';
 import { apiInterceptor } from './core/api-interceptor';
 import { AppUpdates } from './core/app-updates';
+import { Connectivity } from './core/connectivity';
 import { provideAppLocale } from './core/locale';
 import { FontSizeService } from './core/font-size';
 import { ThemeService } from './core/theme';
+import { OfflinePrefetch } from './offline-prefetch';
 import { tagViewTransitionTypes } from './core/view-transition-types';
 
 export const appConfig: ApplicationConfig = {
@@ -25,9 +27,18 @@ export const appConfig: ApplicationConfig = {
       inject(ThemeService);
       inject(FontSizeService);
       inject(AppUpdates);
+      const connectivity = inject(Connectivity);
+      const offlinePrefetch = inject(OfflinePrefetch);
       inject(AccountService)
         .load()
-        .subscribe({ error: () => undefined });
+        .subscribe({
+          next: () => {
+            if (!connectivity.offline()) {
+              offlinePrefetch.run();
+            }
+          },
+          error: () => undefined,
+        });
     }),
     provideHttpClient(withInterceptors([apiInterceptor])),
     provideServiceWorker('ngsw-worker.js', {

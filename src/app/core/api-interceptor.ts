@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  HttpContextToken,
   HttpErrorResponse,
   HttpEvent,
   HttpInterceptorFn,
@@ -7,13 +8,15 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, from, Observable, switchMap, tap, throwError } from 'rxjs';
+import { catchError, from, Observable, switchMap, tap, throwError, timeout } from 'rxjs';
 import { ActiveAccount } from './active-account';
 import { API_URL } from './api';
 import { Connectivity } from './connectivity';
 import { offlineCacheKey, readOffline, storeOffline } from './offline-cache';
 
 export const ACCOUNT_HEADER = 'X-Conta-Id';
+export const OFFLINE_KEY = new HttpContextToken<string | null>(() => null);
+export const READ_TIMEOUT_MS = 5_000;
 
 const UNREACHABLE_STATUSES = new Set([0, 502, 503, 504]);
 
@@ -27,42 +30,75 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
   const withAccount = accountId
     ? request.clone({ setHeaders: { [ACCOUNT_HEADER]: accountId } })
     : request;
-  const cacheKey = isCacheable(request)
-    ? offlineCacheKey(request.urlWithParams, accountId, origin)
-    : null;
 
-  return next(withAccount).pipe(
+  if (!isCacheable(request)) {
+    return next(withAccount).pipe(
+      tap((event) => {
+        if (event instanceof HttpResponse) {
+          connectivity.markOnline();
+        }
+      }),
+      catchError((error: unknown) => {
+        if (isUnreachable(error)) {
+          connectivity.markOffline();
+        }
+        return throwError(() => error);
+      }),
+    );
+  }
+
+  const cacheKey = offlineCacheKey(
+    request.context.get(OFFLINE_KEY) ?? request.urlWithParams,
+    accountId,
+    origin,
+  );
+  const fromNetwork = next(withAccount).pipe(
+    timeout({
+      each: READ_TIMEOUT_MS,
+      with: () =>
+        throwError(
+          () => new HttpErrorResponse({ status: 0, statusText: 'Timeout', url: request.url }),
+        ),
+    }),
     tap((event) => {
       if (event instanceof HttpResponse) {
         connectivity.markOnline();
-        if (cacheKey) {
-          void storeOffline(cacheKey, event.body);
-        }
+        void storeOffline(cacheKey, event.body);
       }
     }),
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || !UNREACHABLE_STATUSES.has(error.status)) {
+      if (!isUnreachable(error)) {
         return throwError(() => error);
       }
       connectivity.markOffline();
-      return cacheKey ? fromOfflineCache(cacheKey, request, error) : throwError(() => error);
+      return fromOfflineCache(
+        cacheKey,
+        request,
+        throwError(() => error),
+      );
     }),
   );
+
+  return connectivity.offline() ? fromOfflineCache(cacheKey, request, fromNetwork) : fromNetwork;
 };
 
 function isCacheable(request: HttpRequest<unknown>): boolean {
   return request.method === 'GET' && request.responseType === 'json';
 }
 
+function isUnreachable(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && UNREACHABLE_STATUSES.has(error.status);
+}
+
 function fromOfflineCache(
   key: string,
   request: HttpRequest<unknown>,
-  error: HttpErrorResponse,
+  whenMissing: Observable<HttpEvent<unknown>>,
 ): Observable<HttpEvent<unknown>> {
   return from(readOffline(key)).pipe(
     switchMap((body) =>
       body === undefined
-        ? throwError(() => error)
+        ? whenMissing
         : [new HttpResponse({ body, status: 200, url: request.urlWithParams })],
     ),
   );

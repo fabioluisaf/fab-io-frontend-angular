@@ -1,18 +1,32 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DataChanges } from '../core/data-changes';
-import { joinPending, needsAttention } from '../recurring/recurring';
+import { Observable } from 'rxjs';
+import { joinPending, needsAttention, PendingDate } from '../recurring/recurring';
 import { RecurringApi } from '../recurring/recurring-api';
 import { RecurringStore } from '../recurring/recurring-store';
-import { addMonths, todayIsoDate } from '../shared/iso-date';
+import { addMonths, lastDayOfMonth, todayIsoDate } from '../shared/iso-date';
 import { lateLabel } from '../shared/late-label';
 import { lastLoadedValue } from '../shared/resource-value';
 import { PlannedStore } from './planned-store';
 
 const YEARS_OF_PENDING = 9;
+const MONTHS_AHEAD = 12;
 
 export function firstPendingDate(today: string): string {
   return `${addMonths(today.slice(0, 7), -12 * YEARS_OF_PENDING)}-01`;
+}
+
+export function listLatePending(api: RecurringApi, today: string): Observable<PendingDate[]> {
+  return api.listPending(firstPendingDate(today), today, 'atrasados');
+}
+
+export function listUpcomingPending(api: RecurringApi, today: string): Observable<PendingDate[]> {
+  return api.listPending(
+    firstPendingDate(today),
+    lastDayOfMonth(addMonths(today.slice(0, 7), MONTHS_AHEAD - 1)),
+    'proximos-meses',
+  );
 }
 
 @Injectable({ providedIn: 'root' })
@@ -29,7 +43,7 @@ export class PlanningAttention {
   }));
   private readonly pending = rxResource({
     params: () => this.request(),
-    stream: ({ params: { today } }) => this.api.listPending(firstPendingDate(today), today),
+    stream: ({ params: { today } }) => listLatePending(this.api, today),
   });
   private readonly shownPending = lastLoadedValue(this.pending);
 

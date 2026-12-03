@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_URL, ApiResponse, fromBrazilianDate } from '../core/api';
+import { OFFLINE_KEY } from '../core/api-interceptor';
 import { InstitutionDto, toInstitution } from '../payment-methods/institution';
 import { PaymentType } from '../payment-methods/payment-type';
 import {
@@ -129,10 +130,13 @@ export class RecurringApi {
       .pipe(map(({ dados }) => dados.map(toRecurring)));
   }
 
-  listPending(from: string, to: string): Observable<PendingDate[]> {
+  listPending(from: string, to: string, offlineKey?: string): Observable<PendingDate[]> {
     return this.http
       .get<ApiResponse<PendingDto[]>>(`${URL}/pendentes`, {
         params: new HttpParams().set('inicio', from).set('fim', to),
+        context: offlineKey
+          ? new HttpContext().set(OFFLINE_KEY, `${URL}/pendentes?offline=${offlineKey}`)
+          : undefined,
       })
       .pipe(map(({ dados }) => dados.map(toPendingDate)));
   }

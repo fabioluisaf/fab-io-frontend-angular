@@ -17,11 +17,9 @@ import { formatMonthTitle } from '../../expenses/timeline';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { lastLoadedValue } from '../../shared/resource-value';
 import { withMember } from '../../shared/with-member';
-import { ForecastApi, ForecastMonth } from '../forecast-api';
+import { FORECAST_MONTHS, ForecastApi, ForecastMonth } from '../forecast-api';
 import { ForecastMonthSections } from '../forecast-month-sections/forecast-month-sections';
 import { FORECAST_PARTS } from '../forecast-sections';
-
-const MONTHS = 12;
 
 function barSize(month: ForecastMonth): number {
   return FORECAST_PARTS.reduce((sum, { key }) => sum + Math.max(0, month[key]), 0);
@@ -59,7 +57,7 @@ export class ForecastPanel {
   protected readonly parts = FORECAST_PARTS;
   protected readonly forecast = rxResource({
     params: () => this.versions(),
-    stream: () => this.api.load(MONTHS),
+    stream: () => this.api.load(FORECAST_MONTHS),
   });
   protected readonly shown = lastLoadedValue(this.forecast);
 

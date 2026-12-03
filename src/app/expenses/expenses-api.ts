@@ -109,6 +109,8 @@ interface PeriodDto {
   quantidade: number;
 }
 
+export const EXPENSE_PAGE_SIZE = 50;
+
 const LIST_URLS: Readonly<Record<ExpenseKind, string>> = {
   realized: `${API_URL}/gastos`,
   planned: `${API_URL}/gastos/planejados`,

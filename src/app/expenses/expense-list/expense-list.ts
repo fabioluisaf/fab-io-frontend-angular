@@ -30,14 +30,12 @@ import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubb
 import { DayLabelPipe } from '../day-label-pipe';
 import { Expense, ExpenseFilter } from '../expense';
 import { ExpenseCard } from '../expense-card/expense-card';
-import { ExpensesApi } from '../expenses-api';
+import { EXPENSE_PAGE_SIZE, ExpensesApi } from '../expenses-api';
 import { groupByDay } from '../group-by-day';
 import { buildTimeline, formatMonthTitle, toScrubberMarks, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
 import { deleteConfirmation } from '../delete-confirmation';
 import { onChange } from '../../shared/on-change';
-
-const PAGE_SIZE = 50;
 
 type LoadStatus = 'idle' | 'loading' | 'error';
 type Direction = 'older' | 'newer';
@@ -166,7 +164,7 @@ export class ExpenseList {
     if (!period) {
       return;
     }
-    this.restartAt(Math.floor(period.offset / PAGE_SIZE));
+    this.restartAt(Math.floor(period.offset / EXPENSE_PAGE_SIZE));
     this.load('older', () =>
       afterNextRender(() => this.scrollToPeriod(periodKey), { injector: this.injector }),
     );
@@ -203,7 +201,7 @@ export class ExpenseList {
     const page = direction === 'older' ? this.lastPage() + 1 : this.firstPage() - 1;
     this.status.set('loading');
     this.pendingLoad = this.api
-      .list('realized', page, PAGE_SIZE, this.filters())
+      .list('realized', page, EXPENSE_PAGE_SIZE, this.filters())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ items, hasNext }) => {

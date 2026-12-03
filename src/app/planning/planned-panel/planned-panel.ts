@@ -34,7 +34,7 @@ import { RecurringApi } from '../../recurring/recurring-api';
 import { RecurringCard } from '../../recurring/recurring-card/recurring-card';
 import { RecurringStore } from '../../recurring/recurring-store';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-import { addDays, addMonths, lastDayOfMonth, todayIsoDate } from '../../shared/iso-date';
+import { addDays, todayIsoDate } from '../../shared/iso-date';
 import { lastLoadedValue } from '../../shared/resource-value';
 import {
   SegmentedSelector,
@@ -42,12 +42,11 @@ import {
 } from '../../shared/segmented-selector/segmented-selector';
 import { withMember } from '../../shared/with-member';
 import { planEntries, planGroups, totalUntil } from '../plan';
-import { firstPendingDate, PlanningAttention } from '../planning-attention';
+import { listUpcomingPending, PlanningAttention } from '../planning-attention';
 import { PlannedList } from '../planned-list/planned-list';
 import { PlannedStore } from '../planned-store';
 
 const DISMISSED_KEY = 'sugestoes-recorrentes-dispensadas';
-const MONTHS_AHEAD = 12;
 const UPCOMING_DAYS = 30;
 const VIEW_KEY = 'visao-dos-planejados';
 
@@ -121,11 +120,7 @@ export class PlannedPanel {
   }));
   private readonly pendingDates = rxResource({
     params: () => this.versions(),
-    stream: () =>
-      this.api.listPending(
-        firstPendingDate(this.today),
-        lastDayOfMonth(addMonths(this.today.slice(0, 7), MONTHS_AHEAD - 1)),
-      ),
+    stream: () => listUpcomingPending(this.api, this.today),
   });
   private readonly shownPending = lastLoadedValue(this.pendingDates);
   private readonly occurrences = computed(() =>

@@ -7,6 +7,8 @@ import { ExpenseDto, toExpense } from '../expenses/expenses-api';
 import { Frequency, PendingDate } from '../recurring/recurring';
 import { PendingDto, toPendingDate } from '../recurring/recurring-api';
 
+export const FORECAST_MONTHS = 12;
+
 export interface ForecastItem {
   name: string;
   amount: number;

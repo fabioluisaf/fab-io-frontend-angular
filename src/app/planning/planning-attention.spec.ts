@@ -48,7 +48,7 @@ describe('PlanningAttention', () => {
     const attention = TestBed.inject(PlanningAttention);
     await settle();
 
-    expect(listPending).toHaveBeenCalledWith('2017-12-01', '2026-12-01');
+    expect(listPending).toHaveBeenCalledWith('2017-12-01', '2026-12-01', 'atrasados');
     expect(attention.occurrences().map(({ date }) => date)).toEqual(['2026-11-10', '2026-12-01']);
     expect([attention.recurringCount(), attention.onceCount(), attention.total()]).toEqual([
       2, 1, 3,
@@ -63,7 +63,7 @@ describe('PlanningAttention', () => {
     TestBed.inject(DataChanges).recurringSaved();
     await settle();
 
-    expect(listPending).toHaveBeenLastCalledWith('2017-12-01', '2026-12-02');
+    expect(listPending).toHaveBeenLastCalledWith('2017-12-01', '2026-12-02', 'atrasados');
     expect([attention.recurringCount(), attention.onceCount()]).toEqual([3, 2]);
   });
 });

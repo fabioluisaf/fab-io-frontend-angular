@@ -6,6 +6,7 @@ import { DataChanges } from './data-changes';
 
 const STORAGE_KEY = 'ultima-sincronizacao';
 const RETRY_INTERVAL_MS = 20_000;
+const RETRY_TIMEOUT_MS = 5_000;
 
 @Injectable({ providedIn: 'root' })
 export class Connectivity {
@@ -54,7 +55,7 @@ export class Connectivity {
       return;
     }
     this.window
-      ?.fetch(`${API_URL}/me`, { cache: 'no-store' })
+      ?.fetch(`${API_URL}/me`, { cache: 'no-store', signal: AbortSignal.timeout(RETRY_TIMEOUT_MS) })
       .then((response) => {
         if (response.ok) {
           this.markOnline();

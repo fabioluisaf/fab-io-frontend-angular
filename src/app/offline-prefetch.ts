@@ -1,0 +1,60 @@
+import { inject, Injectable } from '@angular/core';
+import { catchError, EMPTY, merge, mergeMap, Observable, switchMap } from 'rxjs';
+import { EXPENSE_PAGE_SIZE, ExpensesApi } from './expenses/expenses-api';
+import { currentPeriodKey } from './expenses/timeline';
+import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
+import { FORECAST_MONTHS, ForecastApi } from './planning/forecast-api';
+import { listLatePending, listUpcomingPending } from './planning/planning-attention';
+import { RecurringApi } from './recurring/recurring-api';
+import { todayIsoDate } from './shared/iso-date';
+
+const PARALLEL_MONTHS = 3;
+
+@Injectable({ providedIn: 'root' })
+export class OfflinePrefetch {
+  private readonly expensesApi = inject(ExpensesApi);
+  private readonly forecastApi = inject(ForecastApi);
+  private readonly groupsApi = inject(PlannedGroupsApi);
+  private readonly recurringApi = inject(RecurringApi);
+
+  run(): void {
+    merge(...[...this.latestExpenses(), ...this.planning()].map(ignoreFailure)).subscribe();
+  }
+
+  private latestExpenses(): Observable<unknown>[] {
+    return [
+      this.expensesApi.list('realized', 0, EXPENSE_PAGE_SIZE),
+      this.expensesApi.listPeriods('realized'),
+      this.expensesApi.listPeriods('planned'),
+      this.expensesApi.getMonthTotals(currentPeriodKey()),
+    ];
+  }
+
+  private planning(): Observable<unknown>[] {
+    const today = todayIsoDate();
+    const forecastMonths = this.forecastApi
+      .load(FORECAST_MONTHS)
+      .pipe(
+        switchMap((months) =>
+          merge(...months.map(({ month }) => this.forecastApi.loadMonth(month)), PARALLEL_MONTHS),
+        ),
+      );
+
+    return [
+      this.expensesApi.listPlanned(),
+      this.groupsApi.list(),
+      this.recurringApi.list(),
+      this.recurringApi.listSuggestions(),
+      listLatePending(this.recurringApi, today),
+      listUpcomingPending(this.recurringApi, today),
+      forecastMonths,
+    ];
+  }
+}
+
+function ignoreFailure(request: Observable<unknown>): Observable<unknown> {
+  return request.pipe(
+    mergeMap(() => EMPTY),
+    catchError(() => EMPTY),
+  );
+}
