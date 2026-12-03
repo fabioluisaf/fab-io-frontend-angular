@@ -25,7 +25,7 @@ import {
   StartActions,
 } from '../../shared/actions-menu/item-action';
 import { todayIsoDate } from '../../shared/iso-date';
-import { lateLabel } from '../../shared/late-label';
+import { lateLabel, TODAY_LABEL } from '../../shared/late-label';
 import { valueOr } from '../../shared/resource-value';
 import { uniqueId } from '../../shared/unique-id';
 
@@ -78,7 +78,10 @@ export class ExpenseCard {
 
   protected readonly late = computed(() => {
     const { date, realized } = this.expense();
-    return date && !realized ? lateLabel(date, this.today) : null;
+    if (!date || realized) {
+      return null;
+    }
+    return lateLabel(date, this.today) ?? (date === this.today ? TODAY_LABEL : null);
   });
   protected readonly tags = computed<EntryTag[]>(() => {
     const expense = this.expense();

@@ -44,14 +44,20 @@ describe('PlanningAttention', () => {
     }
   }
 
-  it('should count the recurring dates to resolve and the late planned expenses', async () => {
+  it('should gather the recurring dates and the planned expenses of today or late', async () => {
     const attention = TestBed.inject(PlanningAttention);
     await settle();
 
     expect(listPending).toHaveBeenCalledWith('2017-12-01', '2026-12-01', 'atrasados');
     expect(attention.occurrences().map(({ date }) => date)).toEqual(['2026-11-10', '2026-12-01']);
     expect([attention.recurringCount(), attention.onceCount(), attention.total()]).toEqual([
-      2, 1, 3,
+      2, 2, 4,
+    ]);
+    expect(attention.entries().map(({ kind, date }) => `${kind} ${date}`)).toEqual([
+      'occurrence 2026-11-10',
+      'expense 2026-11-27',
+      'occurrence 2026-12-01',
+      'expense 2026-12-01',
     ]);
   });
 

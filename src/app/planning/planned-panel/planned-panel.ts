@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ExpenseCard } from '../../expenses/expense-card/expense-card';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   LucideCalendar1,
@@ -77,6 +78,7 @@ function parseDismissed(text: string | null): string[] {
     ConfirmDialog,
     CurrencyPipe,
     DatePipe,
+    ExpenseCard,
     LucideCalendar1,
     LucideCalendarDays,
     LucideChevronDown,
@@ -126,12 +128,12 @@ export class PlannedPanel {
   private readonly occurrences = computed(() =>
     joinPending(this.recurringStore.recurring(), this.shownPending() ?? []),
   );
-  protected readonly pending = this.attention.occurrences;
+  protected readonly pending = this.attention.entries;
   protected readonly pendingTotal = computed(() =>
-    this.pending().reduce((sum, { recurring }) => sum + recurring.amount, 0),
+    this.pending().reduce((sum, { amount }) => sum + amount, 0),
   );
   protected readonly pendingEstimated = computed(() =>
-    this.pending().some(({ recurring }) => recurring.estimated),
+    this.pending().some(({ estimated }) => estimated),
   );
   protected readonly entries = computed(() =>
     planEntries(this.plannedStore.expenses(), this.occurrences()),

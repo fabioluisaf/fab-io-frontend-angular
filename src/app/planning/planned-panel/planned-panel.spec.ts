@@ -152,7 +152,7 @@ describe('PlannedPanel', () => {
     expect((await render()).text('app-planned-list .name')).toEqual(['Roller Jam', '1Password']);
   });
 
-  it('should count the late planned expenses without listing them with the recurring ones', async () => {
+  it('should list the late planned expenses with the recurring ones that need attention', async () => {
     vi.spyOn(TestBed.inject(ExpensesApi), 'listPlanned').mockReturnValue(
       of([{ ...skates, date: '2020-11-12' }, undated]),
     );
@@ -165,8 +165,16 @@ describe('PlannedPanel', () => {
 
     await chooseView(panel, 'recurring');
     expect(panel.text('.section.attention .section-summary')).toEqual([
-      'Precisa de você 1 ~R$ 180,00',
+      'Precisa de você 2 ~R$ 240,00',
     ]);
+    const attention = panel.element.querySelector<HTMLDetailsElement>('.section.attention')!;
+    attention.open = true;
+    attention.dispatchEvent(new Event('toggle'));
+    await panel.fixture.whenStable();
+    expect(panel.element.querySelectorAll('.section.attention app-expense-card')).toHaveLength(1);
+    expect(
+      panel.element.querySelectorAll('.section.attention app-pending-occurrence-card'),
+    ).toHaveLength(1);
   });
 
   describe('when filtering the recurring ones', () => {

@@ -38,7 +38,7 @@ import { toCents } from '../../shared/amount-input';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { DateField } from '../../shared/date-field/date-field';
 import { parseIsoDate, todayIsoDate } from '../../shared/iso-date';
-import { lateLabel } from '../../shared/late-label';
+import { lateLabel, TODAY_LABEL } from '../../shared/late-label';
 import { ExpenseLinkPicker } from '../expense-link-picker/expense-link-picker';
 import { needsAttention, PendingOccurrence } from '../recurring';
 import { RecurringApi } from '../recurring-api';
@@ -82,7 +82,7 @@ export class PendingOccurrenceCard {
   protected readonly endAction = SKIP_ACTION;
   protected readonly attention = computed(() => needsAttention(this.occurrence(), this.today));
   private readonly status = computed(
-    () => lateLabel(this.occurrence().date, this.today) ?? (this.attention() ? 'É hoje' : null),
+    () => lateLabel(this.occurrence().date, this.today) ?? (this.attention() ? TODAY_LABEL : null),
   );
   private readonly dateLabel = computed(() =>
     formatDate(parseIsoDate(this.occurrence().date), 'dd/MM/yyyy', this.locale),

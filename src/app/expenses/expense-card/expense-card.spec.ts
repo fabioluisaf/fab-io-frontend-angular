@@ -75,7 +75,7 @@ describe('ExpenseCard', () => {
     expect(classes(render(buildExpense()))).not.toContain('planned');
   });
 
-  it('should point out only the planned expenses whose day has passed', () => {
+  it('should point out the planned expenses of today and the ones whose day has passed', () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 1), toFake: ['Date'] });
     const lateness = (overrides: Partial<Expense>) => {
       const element = render(buildExpense({ realized: false, ...overrides }));
@@ -88,7 +88,7 @@ describe('ExpenseCard', () => {
     };
 
     expect(lateness({ date: '2026-11-27' })).toEqual([true, 'Atrasado 4 dias']);
-    expect(lateness({ date: '2026-12-01' })).toEqual([false, '']);
+    expect(lateness({ date: '2026-12-01' })).toEqual([true, 'É hoje']);
     expect(lateness({ date: '2026-12-05' })).toEqual([false, '']);
     expect(lateness({ date: null, invoiceDueDate: '2026-11-20' })).toEqual([false, '']);
     expect(lateness({ date: '2026-11-27', realized: true })).toEqual([false, '']);

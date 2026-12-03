@@ -87,8 +87,20 @@
       </summary>
       @if (openSections().has('pendentes')) {
         <ul class="list" role="list">
-          @for (occurrence of pending(); track occurrence.recurring.id + occurrence.date) {
-            <li><app-pending-occurrence-card showDate [occurrence]="occurrence" /></li>
+          @for (entry of pending(); track entry.key) {
+            <li>
+              @if (entry.kind === 'expense') {
+                <app-expense-card
+                  [expense]="entry.expense"
+                  (editRequested)="editRequests.editExpense(entry.expense)"
+                  (copyRequested)="editRequests.copyExpense(entry.expense)"
+                  (realizeRequested)="confirmations.realize(entry.expense)"
+                  (deleteRequested)="confirmations.delete(entry.expense)"
+                />
+              } @else {
+                <app-pending-occurrence-card showDate [occurrence]="entry.occurrence" />
+              }
+            </li>
           }
         </ul>
       }
