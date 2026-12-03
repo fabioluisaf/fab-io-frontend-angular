@@ -2,7 +2,7 @@
   position: fixed;
   inset-inline: 0;
   inset-block-end: calc(
-    var(--control-bar-offset) + var(--control-bar-height) + 0.75rem + env(safe-area-inset-bottom)
+    var(--control-bar-offset) + var(--stretching-bar-height) + 0.75rem + env(safe-area-inset-bottom)
   );
   z-index: 10;
   display: flex;
@@ -14,7 +14,7 @@
 }
 
 :host(.hidden) {
-  translate: 0 calc(100% + var(--control-bar-offset) + var(--control-bar-height));
+  translate: 0 calc(100% + var(--control-bar-offset) + var(--stretching-bar-height));
   opacity: 0;
 }
 
@@ -31,8 +31,10 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  gap: var(--control-gap);
+  box-sizing: border-box;
+  inline-size: min(100vw - 1.5rem, 30rem);
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
   border: 1px solid var(--color-floating-border);
   border-radius: 9999px;
   background-color: var(--color-floating);
@@ -41,9 +43,10 @@
 }
 
 .time {
-  min-inline-size: 9ch;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   color: var(--color-text-muted);
-  font-size: calc(1.5rem * var(--font-scale));
+  font-size: calc(1.875rem * var(--font-scale));
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -58,7 +61,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  min-block-size: 3rem;
+  block-size: var(--stopwatch-size);
   border: 0;
   border-radius: 9999px;
   font: inherit;
@@ -68,14 +71,15 @@
 }
 
 .toggle {
-  min-inline-size: 7.5rem;
-  padding-inline: 1.25rem;
+  min-inline-size: 8.5rem;
+  padding-inline: 1.5rem;
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
 }
 
 .reset {
-  inline-size: 3rem;
+  flex: none;
+  inline-size: var(--stopwatch-size);
   background-color: var(--color-surface-alt);
   color: var(--color-text);
 }
@@ -92,8 +96,8 @@
 }
 
 svg {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+  inline-size: calc(var(--stopwatch-size) * 0.36);
+  block-size: calc(var(--stopwatch-size) * 0.36);
 }
 
 @media (hover: hover) {

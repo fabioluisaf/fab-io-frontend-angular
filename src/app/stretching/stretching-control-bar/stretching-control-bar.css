@@ -1,0 +1,12 @@
+:host {
+  --control-size: var(--stretching-bar-size);
+}
+
+.control-bar {
+  inline-size: fit-content;
+}
+
+.control {
+  flex: none;
+  inline-size: calc(var(--control-size) * 1.75);
+}

@@ -1,4 +1,13 @@
 :host {
+  --stopwatch-size: var(--control-size);
+  --stopwatch-height: calc(var(--stopwatch-size) + 1.125rem);
+  --stretching-bar-size: 3rem;
+  --stretching-bar-height: calc(var(--stretching-bar-size) + 1.125rem);
+  --stretching-floating-height: calc(
+    var(--control-bar-offset) + var(--stretching-bar-height) + 0.75rem + var(--stopwatch-height) +
+      env(safe-area-inset-bottom)
+  );
+
   display: block;
 }
 
@@ -33,5 +42,5 @@
 }
 
 .content {
-  padding-block-end: calc(var(--control-bar-clearance) + 4.75rem);
+  padding-block-end: calc(var(--stretching-floating-height) + 1.875rem);
 }

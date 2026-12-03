@@ -15,7 +15,7 @@ import { SlidingIndicator } from '../../shared/sliding-indicator';
     SlidingIndicator,
   ],
   templateUrl: './stretching-control-bar.html',
-  styleUrl: '../../control-bar/control-bar.css',
+  styleUrls: ['../../control-bar/control-bar.css', './stretching-control-bar.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.hidden]': 'state.hidden()',
