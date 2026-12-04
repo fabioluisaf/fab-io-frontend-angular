@@ -99,7 +99,7 @@ export class BottomSheet {
       !target ||
       target === this.dialog().nativeElement ||
       target.closest(INTERACTIVE) ||
-      target.closest('.sheet-above')
+      target.closest('.sheet-above, .sheet-actions')
     ) {
       return;
     }

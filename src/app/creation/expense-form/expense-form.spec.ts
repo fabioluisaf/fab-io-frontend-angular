@@ -84,7 +84,7 @@ describe('ExpenseForm', () => {
   }
 
   function submit(): void {
-    element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     fixture.detectChanges();
   }
 
@@ -141,7 +141,7 @@ describe('ExpenseForm', () => {
         installments: 3,
       }),
     ]);
-    expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+    expect(fixture.componentInstance.saving()).toBe(true);
 
     response.next();
     response.complete();
@@ -305,9 +305,7 @@ describe('ExpenseForm', () => {
     expect(element.querySelector('app-date-field .field-error')?.textContent).toBe(
       'Informe a data do gasto.',
     );
-    expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
-      'Salvar gasto',
-    );
+    expect(fixture.componentInstance.saveLabel()).toBe('Salvar gasto');
   });
 
   it('should copy a planned expense without its group', async () => {
@@ -375,9 +373,7 @@ describe('ExpenseForm', () => {
       ).toBe('Cinema');
       expect(element.querySelector<HTMLInputElement>('.method input:checked')?.value).toBe('pix');
       expect(element.querySelector('app-installment-count')).toBeNull();
-      expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
-        'Salvar alterações',
-      );
+      expect(fixture.componentInstance.saveLabel()).toBe('Salvar alterações');
 
       submit();
 

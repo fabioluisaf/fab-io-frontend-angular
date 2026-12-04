@@ -3,7 +3,7 @@
 } @else if (loading()) {
   <p class="loading">Carregando…</p>
 } @else {
-  <form class="form" novalidate (submit)="save($event)">
+  <form class="form" [id]="formId" novalidate (submit)="save($event)">
     <app-date-row>
       <app-date-field
         label="Data"
@@ -118,9 +118,5 @@
         Não foi possível salvar o gasto. Confira os dados e tente de novo.
       </p>
     }
-
-    <button type="submit" class="primary-button" [disabled]="submission.saving()">
-      {{ submission.saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar gasto' }}
-    </button>
   </form>
 }

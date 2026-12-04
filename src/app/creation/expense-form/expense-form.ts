@@ -98,6 +98,11 @@ export class ExpenseForm {
   private readonly group = signal<string | null>(null);
   protected readonly submission = formSubmission();
 
+  readonly formId = `${this.id}-form`;
+  readonly ready = computed(() => !this.loading() && !this.loadFailed());
+  readonly saving = this.submission.saving;
+  readonly saveLabel = computed(() => (this.editing() ? 'Salvar alterações' : 'Salvar gasto'));
+
   protected readonly methodsByUsage = computed(() => mostUsedFirst(valueOr(this.methods, [])));
   protected readonly methodsFailed = computed(() => this.methods.status() === 'error');
   protected readonly methodId = linkedSignal<

@@ -96,6 +96,22 @@ describe('CreationSheet', () => {
     expect(element.querySelector('app-expense-form')).toBe(expenseForm);
   });
 
+  it('should show the save button tied to the expense form only on the expense tab', async () => {
+    const { fixture, element } = await openSheet();
+    const saveButton = () => element.querySelector<HTMLButtonElement>('.save-button');
+
+    expect(saveButton()?.getAttribute('form')).toBe(
+      element.querySelector('app-expense-form form')?.id,
+    );
+    expect(saveButton()?.getAttribute('aria-label')).toBe('Salvar gasto');
+
+    await chooseTab(fixture, 'Planejar');
+    expect(saveButton()).toBeNull();
+
+    await chooseTab(fixture, 'Gasto');
+    expect(saveButton()).not.toBeNull();
+  });
+
   it('should close and announce the change after saving an expense', async () => {
     const { fixture, element } = await openSheet();
 

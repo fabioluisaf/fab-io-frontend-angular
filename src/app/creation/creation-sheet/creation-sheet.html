@@ -1,4 +1,20 @@
-<app-bottom-sheet [label]="title()" (closed)="onClosed()">
+<app-bottom-sheet [label]="title()" [class.editing]="editing()" (closed)="onClosed()">
+  @if (saveTarget(); as form) {
+    <button
+      sheetActions
+      type="submit"
+      class="save-button"
+      [attr.form]="form.formId"
+      [attr.aria-label]="form.saveLabel()"
+      [disabled]="form.saving()"
+    >
+      @if (form.saving()) {
+        <span class="spinner" aria-hidden="true"></span>
+      } @else {
+        <svg lucideCheck aria-hidden="true"></svg>
+      }
+    </button>
+  }
   @if (editing()) {
     <h2 class="edit-title">{{ title() }}</h2>
     @for (request of editingRequests(); track request) {
@@ -21,7 +37,8 @@
   } @else {
     <h2 class="visually-hidden">Criar</h2>
     <app-segmented-selector
-      class="tabs fade-edge"
+      class="tabs"
+      [class.with-save]="tab() === 'expense'"
       label="O que criar"
       scrollable
       [options]="tabs"

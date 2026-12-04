@@ -64,6 +64,19 @@
   pointer-events: none;
 }
 
+.sheet-actions {
+  position: absolute;
+  inset-block-start: var(--sheet-actions-top, 0.75rem);
+  inset-inline-end: 1.25rem;
+  z-index: 4;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sheet-actions:empty {
+  display: none;
+}
+
 .sheet.dragging {
   transition: none;
 }

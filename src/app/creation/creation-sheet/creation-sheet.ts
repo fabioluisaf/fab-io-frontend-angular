@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  LucideCheck,
   LucideLandmark,
   LucideLayers,
   LucideReceiptText,
@@ -47,6 +48,7 @@ const EDIT_TITLES: Readonly<Record<EditRequest['kind'], string>> = {
     ExpenseForm,
     GroupsPanel,
     InstitutionForm,
+    LucideCheck,
     LucideLandmark,
     LucideLayers,
     LucideReceiptText,
@@ -65,6 +67,7 @@ export class CreationSheet {
   private readonly dataChanges = inject(DataChanges);
   private readonly editRequests = inject(EditRequests);
   private readonly sheet = viewChild.required(BottomSheet);
+  private readonly expenseForm = viewChild(ExpenseForm);
   private readonly openState = signal(false);
   private readonly returnTab = signal<CreationTab | null>(null);
 
@@ -80,6 +83,11 @@ export class CreationSheet {
     return editing ? [editing] : [];
   });
   protected readonly tab = signal<CreationTab>('expense');
+  protected readonly saveTarget = computed(() => {
+    const form = this.expenseForm();
+    const showing = this.editing() !== null || this.tab() === 'expense';
+    return form?.ready() && showing ? form : null;
+  });
   protected readonly visited = signal<ReadonlySet<CreationTab>>(new Set());
   protected readonly tabs: SelectorOption<CreationTab>[] = [
     { value: 'expense', label: 'Gasto' },
