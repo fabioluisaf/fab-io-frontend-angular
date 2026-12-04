@@ -17,9 +17,11 @@ import { BackdropClick } from '../backdrop-click';
 
 export type CloseReason = 'escape' | 'dismiss';
 
-const HALF_RATIO = 0.6;
+const HALF_RATIO = 0.5;
 const CLOSE_RATIO = 0.75;
 const FULL_GAP_PX = 24;
+const INTERACTIVE =
+  'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable], [tabindex]:not([tabindex="-1"])';
 
 @Component({
   selector: 'app-bottom-sheet',
@@ -55,11 +57,6 @@ export class BottomSheet {
     );
   }
 
-  expand(): void {
-    this.expanded.set(true);
-    this.height.set(null);
-  }
-
   close(): void {
     this.dialog().nativeElement.close();
   }
@@ -93,6 +90,21 @@ export class BottomSheet {
 
   protected updateScrolled(): void {
     this.scrolled.set(this.body().nativeElement.scrollTop > 0);
+  }
+
+  protected expandOnTap(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (
+      this.expanded() ||
+      !target ||
+      target === this.dialog().nativeElement ||
+      target.closest(INTERACTIVE) ||
+      target.closest('.sheet-above')
+    ) {
+      return;
+    }
+    this.expanded.set(true);
+    this.height.set(null);
   }
 
   protected toggleSize(): void {

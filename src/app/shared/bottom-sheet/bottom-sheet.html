@@ -8,7 +8,11 @@
   (close)="onClosed()"
   (cancel)="onCancel($event)"
   (appBackdropClick)="dismiss()"
+  (click)="expandOnTap($event)"
 >
+  <div class="sheet-above">
+    <ng-content select="[sheetAbove]" />
+  </div>
   <button
     type="button"
     class="sheet-handle"
@@ -30,7 +34,6 @@
     [class.scrolled]="scrolled()"
     (scroll)="updateScrolled()"
   >
-    <div class="sheet-fade fade-edge" aria-hidden="true"></div>
     <ng-content />
   </div>
 </dialog>

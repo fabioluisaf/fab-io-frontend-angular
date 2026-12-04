@@ -6,13 +6,19 @@
   --sheet-fade-opacity: 0;
 }
 
+@property --sheet-fade-stop {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .sheet {
   position: fixed;
   inset: auto 0 0;
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 40rem;
-  block-size: 60dvh;
+  block-size: 50dvh;
   max-block-size: calc(100dvh - 1.5rem - var(--safe-area-top));
   margin: 0 auto;
   padding: 0;
@@ -21,6 +27,7 @@
   border-radius: 1.5rem 1.5rem 0 0;
   background-color: var(--sheet-background);
   box-shadow: var(--shadow-floating);
+  overflow: visible;
   color: var(--color-text);
   translate: 0 100%;
   transition:
@@ -38,6 +45,23 @@
 
 .sheet.expanded {
   block-size: calc(100dvh - 1.5rem - var(--safe-area-top));
+}
+
+.sheet-above {
+  position: absolute;
+  inset: auto 0 calc(100% + 0.5rem);
+  display: flex;
+  justify-content: center;
+  transition: opacity var(--sheet-duration) ease;
+}
+
+.sheet-above:empty {
+  display: none;
+}
+
+.sheet.expanded .sheet-above {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sheet.dragging {
@@ -106,19 +130,18 @@
   outline: none;
   overflow-x: hidden;
   overflow-y: auto;
+  mask-image: linear-gradient(transparent, #000 var(--sheet-fade-stop));
+  transition: --sheet-fade-stop var(--motion-duration-fast) ease;
 }
 
 .sheet-body.scrolled {
-  --sheet-fade-opacity: 1;
+  --sheet-fade-stop: 2rem;
 }
 
-.sheet-fade {
-  --fade-inset: 0 -1.25rem auto;
-
-  position: sticky;
-  inset-block-start: -0.25rem;
-  z-index: 2;
-  block-size: 0;
+@media (prefers-reduced-motion: reduce) {
+  .sheet-body {
+    transition: none;
+  }
 }
 
 .sheet-body::-webkit-scrollbar {

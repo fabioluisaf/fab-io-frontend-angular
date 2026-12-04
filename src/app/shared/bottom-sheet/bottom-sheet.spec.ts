@@ -168,4 +168,14 @@ describe('BottomSheet', () => {
     expect(dialog().open).toBe(false);
     expect(fixture.componentInstance.closed).toBe(1);
   });
+
+  it('should expand to the top when the content is tapped, but not on its controls', async () => {
+    element.querySelector<HTMLElement>('.content')?.click();
+    await fixture.whenStable();
+    expect(dialog().classList).toContain('expanded');
+
+    handle().click();
+    await fixture.whenStable();
+    expect(dialog().classList).not.toContain('expanded');
+  });
 });
