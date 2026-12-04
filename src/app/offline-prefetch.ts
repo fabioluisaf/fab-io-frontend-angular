@@ -6,9 +6,12 @@ import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
 import { FORECAST_MONTHS, ForecastApi } from './planning/forecast-api';
 import { listLatePending, listUpcomingPending } from './planning/planning-attention';
 import { RecurringApi } from './recurring/recurring-api';
+import { routineImageUrls } from './stretching/stretch';
+import { StretchingApi } from './stretching/stretching-api';
 import { todayIsoDate } from './shared/iso-date';
 
 const PARALLEL_MONTHS = 3;
+const PARALLEL_IMAGES = 4;
 
 @Injectable({ providedIn: 'root' })
 export class OfflinePrefetch {
@@ -16,9 +19,12 @@ export class OfflinePrefetch {
   private readonly forecastApi = inject(ForecastApi);
   private readonly groupsApi = inject(PlannedGroupsApi);
   private readonly recurringApi = inject(RecurringApi);
+  private readonly stretchingApi = inject(StretchingApi);
 
   run(): void {
-    merge(...[...this.latestExpenses(), ...this.planning()].map(ignoreFailure)).subscribe();
+    merge(
+      ...[...this.latestExpenses(), ...this.planning(), ...this.stretching()].map(ignoreFailure),
+    ).subscribe();
   }
 
   private latestExpenses(): Observable<unknown>[] {
@@ -48,6 +54,28 @@ export class OfflinePrefetch {
       listLatePending(this.recurringApi, today),
       listUpcomingPending(this.recurringApi, today),
       forecastMonths,
+    ];
+  }
+
+  private stretching(): Observable<unknown>[] {
+    const routinesWithImages = this.stretchingApi
+      .routines()
+      .pipe(
+        switchMap((routines) =>
+          merge(
+            ...routineImageUrls(routines).map((url) =>
+              ignoreFailure(this.stretchingApi.image(url)),
+            ),
+            PARALLEL_IMAGES,
+          ),
+        ),
+      );
+
+    return [
+      this.stretchingApi.version(),
+      this.stretchingApi.areas(),
+      this.stretchingApi.catalog(),
+      routinesWithImages,
     ];
   }
 }

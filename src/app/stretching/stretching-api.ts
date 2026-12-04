@@ -153,4 +153,8 @@ export class StretchingApi {
   deleteRoutine(id: string): Observable<void> {
     return this.http.delete<void>(`${STRETCHING_URL}/rotinas/${id}`);
   }
+
+  image(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob' });
+  }
 }

@@ -104,3 +104,8 @@ export function routineItems(routine: Routine): RoutineItem[] {
     goal: step.customTarget ? { measure: step.measure, target: step.target } : null,
   }));
 }
+
+export function routineImageUrls(routines: readonly Routine[]): string[] {
+  const urls = routines.flatMap((routine) => routine.steps.map((step) => step.stretch.imageUrl));
+  return [...new Set(urls.filter((url): url is string => url !== null))];
+}
