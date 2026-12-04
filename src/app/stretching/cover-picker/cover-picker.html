@@ -1,0 +1,16 @@
+<div class="icons" role="group" aria-label="Ícones de capa">
+  @for (option of icons; track option.code) {
+    <button
+      type="button"
+      class="icon-option"
+      [attr.aria-pressed]="selected() === option.code"
+      [disabled]="disabled()"
+      (click)="iconPicked.emit(option.code)"
+    >
+      <span class="tile">
+        <svg class="icon" [lucideIcon]="option.icon" aria-hidden="true"></svg>
+      </span>
+      <span class="icon-label">{{ option.label }}</span>
+    </button>
+  }
+</div>

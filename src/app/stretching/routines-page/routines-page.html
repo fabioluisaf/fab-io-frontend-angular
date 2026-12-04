@@ -1,4 +1,16 @@
-<h1 class="title">Rotinas</h1>
+<header class="header">
+  <h1 class="title">Rotinas</h1>
+  @if (store.routines().length > 0) {
+    <button
+      type="button"
+      class="edit-toggle"
+      [attr.aria-pressed]="editing()"
+      (click)="toggleEditing()"
+    >
+      {{ editing() ? 'OK' : 'Editar' }}
+    </button>
+  }
+</header>
 
 @if (store.routinesLoaded()) {
   @if (store.routines().length === 0) {
@@ -6,14 +18,42 @@
   } @else {
     <ul class="routines" role="list">
       @for (routine of store.routines(); track routine.id) {
-        <li>
-          <a class="routine" [routerLink]="['/alongamentos/rotinas', routine.id]">
-            <span class="routine-text">
-              <span class="routine-name">{{ routine.name }}</span>
-              <span class="routine-detail">{{ summary(routine) }}</span>
-            </span>
-            <svg class="chevron" lucideChevronRight aria-hidden="true"></svg>
-          </a>
+        <li class="routine">
+          @if (renamingId() === routine.id) {
+            <app-routine-rename class="rename" [routine]="routine" (finished)="cancelRename()" />
+          } @else if (editing()) {
+            <div class="routine-row">
+              <app-routine-cover [routine]="routine" />
+              <span class="routine-text">
+                <span class="routine-name">{{ routine.name }}</span>
+                <span class="routine-detail">{{ summary(routine) }}</span>
+              </span>
+              <button
+                type="button"
+                class="row-action"
+                [attr.aria-label]="'Renomear ' + routine.name"
+                (click)="startRename(routine)"
+              >
+                <svg lucidePencil aria-hidden="true"></svg>
+              </button>
+              <button
+                type="button"
+                class="row-action danger"
+                [attr.aria-label]="'Excluir ' + routine.name"
+                (click)="confirmDelete(routine)"
+              >
+                <svg lucideTrash2 aria-hidden="true"></svg>
+              </button>
+            </div>
+          } @else {
+            <a class="routine-row link" [routerLink]="['/alongamentos/rotinas', routine.id]">
+              <app-routine-cover [routine]="routine" />
+              <span class="routine-text">
+                <span class="routine-name">{{ routine.name }}</span>
+                <span class="routine-detail">{{ summary(routine) }}</span>
+              </span>
+            </a>
+          }
         </li>
       }
     </ul>
@@ -27,11 +67,15 @@
   <p class="status">Carregando…</p>
 }
 
-@if (creating()) {
-  <app-new-routine-form (created)="open($event)" (cancelled)="creating.set(false)" />
-} @else if (store.routinesLoaded()) {
-  <button type="button" class="secondary-button new" (click)="creating.set(true)">
-    <svg lucidePlus aria-hidden="true"></svg>
-    Nova rotina
-  </button>
+@if (!editing()) {
+  @if (creating()) {
+    <app-new-routine-form (created)="open($event)" (cancelled)="creating.set(false)" />
+  } @else if (store.routinesLoaded()) {
+    <button type="button" class="secondary-button new" (click)="creating.set(true)">
+      <svg lucidePlus aria-hidden="true"></svg>
+      Nova rotina
+    </button>
+  }
 }
+
+<app-confirm-dialog />

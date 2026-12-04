@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--cover-size, 3.5rem);
+  block-size: var(--cover-size, 3.5rem);
+  overflow: hidden;
+  border-radius: var(--cover-radius, 0.5rem);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-subtle),
+    color-mix(in srgb, var(--color-primary) 35%, var(--color-surface))
+  );
+  color: var(--color-primary-hover);
+}
+
+.photo {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.icon {
+  inline-size: 46%;
+  block-size: 46%;
+  stroke-width: 1.75;
+}

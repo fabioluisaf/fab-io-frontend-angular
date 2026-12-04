@@ -1,0 +1,12 @@
+@let current = routine();
+@if (current.coverUrl && !imageFailed()) {
+  <img
+    class="photo"
+    [src]="current.coverUrl"
+    alt=""
+    draggable="false"
+    (error)="imageFailed.set(true)"
+  />
+} @else {
+  <svg class="icon" [lucideIcon]="icon()"></svg>
+}
