@@ -1,18 +1,54 @@
-<a class="back-link" routerLink="/alongamentos/rotinas">
-  <svg lucideChevronLeft aria-hidden="true"></svg>
-  Rotinas
-</a>
-
 @if (routine(); as current) {
-  <header class="header">
-    <h1 class="title">{{ current.name }}</h1>
-    <p class="summary">
-      {{ current.steps.length }} {{ current.steps.length === 1 ? 'alongamento' : 'alongamentos' }}
-      @if (duration(); as text) {
-        · {{ text }}
-      }
-    </p>
+  <div class="compact-bar" [class.visible]="stuck()" [attr.aria-hidden]="!stuck()">
+    <a
+      class="round-back"
+      routerLink="/alongamentos/rotinas"
+      aria-label="Voltar para as rotinas"
+      [attr.tabindex]="stuck() ? null : -1"
+    >
+      <svg lucideChevronLeft aria-hidden="true"></svg>
+    </a>
+    <p class="compact-title">{{ current.name }}</p>
+  </div>
+
+  <header class="hero">
+    <a
+      class="round-back hero-back"
+      routerLink="/alongamentos/rotinas"
+      aria-label="Voltar para as rotinas"
+    >
+      <svg lucideChevronLeft aria-hidden="true"></svg>
+    </a>
+    <div #coverBox class="cover-box">
+      <app-routine-cover class="cover" [routine]="current" />
+    </div>
+    <div class="heading">
+      <h1 class="title">{{ current.name }}</h1>
+      <p class="summary">
+        {{ current.steps.length }} {{ current.steps.length === 1 ? 'alongamento' : 'alongamentos' }}
+        @if (duration(); as text) {
+          · {{ text }}
+        }
+      </p>
+    </div>
   </header>
+
+  <div #toolbar class="toolbar">
+    <div class="pills">
+      <button type="button" class="pill" (click)="openPanel('add')">
+        <svg lucidePlus aria-hidden="true"></svg>
+        Adicionar
+      </button>
+      <button type="button" class="pill" (click)="openPanel('details')">
+        <svg lucidePencil aria-hidden="true"></svg>
+        Nome e foto
+      </button>
+      <button type="button" class="pill" (click)="openPanel('list')">
+        <svg lucideListOrdered aria-hidden="true"></svg>
+        Editar lista
+      </button>
+    </div>
+  </div>
 
   @if (current.steps.length === 0) {
     <p class="status">Esta rotina ainda não tem alongamentos.</p>
@@ -22,37 +58,26 @@
         @let step = entry.step;
         <li [attr.data-reorder-key]="entry.index">
           <app-action-swipe
-            arc
             [startActions]="startActions"
             [endAction]="entry.done ? undoAction : doneAction"
             (actionRequested)="request($event, entry)"
           >
-            <app-stretch-card
-              [stretch]="step.stretch"
-              [areaName]="areaNames().get(step.stretch.area) ?? ''"
-              [measure]="step.measure"
-              [target]="step.target"
-              [customTarget]="step.customTarget"
-              [position]="entry.index + 1"
-              [done]="entry.done"
+            <button
+              type="button"
+              class="step-button"
+              [attr.aria-label]="'Ver ' + step.stretch.name"
+              (click)="openDetails(entry)"
             >
-              <button
-                type="button"
-                class="secondary-button"
-                (click)="editTarget(step, entry.index)"
-              >
-                <svg lucidePencil aria-hidden="true"></svg>
-                Mudar meta
-              </button>
-              <button
-                type="button"
-                class="secondary-button"
-                (click)="confirmRemove(step, entry.index)"
-              >
-                <svg lucideX aria-hidden="true"></svg>
-                Tirar da rotina
-              </button>
-            </app-stretch-card>
+              <app-stretch-row
+                [stretch]="step.stretch"
+                [measure]="step.measure"
+                [sides]="step.sides"
+                [target]="step.target"
+                [customTarget]="step.customTarget"
+                [position]="entry.index + 1"
+                [done]="entry.done"
+              />
+            </button>
           </app-action-swipe>
         </li>
       }
@@ -65,16 +90,6 @@
       </button>
     }
   }
-
-  <a
-    class="secondary-button add"
-    routerLink="/alongamentos/catalogo"
-    [queryParams]="{ rotina: current.id }"
-  >
-    <svg lucideListPlus aria-hidden="true"></svg>
-    Adicionar do catálogo
-  </a>
-  <button type="button" class="delete" (click)="confirmDelete()">Excluir rotina</button>
 } @else if (store.routinesLoaded()) {
   <p class="status">Rotina não encontrada.</p>
 } @else if (store.routinesFailed()) {
@@ -87,6 +102,44 @@
 }
 
 <app-bottom-sheet
+  #detailsSheet
+  [label]="details()?.step?.stretch?.name ?? 'Alongamento'"
+  (closed)="closeDetails()"
+>
+  <app-stopwatch-player sheetAbove docked />
+  @if (details(); as current) {
+    @if (editingDetails()) {
+      <app-step-edit-form
+        [routine]="routine()!"
+        [index]="current.index"
+        (finished)="editingDetails.set(false)"
+      />
+    } @else {
+      <app-stretch-card
+        [stretch]="current.step.stretch"
+        [areaName]="areaNames().get(current.step.stretch.area) ?? ''"
+        [measure]="current.step.measure"
+        [sides]="current.step.sides"
+        [target]="current.step.target"
+        [customTarget]="current.step.customTarget"
+        [position]="current.index + 1"
+        [done]="current.done"
+      >
+        <button type="button" class="secondary-button" (click)="editingDetails.set(true)">
+          <svg lucidePencil aria-hidden="true"></svg>
+          Editar
+        </button>
+        <button type="button" class="secondary-button" (click)="removeFromDetails(current)">
+          <svg lucideX aria-hidden="true"></svg>
+          Tirar da rotina
+        </button>
+      </app-stretch-card>
+    }
+  }
+</app-bottom-sheet>
+
+<app-bottom-sheet
+  #targetSheet
   [label]="'Meta de ' + (editing()?.step?.stretch?.name ?? '')"
   (closed)="editing.set(null)"
 >
@@ -98,6 +151,22 @@
       [failed]="failed()"
       (saved)="saveTarget($event)"
     />
+  }
+</app-bottom-sheet>
+
+<app-bottom-sheet #panelSheet [label]="panelLabel()" (closed)="panel.set(null)">
+  @if (routine(); as current) {
+    @switch (panel()) {
+      @case ('details') {
+        <app-routine-details-form [routine]="current" (finished)="panelSheet.close()" />
+      }
+      @case ('list') {
+        <app-routine-list-editor [routine]="current" (finished)="panelSheet.close()" />
+      }
+      @case ('add') {
+        <app-catalog-picker [routine]="current" (finished)="panelSheet.close()" />
+      }
+    }
   }
 </app-bottom-sheet>
 

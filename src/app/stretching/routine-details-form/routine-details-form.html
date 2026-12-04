@@ -1,0 +1,66 @@
+<form class="form" novalidate (submit)="save($event)">
+  <header class="card-header">
+    <button type="button" class="header-button" [disabled]="saving()" (click)="finished.emit()">
+      Cancelar
+    </button>
+    <h2 class="card-title">Nome e foto</h2>
+    <button type="submit" class="header-button primary" [disabled]="saving() || preparing()">
+      {{ saving() ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </header>
+
+  <div class="card-body">
+    <label class="field">
+      <span class="field-label">Nome</span>
+      <input
+        class="field-input"
+        [maxLength]="nameMax"
+        [value]="name()"
+        [attr.aria-invalid]="submitted() && !name().trim()"
+        (input)="name.set($any($event.target).value)"
+      />
+    </label>
+
+    <section class="cover-section" aria-labelledby="cover-title">
+      <h3 id="cover-title" class="field-label">Capa</h3>
+      <div class="cover-area">
+        <app-routine-cover class="cover" [routine]="preview()" />
+        <div class="cover-actions">
+          <label class="secondary-button photo-choice" [class.disabled]="saving() || preparing()">
+            <svg lucideImagePlus aria-hidden="true"></svg>
+            {{ preparing() ? 'Preparando…' : 'Escolher foto' }}
+            <input
+              class="visually-hidden"
+              type="file"
+              accept="image/*"
+              [disabled]="saving() || preparing()"
+              (change)="pickPhoto($event)"
+            />
+          </label>
+          @if (removable()) {
+            <button
+              type="button"
+              class="remove-cover"
+              [disabled]="saving()"
+              (click)="removeCover()"
+            >
+              <svg lucideTrash2 aria-hidden="true"></svg>
+              Remover capa
+            </button>
+          }
+        </div>
+      </div>
+
+      <p class="icons-title">Ou use um ícone</p>
+      <app-cover-picker
+        [selected]="selectedIcon()"
+        [disabled]="saving()"
+        (iconPicked)="pickIcon($event)"
+      />
+    </section>
+
+    @if (failed()) {
+      <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
+    }
+  </div>
+</form>

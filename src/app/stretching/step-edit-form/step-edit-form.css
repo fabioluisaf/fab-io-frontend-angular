@@ -1,0 +1,45 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.card-body {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-start: 0.5rem;
+}
+
+.photo-area {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
+.photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.photo-placeholder {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}

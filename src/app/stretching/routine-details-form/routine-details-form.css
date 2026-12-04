@@ -1,0 +1,86 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.card-body {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding-block-start: 0.5rem;
+}
+
+.cover-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cover-section .field-label {
+  margin: 0;
+}
+
+.cover-area {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cover {
+  --cover-size: 7rem;
+  --cover-radius: 0.75rem;
+
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+}
+
+.cover-actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.photo-choice {
+  cursor: pointer;
+}
+
+.photo-choice.disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.photo-choice:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.remove-cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--color-danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-cover svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.remove-cover:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.icons-title {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: calc(0.875rem * var(--font-scale));
+  font-weight: 600;
+}
