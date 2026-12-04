@@ -5,7 +5,7 @@ import { API_URL, ApiResponse } from '../core/api';
 import { Expense } from '../expenses/expense';
 import { ExpenseDto, toExpense } from '../expenses/expense-dto';
 import { Frequency, PendingDate } from '../recurring/recurring';
-import { PendingDto, toPendingDate } from '../recurring/recurring-api';
+import { PendingDto, toPendingDate } from '../recurring/recurring-dto';
 
 export const FORECAST_MONTHS = 12;
 

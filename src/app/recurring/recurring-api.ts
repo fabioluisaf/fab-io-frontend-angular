@@ -1,124 +1,28 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { API_URL, ApiResponse, fromBrazilianDate } from '../core/api';
+import { API_URL, ApiResponse } from '../core/api';
 import { OFFLINE_KEY } from '../core/api-interceptor';
-import { InstitutionDto, toInstitution } from '../payment-methods/institution';
-import { PaymentType } from '../payment-methods/payment-type';
 import {
-  Frequency,
   NewRecurring,
   PendingDate,
   Recurring,
   RecurringSuggestion,
   ResolvedOccurrence,
-  Weekday,
 } from './recurring';
-
-interface RecurringDto {
-  id: string;
-  nome: string;
-  valor: number;
-  valorEstimado: boolean;
-  categoria: string;
-  metodoPagamentoId: string;
-  metodoPagamento: { tipo: PaymentType; instituicaoFinanceira: InstitutionDto };
-  descricao: string | null;
-  frequencia: Frequency;
-  intervalo: number;
-  diasSemana: Weekday[];
-  inicio: string;
-  fim: string | null;
-  lancamentoAutomatico: boolean;
-  proximaData: string | null;
-  pendentes: number;
-  aumento: { valorAnterior: number; valorAtual: number; data: string } | null;
-  grupoPlanejamento: string | null;
-}
-
-interface SuggestionDto {
-  nome: string;
-  valor: number;
-  valorEstimado: boolean;
-  categoria: string;
-  metodoPagamentoId: string;
-  frequencia: Frequency;
-  proximaData: string;
-  vezes: number;
-}
-
-export interface PendingDto {
-  recorrenteId: string;
-  data: string;
-  lancamentoAutomatico: boolean;
-}
-
-interface ResolvedDto {
-  data: string;
-  gastoId: string | null;
-  valor: number | null;
-  automatica: boolean;
-}
+import {
+  PendingDto,
+  RecurringDto,
+  ResolvedDto,
+  SuggestionDto,
+  toPendingDate,
+  toRecurring,
+  toRecurringBody,
+  toResolvedOccurrence,
+  toSuggestion,
+} from './recurring-dto';
 
 const URL = `${API_URL}/recorrentes`;
-
-function requiredDate(date: string): string {
-  return fromBrazilianDate(date) ?? '';
-}
-
-export function toPendingDate(dto: PendingDto): PendingDate {
-  return {
-    recurringId: dto.recorrenteId,
-    date: requiredDate(dto.data),
-    automatic: dto.lancamentoAutomatico,
-  };
-}
-
-function toRecurring(dto: RecurringDto): Recurring {
-  return {
-    id: dto.id,
-    name: dto.nome,
-    amount: dto.valor,
-    estimated: dto.valorEstimado,
-    category: dto.categoria,
-    paymentMethodId: dto.metodoPagamentoId,
-    paymentType: dto.metodoPagamento.tipo,
-    institution: toInstitution(dto.metodoPagamento.instituicaoFinanceira),
-    description: dto.descricao,
-    frequency: dto.frequencia,
-    interval: dto.intervalo,
-    weekdays: dto.diasSemana,
-    start: requiredDate(dto.inicio),
-    end: fromBrazilianDate(dto.fim),
-    automatic: dto.lancamentoAutomatico,
-    nextDate: fromBrazilianDate(dto.proximaData),
-    pending: dto.pendentes,
-    increase: dto.aumento && {
-      previous: dto.aumento.valorAnterior,
-      current: dto.aumento.valorAtual,
-      date: requiredDate(dto.aumento.data),
-    },
-    group: dto.grupoPlanejamento,
-  };
-}
-
-function toBody(recurring: NewRecurring) {
-  return {
-    nome: recurring.name,
-    valor: recurring.amount,
-    valorEstimado: recurring.estimated,
-    categoria: recurring.category,
-    metodoPagamentoId: recurring.paymentMethodId,
-    descricao: recurring.description,
-    frequencia: recurring.frequency,
-    intervalo: recurring.interval,
-    diasSemana: recurring.weekdays,
-    inicio: recurring.start,
-    fim: recurring.end,
-    lancamentoAutomatico: recurring.automatic,
-    grupoPlanejamento: recurring.group,
-  };
-}
 
 @Injectable({ providedIn: 'root' })
 export class RecurringApi {
@@ -142,7 +46,7 @@ export class RecurringApi {
   }
 
   create(recurring: NewRecurring): Observable<void> {
-    return this.http.post(URL, toBody(recurring)).pipe(map(() => undefined));
+    return this.http.post(URL, toRecurringBody(recurring)).pipe(map(() => undefined));
   }
 
   createFromGroup(
@@ -151,14 +55,14 @@ export class RecurringApi {
   ): Observable<void> {
     return this.http
       .post(`${URL}/lote`, {
-        recorrentes: recurring.map(toBody),
+        recorrentes: recurring.map(toRecurringBody),
         grupoParaExcluirId: groupToDeleteId,
       })
       .pipe(map(() => undefined));
   }
 
   update(id: string, recurring: NewRecurring): Observable<void> {
-    return this.http.put(`${URL}/${id}`, toBody(recurring)).pipe(map(() => undefined));
+    return this.http.put(`${URL}/${id}`, toRecurringBody(recurring)).pipe(map(() => undefined));
   }
 
   delete(id: string): Observable<void> {
@@ -166,33 +70,15 @@ export class RecurringApi {
   }
 
   listSuggestions(): Observable<RecurringSuggestion[]> {
-    return this.http.get<ApiResponse<SuggestionDto[]>>(`${URL}/sugestoes`).pipe(
-      map(({ dados }) =>
-        dados.map((dto) => ({
-          name: dto.nome,
-          amount: dto.valor,
-          estimated: dto.valorEstimado,
-          category: dto.categoria,
-          paymentMethodId: dto.metodoPagamentoId,
-          frequency: dto.frequencia,
-          nextDate: requiredDate(dto.proximaData),
-          times: dto.vezes,
-        })),
-      ),
-    );
+    return this.http
+      .get<ApiResponse<SuggestionDto[]>>(`${URL}/sugestoes`)
+      .pipe(map(({ dados }) => dados.map(toSuggestion)));
   }
 
   listResolved(id: string): Observable<ResolvedOccurrence[]> {
-    return this.http.get<ApiResponse<ResolvedDto[]>>(`${URL}/${id}/ocorrencias`).pipe(
-      map(({ dados }) =>
-        dados.map((dto) => ({
-          date: requiredDate(dto.data),
-          expenseId: dto.gastoId,
-          amount: dto.valor,
-          automatic: dto.automatica,
-        })),
-      ),
-    );
+    return this.http
+      .get<ApiResponse<ResolvedDto[]>>(`${URL}/${id}/ocorrencias`)
+      .pipe(map(({ dados }) => dados.map(toResolvedOccurrence)));
   }
 
   launch(id: string, date: string, amount: number, expenseDate: string): Observable<void> {
