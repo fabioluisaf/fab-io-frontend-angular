@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   input,
   linkedSignal,
@@ -12,6 +11,7 @@ import {
 import { LucideImagePlus, LucidePersonStanding, LucideRotateCcw } from '@lucide/angular';
 import { concat, Observable, toArray } from 'rxjs';
 import { formSubmission } from '../../shared/form-submission';
+import { photoChoice } from '../../shared/photo-choice';
 import { croppedImage } from '../../shared/square-image';
 import { GoalFields } from '../goal-fields/goal-fields';
 import {
@@ -46,7 +46,6 @@ type PhotoDraft =
 export class StepEditForm {
   private readonly api = inject(StretchingApi);
   private readonly store = inject(StretchingStore);
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly routine = input.required<Routine>();
   readonly index = input.required<number>();
@@ -86,27 +85,17 @@ export class StepEditForm {
     description: this.description().trim() ? null : 'Informe a descrição.',
   }));
   protected readonly submission = formSubmission({ releaseOnSuccess: true });
-  protected readonly preparing = signal(false);
-
-  constructor() {
-    this.destroyRef.onDestroy(() => this.releasePhoto(this.photo()));
-  }
+  private readonly photos = photoChoice((file) => croppedImage(file, PHOTO_WIDTH, PHOTO_RATIO));
+  protected readonly preparing = this.photos.preparing;
 
   protected async pickPhoto(event: Event): Promise<void> {
-    const field = event.target as HTMLInputElement;
-    const file = field.files?.[0];
-    field.value = '';
-    if (!file) {
-      return;
-    }
-    this.preparing.set(true);
     try {
-      const photo = await croppedImage(file, PHOTO_WIDTH, PHOTO_RATIO);
-      this.setPhoto({ kind: 'photo', photo, url: URL.createObjectURL(photo) });
+      const chosen = await this.photos.choose(event);
+      if (chosen) {
+        this.photo.set({ kind: 'photo', ...chosen });
+      }
     } catch {
       this.submission.fail();
-    } finally {
-      this.preparing.set(false);
     }
   }
 
@@ -169,13 +158,7 @@ export class StepEditForm {
   }
 
   private setPhoto(next: PhotoDraft): void {
-    this.releasePhoto(this.photo());
+    this.photos.release();
     this.photo.set(next);
-  }
-
-  private releasePhoto(photo: PhotoDraft): void {
-    if (photo.kind === 'photo') {
-      URL.revokeObjectURL(photo.url);
-    }
   }
 }

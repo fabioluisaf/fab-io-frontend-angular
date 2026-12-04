@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   input,
   linkedSignal,
@@ -12,6 +11,7 @@ import {
 import { LucideImagePlus, LucideTrash2 } from '@lucide/angular';
 import { concat, Observable, toArray } from 'rxjs';
 import { formSubmission } from '../../shared/form-submission';
+import { photoChoice } from '../../shared/photo-choice';
 import { squareImage } from '../../shared/square-image';
 import { CoverPicker } from '../cover-picker/cover-picker';
 import { RoutineCover } from '../routine-cover/routine-cover';
@@ -38,7 +38,6 @@ type CoverDraft =
 export class RoutineDetailsForm {
   private readonly api = inject(StretchingApi);
   private readonly store = inject(StretchingStore);
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly routine = input.required<Routine>();
   readonly finished = output<void>();
@@ -69,27 +68,17 @@ export class RoutineDetailsForm {
     return preview.coverUrl !== null || preview.icon !== null;
   });
   protected readonly submission = formSubmission({ releaseOnSuccess: true });
-  protected readonly preparing = signal(false);
-
-  constructor() {
-    this.destroyRef.onDestroy(() => this.releasePhoto(this.cover()));
-  }
+  private readonly photos = photoChoice((file) => squareImage(file, COVER_SIZE));
+  protected readonly preparing = this.photos.preparing;
 
   protected async pickPhoto(event: Event): Promise<void> {
-    const field = event.target as HTMLInputElement;
-    const file = field.files?.[0];
-    field.value = '';
-    if (!file) {
-      return;
-    }
-    this.preparing.set(true);
     try {
-      const photo = await squareImage(file, COVER_SIZE);
-      this.setCover({ kind: 'photo', photo, url: URL.createObjectURL(photo) });
+      const chosen = await this.photos.choose(event);
+      if (chosen) {
+        this.cover.set({ kind: 'photo', ...chosen });
+      }
     } catch {
       this.submission.fail();
-    } finally {
-      this.preparing.set(false);
     }
   }
 
@@ -135,13 +124,7 @@ export class RoutineDetailsForm {
   }
 
   private setCover(next: CoverDraft): void {
-    this.releasePhoto(this.cover());
+    this.photos.release();
     this.cover.set(next);
-  }
-
-  private releasePhoto(cover: CoverDraft): void {
-    if (cover.kind === 'photo') {
-      URL.revokeObjectURL(cover.url);
-    }
   }
 }
