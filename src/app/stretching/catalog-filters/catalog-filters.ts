@@ -1,5 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { LucideSearch } from '@lucide/angular';
+import { textValue } from '../../shared/input-value';
 import { BodyArea } from '../stretch';
 
 @Component({
@@ -15,6 +16,8 @@ export class CatalogFilters {
   readonly compact = input(false, { transform: booleanAttribute });
   readonly search = model('');
   readonly area = model<string | null>(null);
+
+  protected readonly textValue = textValue;
 
   protected select(code: string): void {
     this.area.update((current) => (current === code ? null : code));

@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { formSubmission } from '../../shared/form-submission';
+import { textValue } from '../../shared/input-value';
 import { NAME_MAX, Routine, RoutineItem } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
@@ -26,6 +27,7 @@ export class NewRoutineForm {
   readonly created = output<Routine>();
   readonly cancelled = output<void>();
 
+  protected readonly textValue = textValue;
   protected readonly submission = formSubmission();
   protected readonly nameMax = NAME_MAX;
   protected readonly name = signal('');

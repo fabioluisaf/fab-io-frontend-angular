@@ -10,6 +10,7 @@ import {
 import { LucideMinus, LucidePlus } from '@lucide/angular';
 import { Observable } from 'rxjs';
 import { formSubmission, hasErrors } from '../../shared/form-submission';
+import { textValue } from '../../shared/input-value';
 import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
 import { uniqueId } from '../../shared/unique-id';
 import {
@@ -40,6 +41,7 @@ export class StretchForm {
   readonly stretch = input.required<Stretch>();
   readonly saved = output<Stretch>();
 
+  protected readonly textValue = textValue;
   protected readonly submission = formSubmission();
   protected readonly measureOptions = MEASURE_OPTIONS;
   protected readonly sidesOptions = SIDES_OPTIONS;

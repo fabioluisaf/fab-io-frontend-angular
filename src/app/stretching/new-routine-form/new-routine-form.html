@@ -7,7 +7,7 @@
       [maxLength]="nameMax"
       [value]="name()"
       [attr.aria-invalid]="nameError() !== null"
-      (input)="name.set($any($event.target).value)"
+      (input)="name.set(textValue($event))"
     />
     @if (nameError(); as error) {
       <p class="field-error">{{ error }}</p>

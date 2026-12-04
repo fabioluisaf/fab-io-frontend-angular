@@ -11,6 +11,7 @@ import {
 import { LucideImagePlus, LucideTrash2 } from '@lucide/angular';
 import { concat, Observable, toArray } from 'rxjs';
 import { formSubmission } from '../../shared/form-submission';
+import { textValue } from '../../shared/input-value';
 import { photoChoice } from '../../shared/photo-choice';
 import { squareImage } from '../../shared/square-image';
 import { CoverPicker } from '../cover-picker/cover-picker';
@@ -42,6 +43,7 @@ export class RoutineDetailsForm {
   readonly routine = input.required<Routine>();
   readonly finished = output<void>();
 
+  protected readonly textValue = textValue;
   protected readonly nameMax = NAME_MAX;
   protected readonly name = linkedSignal(() => this.routine().name);
   protected readonly cover = signal<CoverDraft>({ kind: 'keep' });

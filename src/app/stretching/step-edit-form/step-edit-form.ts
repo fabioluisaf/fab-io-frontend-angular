@@ -11,6 +11,7 @@ import {
 import { LucideImagePlus, LucidePersonStanding, LucideRotateCcw } from '@lucide/angular';
 import { concat, Observable, toArray } from 'rxjs';
 import { formSubmission } from '../../shared/form-submission';
+import { textValue } from '../../shared/input-value';
 import { photoChoice } from '../../shared/photo-choice';
 import { croppedImage } from '../../shared/square-image';
 import { GoalFields } from '../goal-fields/goal-fields';
@@ -51,6 +52,7 @@ export class StepEditForm {
   readonly index = input.required<number>();
   readonly finished = output<void>();
 
+  protected readonly textValue = textValue;
   protected readonly nameMax = NAME_MAX;
   protected readonly descriptionMax = DESCRIPTION_MAX;
   protected readonly step = computed(() => this.routine().steps[this.index()]);

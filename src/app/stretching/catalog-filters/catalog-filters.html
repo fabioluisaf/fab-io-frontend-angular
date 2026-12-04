@@ -6,7 +6,7 @@
     type="search"
     placeholder="Buscar alongamento"
     [value]="search()"
-    (input)="search.set($any($event.target).value)"
+    (input)="search.set(textValue($event))"
   />
 </label>
 

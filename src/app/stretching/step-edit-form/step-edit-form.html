@@ -60,7 +60,7 @@
         [maxLength]="nameMax"
         [value]="name()"
         [attr.aria-invalid]="submission.submitted() && errors().name !== null"
-        (input)="name.set($any($event.target).value)"
+        (input)="name.set(textValue($event))"
       />
       @if (submission.submitted() && errors().name; as error) {
         <p class="field-error">{{ error }}</p>
@@ -75,7 +75,7 @@
         [maxLength]="descriptionMax"
         [value]="description()"
         [attr.aria-invalid]="submission.submitted() && errors().description !== null"
-        (input)="description.set($any($event.target).value)"
+        (input)="description.set(textValue($event))"
       ></textarea>
       @if (submission.submitted() && errors().description; as error) {
         <p class="field-error">{{ error }}</p>

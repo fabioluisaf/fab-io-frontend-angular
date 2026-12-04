@@ -8,7 +8,7 @@
       [maxLength]="nameMax"
       [value]="name()"
       [attr.aria-invalid]="submission.submitted() && !name().trim()"
-      (input)="name.set($any($event.target).value)"
+      (input)="name.set(textValue($event))"
       (keydown.escape)="finished.emit()"
     />
   </label>
