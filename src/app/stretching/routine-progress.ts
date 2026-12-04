@@ -31,6 +31,14 @@ export class RoutineProgress {
     );
   }
 
+  reordered(routineId: string, origins: readonly number[]): void {
+    const done = this.done(routineId);
+    this.save(
+      routineId,
+      origins.flatMap((origin, index) => (done.includes(origin) ? [index] : [])),
+    );
+  }
+
   clear(routineId: string): void {
     this.save(routineId, []);
   }

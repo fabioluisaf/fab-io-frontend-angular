@@ -1,0 +1,98 @@
+@if (editing(); as current) {
+  <header class="card-header">
+    <button type="button" class="header-button" (click)="editing.set(null)">
+      <svg lucideChevronLeft aria-hidden="true"></svg>
+      Lista
+    </button>
+    <h2 class="card-title">{{ current.step.stretch.name }}</h2>
+    <span></span>
+  </header>
+  <div class="card-body">
+    <app-target-form [step]="current.step" (saved)="applyGoal(current, $event)" />
+  </div>
+} @else {
+  <header class="card-header">
+    <button type="button" class="header-button" [disabled]="saving()" (click)="finished.emit()">
+      Cancelar
+    </button>
+    <div class="history" role="group" aria-label="Histórico">
+      <button
+        type="button"
+        class="header-button"
+        aria-label="Desfazer"
+        [disabled]="!history().canUndo() || saving()"
+        (click)="history().undo()"
+      >
+        <svg lucideUndo2 aria-hidden="true"></svg>
+      </button>
+      <button
+        type="button"
+        class="header-button"
+        aria-label="Refazer"
+        [disabled]="!history().canRedo() || saving()"
+        (click)="history().redo()"
+      >
+        <svg lucideRedo2 aria-hidden="true"></svg>
+      </button>
+    </div>
+    <button type="button" class="header-button primary" [disabled]="saving()" (click)="save()">
+      {{ saving() ? 'Salvando…' : 'Salvar' }}
+    </button>
+  </header>
+
+  @if (failed()) {
+    <p class="form-error error" role="alert">Não foi possível salvar. Tente de novo.</p>
+  }
+
+  <div class="card-body">
+    @if (entries().length === 0) {
+      <p class="empty">A lista ficou vazia.</p>
+    } @else {
+      <ol #list class="rows" role="list">
+        @for (entry of entries(); track entry.key; let index = $index) {
+          @let step = entry.step;
+          <li class="row" [attr.data-reorder-key]="entry.key">
+            <button
+              type="button"
+              class="row-button handle"
+              [attr.data-handle]="entry.key"
+              [attr.aria-label]="'Mover ' + step.stretch.name + ', use as setas'"
+              (pointerdown)="startDrag($event, entry)"
+              (pointermove)="moveDrag($event)"
+              (pointerup)="endDrag()"
+              (pointercancel)="endDrag()"
+              (keydown)="moveByKey($event, entry)"
+            >
+              <svg lucideMenu aria-hidden="true"></svg>
+            </button>
+            <app-stretch-row
+              class="stretch"
+              [stretch]="step.stretch"
+              [measure]="step.measure"
+              [sides]="step.sides"
+              [target]="step.target"
+              [customTarget]="step.customTarget"
+              [position]="index + 1"
+            />
+            <button
+              type="button"
+              class="row-button"
+              [attr.aria-label]="'Editar ' + step.stretch.name"
+              (click)="editing.set(entry)"
+            >
+              <svg lucidePencil aria-hidden="true"></svg>
+            </button>
+            <button
+              type="button"
+              class="row-button danger"
+              [attr.aria-label]="'Tirar ' + step.stretch.name"
+              (click)="remove(entry)"
+            >
+              <svg lucideTrash2 aria-hidden="true"></svg>
+            </button>
+          </li>
+        }
+      </ol>
+    }
+  </div>
+}

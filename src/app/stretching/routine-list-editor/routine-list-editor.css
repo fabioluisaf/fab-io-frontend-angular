@@ -1,0 +1,93 @@
+.history {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.card-body {
+  padding-inline: 0.5rem;
+}
+
+.error {
+  margin: 0 1.25rem 0.5rem;
+}
+
+.empty {
+  margin: 1rem 0.5rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.rows {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-floating);
+}
+
+.rows.sorting .row:not(.dragging) {
+  transition: translate var(--motion-duration-default) ease;
+}
+
+.row.dragging {
+  position: relative;
+  z-index: 1;
+  background-color: var(--color-surface-alt);
+  box-shadow: var(--shadow-floating);
+}
+
+.stretch {
+  min-inline-size: 0;
+}
+
+.row-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row-button svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.row-button.danger {
+  color: var(--color-danger);
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.row.dragging .handle {
+  cursor: grabbing;
+}
+
+.row-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .row-button:hover {
+    background-color: var(--color-hover);
+  }
+}
