@@ -1,9 +1,7 @@
 :host {
   position: fixed;
   inset-inline: 1rem;
-  bottom: calc(
-    var(--control-bar-offset) + var(--control-bar-height) + 0.75rem + env(safe-area-inset-bottom)
-  );
+  bottom: calc(var(--floating-bottom) + var(--control-bar-height) + 0.75rem);
   z-index: 9;
   display: flex;
   align-items: center;

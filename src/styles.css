@@ -10,13 +10,13 @@
   --motion-duration-default: 200ms;
 
   --control-bar-offset: 1rem;
+  --floating-bottom: calc(var(--control-bar-offset) + env(safe-area-inset-bottom, 0px));
   --control-gap: 0.375rem;
-  --control-size: min(4.25rem, (100vw - 2.875rem - 4 * var(--control-gap)) / 5);
-  --control-bar-height: calc(var(--control-size) + 1.125rem);
+  --control-size: 2.75rem;
+  --control-bar-padding: 0.25rem;
+  --control-bar-height: calc(var(--control-size) + 2 * var(--control-bar-padding) + 2px);
 
-  --control-bar-clearance: calc(
-    var(--control-bar-offset) + var(--control-bar-height) + 1.875rem + env(safe-area-inset-bottom)
-  );
+  --control-bar-clearance: calc(var(--floating-bottom) + var(--control-bar-height) + 1.875rem);
 
   --color-primary: #a77bd0;
   --color-primary-hover: #c09ae3;
@@ -156,6 +156,7 @@ body {
   @media (display-mode: standalone) {
     :root {
       --safe-area-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+      --floating-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px) - 0.75rem);
     }
   }
 }
