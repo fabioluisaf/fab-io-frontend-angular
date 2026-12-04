@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_URL, ApiResponse } from '../core/api';
 import { Expense } from '../expenses/expense';
-import { ExpenseDto, toExpense } from '../expenses/expenses-api';
+import { ExpenseDto, toExpense } from '../expenses/expense-dto';
 import { Frequency, PendingDate } from '../recurring/recurring';
 import { PendingDto, toPendingDate } from '../recurring/recurring-api';
 
