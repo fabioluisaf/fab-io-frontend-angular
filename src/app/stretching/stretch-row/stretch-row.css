@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.625rem;
+}
+
+.picture {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  background-color: #dceefa;
+}
+
+.placeholder {
+  background-color: var(--color-surface-alt);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 0.1875rem;
+  min-inline-size: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: calc(1.0625rem * var(--font-scale));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.position {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: calc(0.875rem * var(--font-scale));
+}
+
+.custom {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.done-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.done-mark svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.done .picture,
+.done .name {
+  opacity: 0.5;
+}

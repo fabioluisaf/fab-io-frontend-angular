@@ -13,46 +13,6 @@
   font-size: calc(1.75rem * var(--font-scale));
 }
 
-.adding {
-  position: sticky;
-  inset-block-start: calc(var(--safe-area-top) + 0.5rem);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border: 1px solid var(--color-floating-border);
-  border-radius: 9999px;
-  background-color: var(--color-floating);
-  box-shadow: var(--shadow-floating);
-}
-
-.adding-text {
-  margin: 0;
-}
-
-.done {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  text-decoration: none;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  background-color: var(--color-surface-alt);
-}
-
-.search:focus-within {
-  border-color: var(--color-primary);
-}
-
 .status {
   margin: 0;
   color: var(--color-text-muted);
@@ -64,30 +24,9 @@
 
 .stretches {
   display: grid;
-  gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.add {
-  border-color: var(--color-secondary);
-  color: var(--color-secondary);
-}
-
-.included {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-block-size: 2.75rem;
-  padding-inline: 0.5rem;
-  color: var(--color-secondary);
-  font-weight: 600;
-}
-
-.included svg {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
 }
 
 .sheet-title {
@@ -99,4 +38,33 @@
   margin: 0.25rem 0 1rem;
   color: var(--color-text-muted);
   font-size: calc(0.875rem * var(--font-scale));
+}
+
+.stretch-button {
+  display: block;
+  inline-size: 100%;
+  padding: 0 0.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stretch-button:active {
+  background-color: var(--color-hover);
+}
+
+.stretch-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .stretch-button:hover {
+    background-color: var(--color-hover);
+  }
 }

@@ -1,0 +1,29 @@
+@let current = stretch();
+<div class="row" [class.done]="done()">
+  @if (current.imageUrl && !imageFailed()) {
+    <img
+      class="picture"
+      [src]="current.imageUrl"
+      alt=""
+      draggable="false"
+      loading="lazy"
+      (error)="imageFailed.set(true)"
+    />
+  } @else {
+    <span class="picture placeholder" aria-hidden="true"></span>
+  }
+  <span class="text">
+    <span class="name">
+      @if (position(); as number) {
+        <span class="position">{{ number }}.</span>
+      }
+      {{ current.name }}
+    </span>
+    <span class="detail">
+      @if (done()) {
+        <span class="done-mark"><svg lucideCheck aria-hidden="true"></svg>Feito ·</span>
+      }
+      <span [class.custom]="customTarget()">{{ targetText() }}</span>
+    </span>
+  </span>
+</div>

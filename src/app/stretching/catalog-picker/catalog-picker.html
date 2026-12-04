@@ -1,0 +1,56 @@
+<header class="card-header">
+  <span></span>
+  <h2 class="card-title">Adicionar à rotina</h2>
+  <button type="button" class="header-button primary" (click)="finished.emit()">Concluir</button>
+</header>
+
+<div class="filters">
+  <app-catalog-filters compact [areas]="store.areas()" [(search)]="search" [(area)]="area" />
+  @if (failed()) {
+    <p class="form-error" role="alert">Não foi possível adicionar. Tente de novo.</p>
+  }
+</div>
+
+<div class="card-body">
+  @if (store.catalogLoaded()) {
+    @for (section of sections(); track section.area.code) {
+      <section class="section" [attr.aria-label]="section.area.name">
+        <h3 class="month-label">{{ section.area.name }}</h3>
+        <ul class="stretches" role="list">
+          @for (stretch of section.stretches; track stretch.code) {
+            @let included = inRoutine().has(stretch.code);
+            <li>
+              <button
+                type="button"
+                class="stretch-button"
+                [class.included]="included"
+                [disabled]="included || adding() !== null"
+                [attr.aria-label]="
+                  included ? stretch.name + ', já está na rotina' : 'Adicionar ' + stretch.name
+                "
+                (click)="add(stretch)"
+              >
+                <app-stretch-row class="stretch" [stretch]="stretch" />
+                <span class="state" aria-hidden="true">
+                  @if (included) {
+                    <svg lucideCheck></svg>
+                  } @else if (adding() === stretch.code) {
+                    <span class="spinner"></span>
+                  } @else {
+                    <svg lucidePlus></svg>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="status">Nenhum alongamento encontrado.</p>
+    }
+  } @else if (store.catalogFailed()) {
+    <p class="status" role="alert">Não foi possível carregar o catálogo.</p>
+  } @else {
+    <p class="status">Carregando…</p>
+  }
+</div>

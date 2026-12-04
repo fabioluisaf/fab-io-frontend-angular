@@ -1,0 +1,24 @@
+<label class="search">
+  <svg class="search-icon" lucideSearch aria-hidden="true"></svg>
+  <span class="visually-hidden">Buscar alongamento</span>
+  <input
+    class="search-input"
+    type="search"
+    placeholder="Buscar alongamento"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  />
+</label>
+
+<div class="chip-row" role="group" aria-label="Filtrar por área do corpo">
+  @for (option of areas(); track option.code) {
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="area() === option.code"
+      (click)="select(option.code)"
+    >
+      {{ option.name }}
+    </button>
+  }
+</div>

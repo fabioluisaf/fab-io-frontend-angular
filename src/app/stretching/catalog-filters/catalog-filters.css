@@ -1,0 +1,37 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background-color: var(--color-surface-alt);
+}
+
+.search:focus-within {
+  border-color: var(--color-primary);
+}
+
+:host(.compact) {
+  gap: 0.75rem;
+}
+
+:host(.compact) .chip-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:host(.compact) .chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+:host(.compact) .chip {
+  flex: none;
+}

@@ -1,41 +1,6 @@
 <h1 class="title">Catálogo</h1>
 
-@if (targetRoutine(); as routine) {
-  <div class="adding">
-    <p class="adding-text">
-      Adicionando em <strong>{{ routine.name }}</strong>
-    </p>
-    <a class="primary-button done" [routerLink]="['/alongamentos/rotinas', routine.id]">Concluir</a>
-  </div>
-  @if (addFailed()) {
-    <p class="form-error" role="alert">Não foi possível adicionar. Tente novamente.</p>
-  }
-}
-
-<label class="search">
-  <svg class="search-icon" lucideSearch aria-hidden="true"></svg>
-  <span class="visually-hidden">Buscar alongamento</span>
-  <input
-    class="search-input"
-    type="search"
-    placeholder="Buscar alongamento"
-    [value]="search()"
-    (input)="search.set($any($event.target).value)"
-  />
-</label>
-
-<div class="chip-row" role="group" aria-label="Filtrar por área do corpo">
-  @for (option of store.areas(); track option.code) {
-    <button
-      type="button"
-      class="chip"
-      [attr.aria-pressed]="area() === option.code"
-      (click)="selectArea(option.code)"
-    >
-      {{ option.name }}
-    </button>
-  }
-</div>
+<app-catalog-filters [areas]="store.areas()" [(search)]="search" [(area)]="area" />
 
 @if (store.catalogLoaded()) {
   @for (section of sections(); track section.area.code) {
@@ -45,41 +10,18 @@
         @for (stretch of section.stretches; track stretch.code) {
           <li>
             <app-action-swipe
-              arc
               [startActions]="startActions"
               [endAction]="addAction"
               (actionRequested)="request($event, stretch)"
             >
-              <app-stretch-card [stretch]="stretch" [areaName]="section.area.name">
-                @if (targetRoutine()) {
-                  @if (inRoutine().has(stretch.code)) {
-                    <span class="included">
-                      <svg lucideCheck aria-hidden="true"></svg>
-                      Na rotina
-                    </span>
-                  } @else {
-                    <button
-                      type="button"
-                      class="secondary-button add"
-                      [disabled]="adding() !== null"
-                      (click)="add(stretch)"
-                    >
-                      <svg lucidePlus aria-hidden="true"></svg>
-                      {{ adding() === stretch.code ? 'Adicionando…' : 'Adicionar' }}
-                    </button>
-                  }
-                }
-                <button type="button" class="secondary-button" (click)="edit(stretch)">
-                  <svg lucidePencil aria-hidden="true"></svg>
-                  Editar
-                </button>
-                @if (!targetRoutine()) {
-                  <button type="button" class="secondary-button" (click)="request('add', stretch)">
-                    <svg lucideListPlus aria-hidden="true"></svg>
-                    Adicionar à rotina
-                  </button>
-                }
-              </app-stretch-card>
+              <button
+                type="button"
+                class="stretch-button"
+                [attr.aria-label]="'Ver ' + stretch.name"
+                (click)="openDetails(stretch)"
+              >
+                <app-stretch-row [stretch]="stretch" />
+              </button>
             </app-action-swipe>
           </li>
         }
@@ -99,7 +41,30 @@
 
 <app-add-to-routine-sheet />
 
-<app-bottom-sheet [label]="'Editar ' + (editing()?.name ?? '')" (closed)="editing.set(null)">
+<app-bottom-sheet
+  #detailsSheet
+  [label]="details()?.name ?? 'Alongamento'"
+  (closed)="details.set(null)"
+>
+  @if (details(); as stretch) {
+    <app-stretch-card [stretch]="stretch" [areaName]="areaNames().get(stretch.area) ?? ''">
+      <button type="button" class="secondary-button" (click)="editFromDetails(stretch)">
+        <svg lucidePencil aria-hidden="true"></svg>
+        Editar
+      </button>
+      <button type="button" class="secondary-button" (click)="addFromDetails(stretch)">
+        <svg lucideListPlus aria-hidden="true"></svg>
+        Adicionar à rotina
+      </button>
+    </app-stretch-card>
+  }
+</app-bottom-sheet>
+
+<app-bottom-sheet
+  #editSheet
+  [label]="'Editar ' + (editing()?.name ?? '')"
+  (closed)="editing.set(null)"
+>
   @if (editing(); as stretch) {
     <h2 class="sheet-title">Editar alongamento</h2>
     <p class="sheet-hint">A mudança vale só para você. O original continua no catálogo.</p>
