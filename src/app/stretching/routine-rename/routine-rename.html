@@ -1,0 +1,35 @@
+<form class="rename" novalidate (submit)="save($event)">
+  <label class="rename-field">
+    <span class="visually-hidden">Nome da rotina</span>
+    <input
+      #nameInput
+      class="field-input"
+      [class.name-input]="large()"
+      [maxLength]="nameMax"
+      [value]="name()"
+      [attr.aria-invalid]="submitted() && !name().trim()"
+      (input)="name.set($any($event.target).value)"
+      (keydown.escape)="finished.emit()"
+    />
+  </label>
+  <button
+    type="button"
+    class="rename-action"
+    aria-label="Cancelar"
+    [disabled]="saving()"
+    (click)="finished.emit()"
+  >
+    <svg lucideX aria-hidden="true"></svg>
+  </button>
+  <button
+    type="submit"
+    class="rename-action confirm"
+    aria-label="Salvar nome"
+    [disabled]="saving()"
+  >
+    <svg lucideCheck aria-hidden="true"></svg>
+  </button>
+  @if (failed()) {
+    <p class="rename-error" role="alert">Não foi possível renomear. Tente de novo.</p>
+  }
+</form>
