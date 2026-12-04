@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.19.0
+- Gastos: ao criar ou editar um gasto, o botão de salvar fica sempre visível no topo da gaveta, redondo e com um ✓, por cima do degradê ao rolar.
+- O seletor do que criar (Gasto, Planejar, Grupo, Método, Instituição) rola junto com o conteúdo e sai de vista ao rolar para cima.
+
 ## 2.18.0
 - Precisa da API dos alongamentos 1.2.0.
 - Gastos offline: ao abrir o app online, a fatura aberta de cada cartão também fica salva.
