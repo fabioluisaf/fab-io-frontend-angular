@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.18.0
+- Precisa da API dos alongamentos 1.2.0.
+- Gastos offline: ao abrir o app online, a fatura aberta de cada cartão também fica salva.
+- Rotina no estilo Spotify: capa com degradê que encolhe ao rolar, barra compacta no topo e botões flutuantes "Adicionar", "Nome e foto" e "Editar lista". Cada um abre uma gaveta.
+- Capa da rotina com foto ou ícone, também na lista de rotinas. Novo ícone "Alongamento" (o bonequinho padrão).
+- Editar lista: arrastar pela alça para reordenar, editar ou tirar cada item, e desfazer, refazer, cancelar ou salvar no topo.
+- Card do exercício: "Editar" muda foto, nome e descrição só para você, em todas as rotinas (com "Foto original" para voltar), e a medida, os lados e a meta só nesta rotina.
+- Catálogo em linhas como a rotina, com filtros, e adicionar à rotina pela gaveta.
+- Timer no formato mini player acima da barra, com centésimos e efeito de toque. Ao abrir o card de um exercício, a gaveta sobe e leva o timer junto.
+- Cada aba dos alongamentos lembra a última tela, o scroll e os filtros.
+- Gavetas em todos os apps: abrem na metade da tela, expandem ao tocar fora dos botões e, abertas por inteiro, param um pouco abaixo do topo para dar para fechar tocando fora. O degradê do topo ao rolar não cria mais faixa escura sobre fotos.
+- Barras de controle menores e do mesmo tamanho em todos os apps. "Voltar ao Fab.io" fica nas Configurações.
+- Correção: a barra de controles sumia depois de voltar à central e não voltava ao entrar num app.
+- Desktop: barra de rolagem própria, flutuante, sem fundo e sem setas.
+
 ## 2.17.0
 - Offline nos alongamentos: ao abrir o app online (em qualquer tela, inclusive a central), ele salva as rotinas, o catálogo e as fotos dos alongamentos das rotinas. Sem conexão, as rotinas abrem mesmo que a tela não tenha sido aberta antes. Criar ou editar continua precisando do servidor.
 
