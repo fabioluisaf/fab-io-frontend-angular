@@ -116,4 +116,20 @@ describe('StepEditForm', () => {
     expect(form.finished).toHaveBeenCalled();
     form.http.verify();
   });
+
+  it('should tell when the chosen photo cannot be prepared', async () => {
+    const form = await render();
+    const field = form.element.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(field, 'files', { value: [new File(['x'], 'foto.txt')] });
+
+    field.dispatchEvent(new Event('change'));
+    await new Promise((resolve) => setTimeout(resolve));
+    await form.fixture.whenStable();
+
+    expect(form.element.querySelector('[role="alert"]')).not.toBeNull();
+    expect(form.element.querySelector('label.photo-button')?.textContent).toContain(
+      'Escolher foto',
+    );
+    form.http.verify();
+  });
 });

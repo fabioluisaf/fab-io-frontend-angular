@@ -123,4 +123,18 @@ describe('RoutineDetailsForm', () => {
     expect(form.saveButton().disabled).toBe(false);
     expect(form.finished).not.toHaveBeenCalled();
   });
+
+  it('should tell when the chosen photo cannot be prepared', async () => {
+    const form = await render();
+    const field = form.element.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(field, 'files', { value: [new File(['x'], 'capa.txt')] });
+
+    field.dispatchEvent(new Event('change'));
+    await new Promise((resolve) => setTimeout(resolve));
+    await form.fixture.whenStable();
+
+    expect(form.element.querySelector('[role="alert"]')).not.toBeNull();
+    expect(form.element.querySelector('.photo-choice')?.textContent).toContain('Escolher foto');
+    expect(form.saveButton().disabled).toBe(false);
+  });
 });
