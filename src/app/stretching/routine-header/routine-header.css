@@ -11,14 +11,6 @@
   gap: 0.25rem;
   margin-inline: -1rem;
   padding: 0.75rem 1rem 2.5rem;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--tint) 60%, var(--color-background)) 0%,
-    color-mix(in srgb, var(--tint) 48%, var(--color-background)) 45%,
-    color-mix(in srgb, var(--tint) 30%, var(--color-background)) 72%,
-    color-mix(in srgb, var(--tint) 12%, var(--color-background)) 90%,
-    var(--color-background) 100%
-  );
 }
 
 .round-back {
@@ -62,8 +54,7 @@
   padding-inline: 1rem;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--tint) 60%, var(--color-background)) 0,
-    color-mix(in srgb, var(--tint) 48%, var(--color-background)) var(--compact-bar-height),
+    var(--color-background) var(--compact-bar-height),
     transparent 100%
   );
   opacity: 0;
