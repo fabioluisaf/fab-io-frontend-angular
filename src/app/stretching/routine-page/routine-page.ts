@@ -28,7 +28,6 @@ import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { averageColor } from '../../shared/average-color';
 import { animateReorder } from '../../shared/reorder-animation';
-import { statusBarColor } from '../../shared/status-bar-color';
 import { RoutineProgress } from '../routine-progress';
 import { CatalogPicker } from '../catalog-picker/catalog-picker';
 import { RoutineDetailsForm } from '../routine-details-form/routine-details-form';
@@ -128,12 +127,6 @@ export class RoutinePage {
   });
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
-
-  constructor() {
-    statusBarColor(() =>
-      this.routine() ? `color-mix(in srgb, ${this.tint()} 60%, var(--color-background))` : null,
-    );
-  }
 
   protected request(action: ActionId, { step, index }: RoutineEntry): void {
     if (action === 'edit') {
