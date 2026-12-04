@@ -1,44 +1,13 @@
 :host {
-  --stopwatch-size: var(--control-size);
-  --stopwatch-height: calc(var(--stopwatch-size) + 1.125rem);
-  --stretching-bar-size: 3rem;
-  --stretching-bar-height: calc(var(--stretching-bar-size) + 1.125rem);
+  --stretching-bar-size: var(--control-size);
+  --stretching-bar-height: var(--control-bar-height);
+  --stopwatch-player-height: calc(3.25rem + 0.75rem + 2px);
+  --stopwatch-rest-bottom: calc(var(--floating-bottom) + var(--stretching-bar-height) + 0.5rem);
   --stretching-floating-height: calc(
-    var(--control-bar-offset) + var(--stretching-bar-height) + 0.75rem + var(--stopwatch-height) +
-      env(safe-area-inset-bottom)
+    var(--floating-bottom) + var(--stretching-bar-height) + 0.5rem + var(--stopwatch-player-height)
   );
 
   display: block;
-}
-
-.apps-link {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  inline-size: fit-content;
-  min-block-size: 2.75rem;
-  margin-inline-start: 0.5rem;
-  padding-inline: 0.5rem 0.75rem;
-  border-radius: 9999px;
-  color: var(--color-primary);
-  font-size: calc(1rem * var(--font-scale));
-  font-weight: 600;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.apps-link:hover {
-  background-color: var(--color-hover);
-}
-
-.apps-link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.apps-link svg {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
 }
 
 .content {

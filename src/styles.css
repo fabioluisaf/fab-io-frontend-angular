@@ -1,3 +1,9 @@
+@property --stopwatch-rest-bottom {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: dark;
 

@@ -1,4 +1,13 @@
-<section class="bar" aria-label="Cronômetro">
+<section #player class="player" aria-label="Cronômetro">
+  <button
+    type="button"
+    class="player-button reset"
+    aria-label="Zerar"
+    [disabled]="stopwatch.elapsedMs() === 0 && !stopwatch.running()"
+    (click)="reset()"
+  >
+    <svg lucideRotateCcw aria-hidden="true"></svg>
+  </button>
   <span
     class="time"
     role="timer"
@@ -9,25 +18,15 @@
   </span>
   <button
     type="button"
-    class="toggle"
+    class="player-button toggle"
     [class.running]="stopwatch.running()"
-    (click)="stopwatch.toggle()"
+    [attr.aria-label]="stopwatch.running() ? 'Pausar' : 'Iniciar'"
+    (click)="toggle()"
   >
     @if (stopwatch.running()) {
       <svg lucidePause aria-hidden="true"></svg>
-      Pausar
     } @else {
       <svg lucidePlay aria-hidden="true"></svg>
-      Iniciar
     }
-  </button>
-  <button
-    type="button"
-    class="reset"
-    aria-label="Zerar"
-    [disabled]="stopwatch.elapsedMs() === 0 && !stopwatch.running()"
-    (click)="stopwatch.reset()"
-  >
-    <svg lucideRotateCcw aria-hidden="true"></svg>
   </button>
 </section>

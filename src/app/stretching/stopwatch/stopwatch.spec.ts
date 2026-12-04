@@ -18,7 +18,7 @@ describe('Stopwatch', () => {
     stopwatch.start();
     vi.advanceTimersByTime(65_250);
 
-    expect(stopwatch.display()).toBe('01:05.250');
+    expect(stopwatch.display()).toBe('01:05.25');
 
     stopwatch.toggle();
     vi.advanceTimersByTime(10_000);
@@ -39,6 +39,6 @@ describe('Stopwatch', () => {
     vi.advanceTimersByTime(3_000);
 
     expect(stopwatch.running()).toBe(false);
-    expect(stopwatch.display()).toBe('00:00.000');
+    expect(stopwatch.display()).toBe('00:00.00');
   });
 });

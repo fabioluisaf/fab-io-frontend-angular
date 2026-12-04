@@ -1,11 +1,7 @@
-<a class="apps-link" routerLink="/">
-  <svg lucideChevronLeft aria-hidden="true"></svg>
-  Fab.io
-</a>
 <div class="content">
   <router-outlet />
 </div>
-<app-stopwatch-bar />
+<app-stopwatch-player />
 <app-stretching-control-bar
   [settingsOpen]="settings.isOpen()"
   (settingsRequested)="settings.open()"

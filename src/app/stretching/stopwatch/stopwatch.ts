@@ -19,8 +19,8 @@ export class Stopwatch implements OnDestroy {
     const total = this.elapsedMs();
     const minutes = Math.floor(total / 60_000);
     const seconds = Math.floor(total / 1000) % 60;
-    const milliseconds = total % 1000;
-    return `${pad(minutes, 2)}:${pad(seconds, 2)}.${pad(milliseconds, 3)}`;
+    const hundredths = Math.floor((total % 1000) / 10);
+    return `${pad(minutes, 2)}:${pad(seconds, 2)}.${pad(hundredths, 2)}`;
   });
 
   toggle(): void {
