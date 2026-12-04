@@ -1,11 +1,20 @@
 <form class="form" novalidate (submit)="save($event)">
   <header class="card-header">
-    <button type="button" class="header-button" [disabled]="saving()" (click)="finished.emit()">
+    <button
+      type="button"
+      class="header-button"
+      [disabled]="submission.saving()"
+      (click)="finished.emit()"
+    >
       Cancelar
     </button>
     <h2 class="card-title">Editar alongamento</h2>
-    <button type="submit" class="header-button primary" [disabled]="saving() || preparing()">
-      {{ saving() ? 'Salvando…' : 'Salvar' }}
+    <button
+      type="submit"
+      class="header-button primary"
+      [disabled]="submission.saving() || preparing()"
+    >
+      {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
     </button>
   </header>
 
@@ -19,14 +28,14 @@
         }
       </div>
       <div class="photo-actions">
-        <label class="photo-button" [class.disabled]="saving() || preparing()">
+        <label class="photo-button" [class.disabled]="submission.saving() || preparing()">
           <svg lucideImagePlus aria-hidden="true"></svg>
           {{ preparing() ? 'Preparando…' : 'Escolher foto' }}
           <input
             class="visually-hidden"
             type="file"
             accept="image/*"
-            [disabled]="saving() || preparing()"
+            [disabled]="submission.saving() || preparing()"
             (change)="pickPhoto($event)"
           />
         </label>
@@ -34,7 +43,7 @@
           <button
             type="button"
             class="photo-button"
-            [disabled]="saving() || preparing()"
+            [disabled]="submission.saving() || preparing()"
             (click)="restorePhoto()"
           >
             <svg lucideRotateCcw aria-hidden="true"></svg>
@@ -50,10 +59,10 @@
         class="field-input"
         [maxLength]="nameMax"
         [value]="name()"
-        [attr.aria-invalid]="submitted() && errors().name !== null"
+        [attr.aria-invalid]="submission.submitted() && errors().name !== null"
         (input)="name.set($any($event.target).value)"
       />
-      @if (submitted() && errors().name; as error) {
+      @if (submission.submitted() && errors().name; as error) {
         <p class="field-error">{{ error }}</p>
       }
     </label>
@@ -65,10 +74,10 @@
         rows="5"
         [maxLength]="descriptionMax"
         [value]="description()"
-        [attr.aria-invalid]="submitted() && errors().description !== null"
+        [attr.aria-invalid]="submission.submitted() && errors().description !== null"
         (input)="description.set($any($event.target).value)"
       ></textarea>
-      @if (submitted() && errors().description; as error) {
+      @if (submission.submitted() && errors().description; as error) {
         <p class="field-error">{{ error }}</p>
       }
     </label>
@@ -83,7 +92,7 @@
       [hint]="hint()"
     />
 
-    @if (failed()) {
+    @if (submission.failed()) {
       <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
     }
   </div>

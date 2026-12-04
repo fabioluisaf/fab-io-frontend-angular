@@ -9,9 +9,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideImagePlus, LucidePersonStanding, LucideRotateCcw } from '@lucide/angular';
-import { concat, finalize, Observable, toArray } from 'rxjs';
+import { concat, Observable, toArray } from 'rxjs';
+import { formSubmission } from '../../shared/form-submission';
 import { croppedImage } from '../../shared/square-image';
 import { GoalFields } from '../goal-fields/goal-fields';
 import {
@@ -85,10 +85,8 @@ export class StepEditForm {
     name: this.name().trim() ? null : 'Informe o nome.',
     description: this.description().trim() ? null : 'Informe a descrição.',
   }));
-  protected readonly submitted = signal(false);
+  protected readonly submission = formSubmission({ releaseOnSuccess: true });
   protected readonly preparing = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
 
   constructor() {
     this.destroyRef.onDestroy(() => this.releasePhoto(this.photo()));
@@ -106,7 +104,7 @@ export class StepEditForm {
       const photo = await croppedImage(file, PHOTO_WIDTH, PHOTO_RATIO);
       this.setPhoto({ kind: 'photo', photo, url: URL.createObjectURL(photo) });
     } catch {
-      this.failed.set(true);
+      this.submission.fail();
     } finally {
       this.preparing.set(false);
     }
@@ -117,8 +115,7 @@ export class StepEditForm {
   }
 
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     const errors = this.errors();
     if (errors.name || errors.description) {
       return;
@@ -130,25 +127,14 @@ export class StepEditForm {
       this.finished.emit();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
-    concat(...requests)
-      .pipe(
-        toArray(),
-        finalize(() => this.saving.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          if (catalogRequests.length > 0) {
-            this.store.catalogSaved();
-          } else {
-            this.store.routinesSaved();
-          }
-          this.finished.emit();
-        },
-        error: () => this.failed.set(true),
-      });
+    this.submission.send(concat(...requests).pipe(toArray()), () => {
+      if (catalogRequests.length > 0) {
+        this.store.catalogSaved();
+      } else {
+        this.store.routinesSaved();
+      }
+      this.finished.emit();
+    });
   }
 
   private catalogRequests(): Observable<unknown>[] {
