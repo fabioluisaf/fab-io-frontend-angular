@@ -27,8 +27,9 @@ import {
   Sides,
   targetFor,
 } from '../stretch';
-import { stretchImageUrl, StretchingApi } from '../stretching-api';
+import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
+import { stretchImageUrl } from '../stretching-urls';
 
 const PHOTO_WIDTH = 1200;
 const PHOTO_RATIO = 4 / 3;
