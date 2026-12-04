@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.20.0
+- Rotina dos alongamentos: o topo não tem mais o degradê na cor da rotina e fica no fundo do app, igual à barra de status do iPhone, que o Safari e o app instalado deixam escura. A barra compacta que aparece ao rolar também.
+- Correção: no "Editar lista" da rotina, arrastar um item perto da borda volta a rolar a lista sozinho.
+- Limpeza interna: formulários com o mesmo envio, escolha de foto e arrastar para reordenar compartilhados, DTOs separados das chamadas HTTP e mais testes, com cobertura (`ng test --coverage`). Sem mudança nas outras telas.
+
 ## 2.19.0
 - Gastos: ao criar ou editar um gasto, o botão de salvar fica sempre visível no topo da gaveta, redondo e com um ✓, por cima do degradê ao rolar.
 - O seletor do que criar (Gasto, Planejar, Grupo, Método, Instituição) rola junto com o conteúdo e sai de vista ao rolar para cima.
