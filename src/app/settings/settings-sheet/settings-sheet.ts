@@ -13,9 +13,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
-  LucideAArrowDown,
-  LucideAArrowUp,
-  LucideALargeSmall,
   LucideChevronLeft,
   LucideChevronRight,
   LucideDatabase,
@@ -23,12 +20,9 @@ import {
   LucideInfo,
   LucideLandmark,
   LucideLayoutGrid,
-  LucideMoon,
   LucidePalette,
   LucidePlus,
   LucideShare2,
-  LucideSun,
-  LucideSunMoon,
   LucideUser,
   LucideWalletCards,
 } from '@lucide/angular';
@@ -37,8 +31,7 @@ import { ControlBarState } from '../../control-bar/control-bar-state';
 import { AccountService } from '../../core/account';
 import { WEB_VERSION } from '../../core/app-version';
 import { DataChanges } from '../../core/data-changes';
-import { FontSize, FontSizeService } from '../../core/font-size';
-import { ThemePreference, ThemeService } from '../../core/theme';
+import { ThemeService } from '../../core/theme';
 import { InstitutionForm } from '../../creation/institution-form/institution-form';
 import { PaymentMethodForm } from '../../creation/payment-method-form/payment-method-form';
 import { Institution } from '../../payment-methods/institution';
@@ -48,11 +41,8 @@ import { PaymentMethodsWallet } from '../../payment-methods/payment-methods-wall
 import { BottomSheet, CloseReason } from '../../shared/bottom-sheet/bottom-sheet';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { todayIsoDate } from '../../shared/iso-date';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
 import { AccountSection } from '../account-section/account-section';
+import { AppearanceSection, THEME_OPTIONS } from '../appearance-section/appearance-section';
 import { BackupApi } from '../backup-api';
 import { SharingSection } from '../sharing-section/sharing-section';
 
@@ -110,13 +100,11 @@ function titleOf(screen: Screen | undefined): string {
   selector: 'app-settings-sheet',
   imports: [
     AccountSection,
+    AppearanceSection,
     BottomSheet,
     ConfirmDialog,
     InstitutionForm,
     InstitutionsList,
-    LucideAArrowDown,
-    LucideAArrowUp,
-    LucideALargeSmall,
     LucideChevronLeft,
     LucideChevronRight,
     LucideDatabase,
@@ -124,18 +112,14 @@ function titleOf(screen: Screen | undefined): string {
     LucideInfo,
     LucideLandmark,
     LucideLayoutGrid,
-    LucideMoon,
     LucidePalette,
     LucidePlus,
     LucideShare2,
-    LucideSun,
-    LucideSunMoon,
     LucideUser,
     LucideWalletCards,
     PaymentMethodForm,
     PaymentMethodsWallet,
     RouterLink,
-    SegmentedSelector,
     SharingSection,
   ],
   templateUrl: './settings-sheet.html',
@@ -143,8 +127,7 @@ function titleOf(screen: Screen | undefined): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsSheet {
-  protected readonly themes = inject(ThemeService);
-  protected readonly fontSizes = inject(FontSizeService);
+  private readonly themes = inject(ThemeService);
   protected readonly accounts = inject(AccountService);
   protected readonly webVersion = WEB_VERSION;
   private readonly controlBar = inject(ControlBarState);
@@ -167,32 +150,14 @@ export class SettingsSheet {
   protected readonly backupState = signal<'idle' | 'loading' | 'failed'>('idle');
 
   readonly app = input<SettingsApp>('expenses');
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      if (this.openState()) {
-        this.controlBar.show();
-      }
-    });
-  }
   readonly apiVersion = input<string | null>(null);
 
   protected readonly menu = computed(() => MENUS[this.app()]);
   protected readonly menuTitles = MENU_TITLES;
 
-  protected readonly themeOptions: SelectorOption<ThemePreference>[] = [
-    { value: 'system', label: 'Sistema' },
-    { value: 'light', label: 'Claro' },
-    { value: 'dark', label: 'Escuro' },
-  ];
-  protected readonly fontSizeOptions: SelectorOption<FontSize>[] = [
-    { value: 'small', label: 'Pequena' },
-    { value: 'medium', label: 'Média' },
-    { value: 'large', label: 'Grande' },
-  ];
   protected readonly menuDetails = computed<Partial<Record<MenuScreen, string>>>(() => ({
     account: this.accounts.user()?.name,
-    appearance: this.themeOptions.find(({ value }) => value === this.themes.preference())?.label,
+    appearance: THEME_OPTIONS.find(({ value }) => value === this.themes.preference())?.label,
     about: WEB_VERSION,
   }));
 
@@ -207,6 +172,14 @@ export class SettingsSheet {
     this.confirmDiscard(() => this.sheet().close());
     return false;
   };
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.openState()) {
+        this.controlBar.show();
+      }
+    });
+  }
 
   open(): void {
     this.screens.set([]);

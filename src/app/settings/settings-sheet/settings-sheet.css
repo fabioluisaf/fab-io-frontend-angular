@@ -56,16 +56,6 @@ a.menu-item {
   white-space: nowrap;
 }
 
-.setting {
-  --selector-background: var(--color-surface-alt);
-  --selector-border: var(--color-border);
-  --selector-shadow: none;
-  --selector-option-height: 3.5rem;
-  --selector-option-direction: column;
-
-  margin-block-end: 1.5rem;
-}
-
 .add-button {
   display: flex;
   align-items: center;
