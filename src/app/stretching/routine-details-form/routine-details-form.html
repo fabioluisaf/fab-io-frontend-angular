@@ -1,11 +1,20 @@
 <form class="form" novalidate (submit)="save($event)">
   <header class="card-header">
-    <button type="button" class="header-button" [disabled]="saving()" (click)="finished.emit()">
+    <button
+      type="button"
+      class="header-button"
+      [disabled]="submission.saving()"
+      (click)="finished.emit()"
+    >
       Cancelar
     </button>
     <h2 class="card-title">Nome e foto</h2>
-    <button type="submit" class="header-button primary" [disabled]="saving() || preparing()">
-      {{ saving() ? 'Salvando…' : 'Salvar' }}
+    <button
+      type="submit"
+      class="header-button primary"
+      [disabled]="submission.saving() || preparing()"
+    >
+      {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
     </button>
   </header>
 
@@ -16,7 +25,7 @@
         class="field-input"
         [maxLength]="nameMax"
         [value]="name()"
-        [attr.aria-invalid]="submitted() && !name().trim()"
+        [attr.aria-invalid]="submission.submitted() && !name().trim()"
         (input)="name.set($any($event.target).value)"
       />
     </label>
@@ -26,14 +35,17 @@
       <div class="cover-area">
         <app-routine-cover class="cover" [routine]="preview()" />
         <div class="cover-actions">
-          <label class="secondary-button photo-choice" [class.disabled]="saving() || preparing()">
+          <label
+            class="secondary-button photo-choice"
+            [class.disabled]="submission.saving() || preparing()"
+          >
             <svg lucideImagePlus aria-hidden="true"></svg>
             {{ preparing() ? 'Preparando…' : 'Escolher foto' }}
             <input
               class="visually-hidden"
               type="file"
               accept="image/*"
-              [disabled]="saving() || preparing()"
+              [disabled]="submission.saving() || preparing()"
               (change)="pickPhoto($event)"
             />
           </label>
@@ -41,7 +53,7 @@
             <button
               type="button"
               class="remove-cover"
-              [disabled]="saving()"
+              [disabled]="submission.saving()"
               (click)="removeCover()"
             >
               <svg lucideTrash2 aria-hidden="true"></svg>
@@ -54,12 +66,12 @@
       <p class="icons-title">Ou use um ícone</p>
       <app-cover-picker
         [selected]="selectedIcon()"
-        [disabled]="saving()"
+        [disabled]="submission.saving()"
         (iconPicked)="pickIcon($event)"
       />
     </section>
 
-    @if (failed()) {
+    @if (submission.failed()) {
       <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
     }
   </div>

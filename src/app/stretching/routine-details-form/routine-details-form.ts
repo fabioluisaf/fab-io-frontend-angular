@@ -9,9 +9,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideImagePlus, LucideTrash2 } from '@lucide/angular';
-import { concat, finalize, Observable, toArray } from 'rxjs';
+import { concat, Observable, toArray } from 'rxjs';
+import { formSubmission } from '../../shared/form-submission';
 import { squareImage } from '../../shared/square-image';
 import { CoverPicker } from '../cover-picker/cover-picker';
 import { RoutineCover } from '../routine-cover/routine-cover';
@@ -69,10 +69,8 @@ export class RoutineDetailsForm {
     const preview = this.preview();
     return preview.coverUrl !== null || preview.icon !== null;
   });
-  protected readonly submitted = signal(false);
+  protected readonly submission = formSubmission({ releaseOnSuccess: true });
   protected readonly preparing = signal(false);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
 
   constructor() {
     this.destroyRef.onDestroy(() => this.releasePhoto(this.cover()));
@@ -90,7 +88,7 @@ export class RoutineDetailsForm {
       const photo = await squareImage(file, COVER_SIZE);
       this.setCover({ kind: 'photo', photo, url: URL.createObjectURL(photo) });
     } catch {
-      this.failed.set(true);
+      this.submission.fail();
     } finally {
       this.preparing.set(false);
     }
@@ -105,8 +103,7 @@ export class RoutineDetailsForm {
   }
 
   protected save(event: Event): void {
-    event.preventDefault();
-    this.submitted.set(true);
+    this.submission.start(event);
     const name = this.name().trim();
     if (!name) {
       return;
@@ -116,21 +113,10 @@ export class RoutineDetailsForm {
       this.finished.emit();
       return;
     }
-    this.saving.set(true);
-    this.failed.set(false);
-    concat(...requests)
-      .pipe(
-        toArray(),
-        finalize(() => this.saving.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.store.routinesSaved();
-          this.finished.emit();
-        },
-        error: () => this.failed.set(true),
-      });
+    this.submission.send(concat(...requests).pipe(toArray()), () => {
+      this.store.routinesSaved();
+      this.finished.emit();
+    });
   }
 
   private requests(routine: Routine, name: string): Observable<Routine>[] {
