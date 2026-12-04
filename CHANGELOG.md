@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.17.0
+- Offline nos alongamentos: ao abrir o app online (em qualquer tela, inclusive a central), ele salva as rotinas, o catálogo e as fotos dos alongamentos das rotinas. Sem conexão, as rotinas abrem mesmo que a tela não tenha sido aberta antes. Criar ou editar continua precisando do servidor.
+
 ## 2.16.0
 - Gastos: um planejado só uma vez passa a precisar de atenção já no dia dele, como os recorrentes. Ele conta no número do ícone e aparece listado em "Precisa de você", junto dos recorrentes e na ordem das datas (antes só contava depois que o dia passava, e nunca aparecia na lista).
 - O card do planejado do dia ganha a etiqueta "É hoje", com a borda de atenção, igual ao recorrente.
