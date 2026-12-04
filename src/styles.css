@@ -165,6 +165,38 @@ html {
   scroll-padding-block-start: var(--safe-area-top);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  ::-webkit-scrollbar {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--color-text) 30%, transparent);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+}
+
 .status-bar-band {
   position: fixed;
   inset: 0 0 auto;
