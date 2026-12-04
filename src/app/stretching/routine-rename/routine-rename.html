@@ -7,7 +7,7 @@
       [class.name-input]="large()"
       [maxLength]="nameMax"
       [value]="name()"
-      [attr.aria-invalid]="submitted() && !name().trim()"
+      [attr.aria-invalid]="submission.submitted() && !name().trim()"
       (input)="name.set($any($event.target).value)"
       (keydown.escape)="finished.emit()"
     />
@@ -16,7 +16,7 @@
     type="button"
     class="rename-action"
     aria-label="Cancelar"
-    [disabled]="saving()"
+    [disabled]="submission.saving()"
     (click)="finished.emit()"
   >
     <svg lucideX aria-hidden="true"></svg>
@@ -25,11 +25,11 @@
     type="submit"
     class="rename-action confirm"
     aria-label="Salvar nome"
-    [disabled]="saving()"
+    [disabled]="submission.saving()"
   >
     <svg lucideCheck aria-hidden="true"></svg>
   </button>
-  @if (failed()) {
+  @if (submission.failed()) {
     <p class="rename-error" role="alert">Não foi possível renomear. Tente de novo.</p>
   }
 </form>
