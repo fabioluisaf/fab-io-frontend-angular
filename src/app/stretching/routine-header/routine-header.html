@@ -1,0 +1,51 @@
+<div class="compact-bar" [class.visible]="stuck()" [attr.aria-hidden]="!stuck()">
+  <a
+    class="round-back"
+    routerLink="/alongamentos/rotinas"
+    aria-label="Voltar para as rotinas"
+    [attr.tabindex]="stuck() ? null : -1"
+  >
+    <svg lucideChevronLeft aria-hidden="true"></svg>
+  </a>
+  <p class="compact-title">{{ routine().name }}</p>
+</div>
+
+<header class="hero">
+  <a
+    class="round-back hero-back"
+    routerLink="/alongamentos/rotinas"
+    aria-label="Voltar para as rotinas"
+  >
+    <svg lucideChevronLeft aria-hidden="true"></svg>
+  </a>
+  <div #coverBox class="cover-box">
+    <app-routine-cover class="cover" [routine]="routine()" />
+  </div>
+  <div class="heading">
+    <h1 class="title">{{ routine().name }}</h1>
+    <p class="summary">
+      {{ routine().steps.length }}
+      {{ routine().steps.length === 1 ? 'alongamento' : 'alongamentos' }}
+      @if (duration(); as text) {
+        · {{ text }}
+      }
+    </p>
+  </div>
+</header>
+
+<div #toolbar class="toolbar">
+  <div class="pills">
+    <button type="button" class="pill" (click)="panelRequested.emit('add')">
+      <svg lucidePlus aria-hidden="true"></svg>
+      Adicionar
+    </button>
+    <button type="button" class="pill" (click)="panelRequested.emit('details')">
+      <svg lucidePencil aria-hidden="true"></svg>
+      Nome e foto
+    </button>
+    <button type="button" class="pill" (click)="panelRequested.emit('list')">
+      <svg lucideListOrdered aria-hidden="true"></svg>
+      Editar lista
+    </button>
+  </div>
+</div>

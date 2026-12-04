@@ -112,6 +112,7 @@ describe('RoutinePage', () => {
     const { fixture, element } = await render();
     const coverBox = element.querySelector<HTMLElement>('.cover-box')!;
     const toolbar = element.querySelector<HTMLElement>('.toolbar')!;
+    const header = () => element.querySelector<HTMLElement>('app-routine-header')!;
     Object.defineProperty(coverBox, 'offsetHeight', { configurable: true, value: 200 });
     toolbar.style.top = '60px';
     toolbar.getBoundingClientRect = () => ({ top: 60 }) as DOMRect;
@@ -121,7 +122,7 @@ describe('RoutinePage', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await fixture.whenStable();
 
-    expect(element.style.getPropertyValue('--cover-progress')).toBe('0.250');
+    expect(header().style.getPropertyValue('--cover-progress')).toBe('0.250');
     expect(element.querySelector('.compact-bar')?.classList).toContain('visible');
     expect(element.querySelector('.compact-bar')?.getAttribute('aria-hidden')).toBe('false');
 
@@ -130,7 +131,7 @@ describe('RoutinePage', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     await fixture.whenStable();
 
-    expect(element.style.getPropertyValue('--cover-progress')).toBe('0.000');
+    expect(header().style.getPropertyValue('--cover-progress')).toBe('0.000');
     expect(element.querySelector('.compact-bar')?.classList).not.toContain('visible');
     element.remove();
   });
@@ -138,7 +139,6 @@ describe('RoutinePage', () => {
   it('should move what was done to the end and clear it', async () => {
     const { fixture, element, names } = await render();
 
-    element.querySelectorAll('app-action-swipe')[0].dispatchEvent(new CustomEvent('noop'));
     TestBed.inject(RoutineProgress).toggle('r', 0);
     await fixture.whenStable();
     expect(names()).toEqual(['Cobra', 'Pombo', 'Gato']);
