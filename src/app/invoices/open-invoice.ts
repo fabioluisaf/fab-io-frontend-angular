@@ -6,7 +6,7 @@ import { PaymentMethodsApi } from '../payment-methods/payment-methods-api';
 import { daysBetween, todayIsoDate } from '../shared/iso-date';
 import { lastLoadedValue, valueOr } from '../shared/resource-value';
 import { cardSelection } from './card-selection';
-import { expectedOpenInvoice, Invoice } from './invoice';
+import { Invoice, openInvoiceOf } from './invoice';
 import { invoiceOccurrences } from './invoice-occurrences';
 import { InvoicesApi } from './invoices-api';
 
@@ -50,13 +50,8 @@ export class OpenInvoice {
   );
   readonly invoice = computed<Invoice | null>(() => {
     const card = this.selection.card();
-    const expected = card && expectedOpenInvoice(card, this.today);
     const invoices = this.shownInvoices();
-    if (!expected || !invoices) {
-      return null;
-    }
-    const month = expected.closingDate.slice(0, 7);
-    return invoices.find(({ closingDate }) => closingDate.startsWith(month)) ?? expected;
+    return card && invoices ? openInvoiceOf(card, invoices, this.today) : null;
   });
   readonly daysToClose = computed(() => {
     const invoice = this.invoice();

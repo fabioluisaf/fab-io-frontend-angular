@@ -52,3 +52,16 @@ export function expectedOpenInvoice(
     sameMonth > closingDate ? sameMonth : dayInMonth(addMonths(closingMonth, 1), dueDay);
   return { id: '', closingDate, dueDate, total: 0, planned: 0 };
 }
+
+export function openInvoiceOf(
+  card: { closingDay: number | null; dueDay: number | null },
+  invoices: readonly Invoice[],
+  today: string,
+): Invoice | null {
+  const expected = expectedOpenInvoice(card, today);
+  if (!expected) {
+    return null;
+  }
+  const month = expected.closingDate.slice(0, 7);
+  return invoices.find(({ closingDate }) => closingDate.startsWith(month)) ?? expected;
+}

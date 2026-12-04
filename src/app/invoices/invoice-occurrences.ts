@@ -23,6 +23,20 @@ export interface InvoiceOccurrences {
   reload(): void;
 }
 
+export function pendingRange(
+  card: Pick<PaymentMethod, 'closingDay'>,
+  invoices: readonly Invoice[],
+): { from: string; to: string } | null {
+  const [first, last] = [invoices.at(0), invoices.at(-1)];
+  const start = first ? invoicePurchaseDates(first, card) : null;
+  const end = last ? invoicePurchaseDates(last, card) : null;
+  if (!start || !end) {
+    return null;
+  }
+  const earliest = `${addMonths(end.to.slice(0, 7), -MAX_MONTHS)}-01`;
+  return { from: start.from > earliest ? start.from : earliest, to: end.to };
+}
+
 export function invoiceOccurrences(
   card: () => PaymentMethod | null,
   invoices: () => readonly Invoice[],
@@ -35,14 +49,7 @@ export function invoiceOccurrences(
   const range = computed(
     () => {
       const currentCard = card();
-      const [first, last] = [invoices().at(0), invoices().at(-1)];
-      const start = currentCard && first ? invoicePurchaseDates(first, currentCard) : null;
-      const end = currentCard && last ? invoicePurchaseDates(last, currentCard) : null;
-      if (!start || !end) {
-        return null;
-      }
-      const earliest = `${addMonths(end.to.slice(0, 7), -MAX_MONTHS)}-01`;
-      return { from: start.from > earliest ? start.from : earliest, to: end.to };
+      return currentCard ? pendingRange(currentCard, invoices()) : null;
     },
     { equal: (a, b) => a?.from === b?.from && a?.to === b?.to },
   );

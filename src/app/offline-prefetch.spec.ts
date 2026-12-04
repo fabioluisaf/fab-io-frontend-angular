@@ -1,12 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { EXPENSE_PAGE_SIZE, ExpensesApi } from './expenses/expenses-api';
+import { expectedOpenInvoice, invoicePurchaseDates } from './invoices/invoice';
+import { InvoicesApi } from './invoices/invoices-api';
+import { PaymentMethod } from './payment-methods/payment-method';
+import { PaymentMethodsApi } from './payment-methods/payment-methods-api';
 import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
 import { OfflinePrefetch } from './offline-prefetch';
 import { ForecastApi, ForecastMonth } from './planning/forecast-api';
 import { RecurringApi } from './recurring/recurring-api';
 import { Routine, Stretch } from './stretching/stretch';
 import { StretchingApi } from './stretching/stretching-api';
+import { todayIsoDate } from './shared/iso-date';
 
 describe('OfflinePrefetch', () => {
   const list = vi.fn();
@@ -15,6 +20,9 @@ describe('OfflinePrefetch', () => {
   const listSuggestions = vi.fn();
   const image = vi.fn();
   const catalog = vi.fn();
+  const listMethods = vi.fn();
+  const listInvoices = vi.fn();
+  const listByInvoice = vi.fn();
 
   beforeEach(() => {
     list.mockReset().mockReturnValue(of({ items: [], hasNext: false }));
@@ -23,6 +31,9 @@ describe('OfflinePrefetch', () => {
     listSuggestions.mockReset().mockReturnValue(throwError(() => new Error('fora do ar')));
     image.mockReset().mockReturnValue(of(new Blob()));
     catalog.mockReset().mockReturnValue(of([]));
+    listMethods.mockReset().mockReturnValue(of([]));
+    listInvoices.mockReset().mockReturnValue(of([]));
+    listByInvoice.mockReset().mockReturnValue(of({ realized: [], planned: [] }));
     TestBed.configureTestingModule({
       providers: [
         {
@@ -32,8 +43,11 @@ describe('OfflinePrefetch', () => {
             listPeriods: () => of([]),
             getMonthTotals: () => of({}),
             listPlanned: () => of([]),
+            listByInvoice,
           },
         },
+        { provide: PaymentMethodsApi, useValue: { list: listMethods } },
+        { provide: InvoicesApi, useValue: { list: listInvoices } },
         { provide: PlannedGroupsApi, useValue: { list: () => of([]) } },
         { provide: RecurringApi, useValue: { list: () => of([]), listPending, listSuggestions } },
         {
@@ -67,6 +81,20 @@ describe('OfflinePrefetch', () => {
     expect(loadMonth.mock.calls).toEqual([['2026-12'], ['2027-01']]);
   });
 
+  it('should keep the open invoice of each credit card with its recurring expenses', () => {
+    const card = method('cartao', 'CREDITO', 14, 20);
+    const open = expectedOpenInvoice(card, todayIsoDate())!;
+    const purchases = invoicePurchaseDates(open, card)!;
+    listMethods.mockReturnValue(of([method('pix', 'PIX', null, null), card]));
+    listInvoices.mockReturnValue(of([{ ...open, id: 'aberta' }]));
+
+    TestBed.inject(OfflinePrefetch).run();
+
+    expect(listInvoices).toHaveBeenCalledExactlyOnceWith('cartao');
+    expect(listByInvoice).toHaveBeenCalledExactlyOnceWith('aberta');
+    expect(listPending).toHaveBeenCalledWith(purchases.from, purchases.to);
+  });
+
   it('should load the stretching catalog, the routines and each routine image once', () => {
     TestBed.inject(OfflinePrefetch).run();
 
@@ -74,6 +102,23 @@ describe('OfflinePrefetch', () => {
     expect(image.mock.calls).toEqual([['/a.webp'], ['/b.webp'], ['/c.webp']]);
   });
 });
+
+function method(
+  id: string,
+  paymentType: PaymentMethod['paymentType'],
+  closingDay: number | null,
+  dueDay: number | null,
+): PaymentMethod {
+  return {
+    id,
+    name: id,
+    paymentType,
+    institution: { id: 'banco', name: 'Banco', iconUrl: null, color: null },
+    closingDay,
+    dueDay,
+    usageCount: 0,
+  };
+}
 
 function routine(imageUrls: (string | null)[]): Routine {
   return {

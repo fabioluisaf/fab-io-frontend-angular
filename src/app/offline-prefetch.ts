@@ -2,6 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, EMPTY, merge, mergeMap, Observable, switchMap } from 'rxjs';
 import { EXPENSE_PAGE_SIZE, ExpensesApi } from './expenses/expenses-api';
 import { currentPeriodKey } from './expenses/timeline';
+import { openInvoiceOf } from './invoices/invoice';
+import { pendingRange } from './invoices/invoice-occurrences';
+import { InvoicesApi } from './invoices/invoices-api';
+import { isCreditCard, PaymentMethod } from './payment-methods/payment-method';
+import { PaymentMethodsApi } from './payment-methods/payment-methods-api';
 import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
 import { FORECAST_MONTHS, ForecastApi } from './planning/forecast-api';
 import { listLatePending, listUpcomingPending } from './planning/planning-attention';
@@ -18,12 +23,19 @@ export class OfflinePrefetch {
   private readonly expensesApi = inject(ExpensesApi);
   private readonly forecastApi = inject(ForecastApi);
   private readonly groupsApi = inject(PlannedGroupsApi);
+  private readonly invoicesApi = inject(InvoicesApi);
+  private readonly paymentMethodsApi = inject(PaymentMethodsApi);
   private readonly recurringApi = inject(RecurringApi);
   private readonly stretchingApi = inject(StretchingApi);
 
   run(): void {
     merge(
-      ...[...this.latestExpenses(), ...this.planning(), ...this.stretching()].map(ignoreFailure),
+      ...[
+        ...this.latestExpenses(),
+        this.openInvoices(),
+        ...this.planning(),
+        ...this.stretching(),
+      ].map(ignoreFailure),
     ).subscribe();
   }
 
@@ -34,6 +46,34 @@ export class OfflinePrefetch {
       this.expensesApi.listPeriods('planned'),
       this.expensesApi.getMonthTotals(currentPeriodKey()),
     ];
+  }
+
+  private openInvoices(): Observable<unknown> {
+    const today = todayIsoDate();
+    return this.paymentMethodsApi
+      .list()
+      .pipe(
+        switchMap((methods) =>
+          merge(
+            ...methods
+              .filter(isCreditCard)
+              .map((card) => ignoreFailure(this.openInvoice(card, today))),
+          ),
+        ),
+      );
+  }
+
+  private openInvoice(card: PaymentMethod, today: string): Observable<unknown> {
+    return this.invoicesApi.list(card.id).pipe(
+      switchMap((invoices) => {
+        const invoice = openInvoiceOf(card, invoices, today);
+        const range = invoice && pendingRange(card, [invoice]);
+        return merge(
+          invoice?.id ? this.expensesApi.listByInvoice(invoice.id) : EMPTY,
+          range ? this.recurringApi.listPending(range.from, range.to) : EMPTY,
+        );
+      }),
+    );
   }
 
   private planning(): Observable<unknown>[] {
