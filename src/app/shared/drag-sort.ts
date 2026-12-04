@@ -44,10 +44,7 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
 export class DragSort {
   private drag: Drag | null = null;
 
-  constructor(
-    private readonly rowSelector: string,
-    private readonly scrollOrigin: HTMLElement,
-  ) {}
+  constructor(private readonly rowSelector: string) {}
 
   start(event: PointerEvent, list: HTMLElement, from: number): void {
     const rows = [...list.querySelectorAll<HTMLElement>(this.rowSelector)];
@@ -77,7 +74,7 @@ export class DragSort {
     if (!drag) {
       return;
     }
-    scrollNearEdges(this.scrollOrigin, event.clientY);
+    scrollNearEdges(drag.list, event.clientY);
     const { list, rows, slots, from } = drag;
     const dragged = slots[from];
     const top = event.clientY - list.getBoundingClientRect().top - drag.grabOffset;

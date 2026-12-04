@@ -59,7 +59,7 @@ export class RoutineListEditor {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
-  private readonly sorter = new DragSort(':scope > .row', inject(ElementRef).nativeElement);
+  private readonly sorter = new DragSort(':scope > .row');
 
   readonly routine = input.required<Routine>();
   readonly finished = output<void>();
