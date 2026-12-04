@@ -10,10 +10,7 @@ import {
 import { LucideMinus, LucidePlus } from '@lucide/angular';
 import { Observable } from 'rxjs';
 import { formSubmission, hasErrors } from '../../shared/form-submission';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
+import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
 import { uniqueId } from '../../shared/unique-id';
 import {
   Measure,
@@ -22,15 +19,12 @@ import {
   stepTarget,
   Stretch,
   targetFor,
+  SIDES_OPTIONS,
   targetLabel,
   targetStep,
 } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 
-const SIDES_OPTIONS: readonly SelectorOption<Sides>[] = [
-  { value: 'both', label: 'Completo' },
-  { value: 'each', label: 'Unilateral' },
-];
 const NAME_MAX = 100;
 const DESCRIPTION_MAX = 1000;
 

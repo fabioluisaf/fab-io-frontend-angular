@@ -16,6 +16,7 @@ const POMBO: Stretch = {
   sides: 'each',
   target: 30,
   customized: false,
+  customPhoto: false,
   imageUrl: null,
 };
 
@@ -24,15 +25,19 @@ const BORBOLETA: Stretch = { ...POMBO, code: 'borboleta', name: 'Borboleta', sid
 const NOITE: Routine = {
   id: 'noite',
   name: 'Antes de dormir',
+  icon: null,
+  coverUrl: null,
   seconds: 30,
-  steps: [{ stretch: BORBOLETA, measure: 'reps', target: 8, customTarget: true }],
+  steps: [{ stretch: BORBOLETA, measure: 'reps', sides: 'both', target: 8, customTarget: true }],
 };
 
 const MANHA: Routine = {
   id: 'manha',
   name: 'Manhã',
+  icon: null,
+  coverUrl: null,
   seconds: 60,
-  steps: [{ stretch: POMBO, measure: 'time', target: 30, customTarget: false }],
+  steps: [{ stretch: POMBO, measure: 'time', sides: 'each', target: 30, customTarget: false }],
 };
 
 describe('AddToRoutineSheet', () => {
@@ -90,7 +95,7 @@ describe('AddToRoutineSheet', () => {
     const changes: RoutineChanges = {
       name: 'Antes de dormir',
       items: [
-        { code: 'borboleta', goal: { measure: 'reps', target: 8 } },
+        { code: 'borboleta', goal: { measure: 'reps', sides: 'both', target: 8 } },
         { code: 'pombo', goal: null },
       ],
     };

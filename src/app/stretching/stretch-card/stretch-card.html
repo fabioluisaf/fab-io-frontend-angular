@@ -23,7 +23,7 @@
       @if (done()) {
         <span class="tag done"><svg lucideCheck aria-hidden="true"></svg>Feito</span>
       }
-      <span class="tag">{{ sides() }}</span>
+      <span class="tag">{{ sidesText() }}</span>
       <span class="tag" [class.custom]="customTarget()">{{ targetText() }}</span>
       @if (current.customized) {
         <span class="tag edited">Editado</span>

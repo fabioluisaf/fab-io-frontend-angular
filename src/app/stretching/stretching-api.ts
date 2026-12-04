@@ -25,15 +25,19 @@ interface StretchDto {
   meta: number;
   personalizado: boolean;
   imagem: boolean;
+  fotoVersao: number | null;
 }
 
 interface RoutineDto {
   id: string;
   nome: string;
+  icone: string | null;
+  capaVersao: number | null;
   segundos: number;
   etapas: {
     alongamento: StretchDto;
     medida: MeasureDto;
+    lados: SidesDto;
     meta: number;
     metaPersonalizada: boolean;
   }[];
@@ -44,9 +48,15 @@ export const STRETCHING_URL = `${API_URL}/alongamentos`;
 const MEASURES: Readonly<Record<MeasureDto, Measure>> = { TEMPO: 'time', REPETICOES: 'reps' };
 const MEASURE_DTOS: Readonly<Record<Measure, MeasureDto>> = { time: 'TEMPO', reps: 'REPETICOES' };
 const SIDES: Readonly<Record<SidesDto, Sides>> = { COMPLETO: 'both', UNILATERAL: 'each' };
+const SIDES_DTOS: Readonly<Record<Sides, SidesDto>> = { both: 'COMPLETO', each: 'UNILATERAL' };
 
-export function stretchImageUrl(code: string): string {
-  return `${STRETCHING_URL}/catalogo/${encodeURIComponent(code)}/imagem`;
+function stretchUrl(code: string): string {
+  return `${STRETCHING_URL}/catalogo/${encodeURIComponent(code)}`;
+}
+
+export function stretchImageUrl(code: string, photoVersion: number | null = null): string {
+  const url = `${stretchUrl(code)}/imagem`;
+  return photoVersion === null ? url : `${url}?v=${photoVersion}`;
 }
 
 function toStretch(dto: StretchDto): Stretch {
@@ -59,18 +69,26 @@ function toStretch(dto: StretchDto): Stretch {
     sides: SIDES[dto.lados],
     target: dto.meta,
     customized: dto.personalizado,
-    imageUrl: dto.imagem ? stretchImageUrl(dto.codigo) : null,
+    customPhoto: dto.fotoVersao !== null,
+    imageUrl: dto.imagem ? stretchImageUrl(dto.codigo, dto.fotoVersao) : null,
   };
+}
+
+function routineUrl(id: string): string {
+  return `${STRETCHING_URL}/rotinas/${encodeURIComponent(id)}`;
 }
 
 function toRoutine(dto: RoutineDto): Routine {
   return {
     id: dto.id,
     name: dto.nome,
+    icon: dto.icone,
+    coverUrl: dto.capaVersao === null ? null : `${routineUrl(dto.id)}/capa?v=${dto.capaVersao}`,
     seconds: dto.segundos,
     steps: dto.etapas.map((etapa) => ({
       stretch: toStretch(etapa.alongamento),
       measure: MEASURES[etapa.medida],
+      sides: SIDES[etapa.lados],
       target: etapa.meta,
       customTarget: etapa.metaPersonalizada,
     })),
@@ -82,7 +100,7 @@ function toStretchBody(details: StretchDetails) {
     nome: details.name,
     descricao: details.description,
     medida: MEASURE_DTOS[details.measure],
-    lados: details.sides === 'each' ? 'UNILATERAL' : 'COMPLETO',
+    lados: SIDES_DTOS[details.sides],
     meta: details.target,
   };
 }
@@ -94,6 +112,7 @@ function toRoutineBody({ name, items }: RoutineChanges) {
       alongamento: code,
       meta: goal?.target ?? null,
       medida: goal ? MEASURE_DTOS[goal.measure] : null,
+      lados: goal ? SIDES_DTOS[goal.sides] : null,
     })),
   };
 }
@@ -132,6 +151,20 @@ export class StretchingApi {
       .pipe(map(({ dados }) => toStretch(dados)));
   }
 
+  setStretchPhoto(code: string, photo: Blob): Observable<Stretch> {
+    const form = new FormData();
+    form.append('arquivo', photo, 'foto.jpg');
+    return this.http
+      .put<ApiResponse<StretchDto>>(`${stretchUrl(code)}/foto`, form)
+      .pipe(map(({ dados }) => toStretch(dados)));
+  }
+
+  removeStretchPhoto(code: string): Observable<Stretch> {
+    return this.http
+      .delete<ApiResponse<StretchDto>>(`${stretchUrl(code)}/foto`)
+      .pipe(map(({ dados }) => toStretch(dados)));
+  }
+
   routines(): Observable<Routine[]> {
     return this.http
       .get<ApiResponse<RoutineDto[]>>(`${STRETCHING_URL}/rotinas`)
@@ -147,6 +180,26 @@ export class StretchingApi {
   updateRoutine(id: string, changes: RoutineChanges): Observable<Routine> {
     return this.http
       .put<ApiResponse<RoutineDto>>(`${STRETCHING_URL}/rotinas/${id}`, toRoutineBody(changes))
+      .pipe(map(({ dados }) => toRoutine(dados)));
+  }
+
+  setCoverPhoto(id: string, photo: Blob): Observable<Routine> {
+    const form = new FormData();
+    form.append('arquivo', photo, 'capa.jpg');
+    return this.http
+      .put<ApiResponse<RoutineDto>>(`${routineUrl(id)}/capa`, form)
+      .pipe(map(({ dados }) => toRoutine(dados)));
+  }
+
+  setCoverIcon(id: string, icon: string): Observable<Routine> {
+    return this.http
+      .put<ApiResponse<RoutineDto>>(`${routineUrl(id)}/icone`, { icone: icon })
+      .pipe(map(({ dados }) => toRoutine(dados)));
+  }
+
+  removeCover(id: string): Observable<Routine> {
+    return this.http
+      .delete<ApiResponse<RoutineDto>>(`${routineUrl(id)}/capa`)
       .pipe(map(({ dados }) => toRoutine(dados)));
   }
 

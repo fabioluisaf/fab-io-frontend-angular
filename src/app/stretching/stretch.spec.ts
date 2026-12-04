@@ -31,6 +31,7 @@ describe('stretch', () => {
       sides: 'each' as const,
       target: 30,
       customized: false,
+      customPhoto: false,
       imageUrl: null,
     };
 
@@ -38,20 +39,22 @@ describe('stretch', () => {
       routineItems({
         id: 'r',
         name: 'Noite',
+        icon: null,
+        coverUrl: null,
         seconds: 0,
         steps: [
-          { stretch, measure: 'reps', target: 8, customTarget: true },
-          { stretch, measure: 'time', target: 30, customTarget: false },
+          { stretch, measure: 'reps', sides: 'both', target: 8, customTarget: true },
+          { stretch, measure: 'time', sides: 'each', target: 30, customTarget: false },
         ],
       }),
     ).toEqual([
-      { code: 'pombo', goal: { measure: 'reps', target: 8 } },
+      { code: 'pombo', goal: { measure: 'reps', sides: 'both', target: 8 } },
       { code: 'pombo', goal: null },
     ]);
   });
 
   it('should summarize the routine with the count and, when known, the duration', () => {
-    const routine = { id: 'r', name: 'Noite', seconds: 0, steps: [] };
+    const routine = { id: 'r', name: 'Noite', icon: null, coverUrl: null, seconds: 0, steps: [] };
     expect(routineSummary(routine)).toBe('0 alongamentos');
     expect(routineSummary({ ...routine, seconds: 630, steps: [{} as never] })).toBe(
       '1 alongamento · 11 min',

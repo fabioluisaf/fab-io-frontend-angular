@@ -1,0 +1,37 @@
+<app-segmented-selector
+  [label]="'Medida' + scope()"
+  labelVisible
+  [options]="measureOptions"
+  [value]="measure()"
+  (valueChange)="measure.set($event)"
+/>
+
+<app-segmented-selector
+  [label]="'Lados' + scope()"
+  labelVisible
+  [options]="sidesOptions"
+  [value]="sides()"
+  (valueChange)="sides.set($event)"
+/>
+
+<div class="field">
+  <span class="field-label" [id]="labelId">Meta{{ scope() }}</span>
+  <div class="stepper" role="group" [attr.aria-labelledby]="labelId">
+    <button
+      type="button"
+      class="stepper-button"
+      aria-label="Diminuir meta"
+      [disabled]="target() <= 1"
+      (click)="change(-1)"
+    >
+      <svg lucideMinus aria-hidden="true"></svg>
+    </button>
+    <span class="stepper-value" aria-live="polite">{{ text() }}</span>
+    <button type="button" class="stepper-button" aria-label="Aumentar meta" (click)="change(1)">
+      <svg lucidePlus aria-hidden="true"></svg>
+    </button>
+  </div>
+  @if (hint(); as text) {
+    <p class="field-hint">{{ text }}</p>
+  }
+</div>

@@ -57,7 +57,10 @@ describe('OfflinePrefetch', () => {
             areas: () => throwError(() => new Error('fora do ar')),
             catalog,
             routines: () =>
-              of([routine(['/a.webp', null, '/b.webp']), routine(['/b.webp', '/c.webp'])]),
+              of([
+                routine(['/a.webp', null, '/b.webp']),
+                routine(['/b.webp', '/c.webp'], '/capa?v=1'),
+              ]),
             image,
           },
         },
@@ -99,7 +102,7 @@ describe('OfflinePrefetch', () => {
     TestBed.inject(OfflinePrefetch).run();
 
     expect(catalog).toHaveBeenCalledOnce();
-    expect(image.mock.calls).toEqual([['/a.webp'], ['/b.webp'], ['/c.webp']]);
+    expect(image.mock.calls).toEqual([['/a.webp'], ['/b.webp'], ['/capa?v=1'], ['/c.webp']]);
   });
 });
 
@@ -120,14 +123,17 @@ function method(
   };
 }
 
-function routine(imageUrls: (string | null)[]): Routine {
+function routine(imageUrls: (string | null)[], coverUrl: string | null = null): Routine {
   return {
     id: 'rotina',
     name: 'Rotina',
+    icon: null,
+    coverUrl,
     seconds: 0,
     steps: imageUrls.map((imageUrl) => ({
       stretch: { imageUrl } as Stretch,
       measure: 'time',
+      sides: 'both',
       target: 30,
       customTarget: false,
     })),

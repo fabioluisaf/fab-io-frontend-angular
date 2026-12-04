@@ -20,11 +20,13 @@ export interface Stretch extends StretchDetails {
   code: string;
   area: string;
   customized: boolean;
+  customPhoto: boolean;
   imageUrl: string | null;
 }
 
 export interface Goal {
   measure: Measure;
+  sides: Sides;
   target: number;
 }
 
@@ -36,6 +38,8 @@ export interface RoutineStep extends Goal {
 export interface Routine {
   id: string;
   name: string;
+  icon: string | null;
+  coverUrl: string | null;
   seconds: number;
   steps: RoutineStep[];
 }
@@ -55,6 +59,11 @@ export const MAX_TARGET = 3600;
 export const MEASURE_OPTIONS: readonly SelectorOption<Measure>[] = [
   { value: 'time', label: 'Tempo' },
   { value: 'reps', label: 'Repetições' },
+];
+
+export const SIDES_OPTIONS: readonly SelectorOption<Sides>[] = [
+  { value: 'both', label: 'Completo' },
+  { value: 'each', label: 'Unilateral' },
 ];
 
 const DEFAULT_TARGETS: Readonly<Record<Measure, number>> = { time: 30, reps: 10 };
@@ -98,14 +107,32 @@ export function routineSummary(routine: Routine): string {
   return routine.seconds > 0 ? `${stretches} · ${durationLabel(routine.seconds)}` : stretches;
 }
 
+export function routineGoal(stretch: Stretch, goal: Goal): Goal | null {
+  const sameAsCatalog =
+    goal.measure === stretch.measure &&
+    goal.sides === stretch.sides &&
+    goal.target === stretch.target;
+  return sameAsCatalog ? null : goal;
+}
+
+export function routineHint({ stretch }: RoutineStep): string {
+  const catalog = targetLabel(stretch.measure, stretch.sides, stretch.target);
+  return `No catálogo: ${catalog}. A mudança vale só para esta rotina.`;
+}
+
 export function routineItems(routine: Routine): RoutineItem[] {
   return routine.steps.map((step) => ({
     code: step.stretch.code,
-    goal: step.customTarget ? { measure: step.measure, target: step.target } : null,
+    goal: step.customTarget
+      ? { measure: step.measure, sides: step.sides, target: step.target }
+      : null,
   }));
 }
 
 export function routineImageUrls(routines: readonly Routine[]): string[] {
-  const urls = routines.flatMap((routine) => routine.steps.map((step) => step.stretch.imageUrl));
+  const urls = routines.flatMap((routine) => [
+    routine.coverUrl,
+    ...routine.steps.map((step) => step.stretch.imageUrl),
+  ]);
   return [...new Set(urls.filter((url): url is string => url !== null))];
 }

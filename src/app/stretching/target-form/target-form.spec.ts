@@ -11,6 +11,7 @@ const POMBO: Stretch = {
   sides: 'each',
   target: 30,
   customized: false,
+  customPhoto: false,
   imageUrl: null,
 };
 
@@ -35,17 +36,29 @@ describe('TargetForm', () => {
   }
 
   it('should switch to repetitions and send the measure with the target', async () => {
-    const form = await render({ stretch: POMBO, measure: 'time', target: 30, customTarget: false });
+    const form = await render({
+      stretch: POMBO,
+      measure: 'time',
+      sides: 'each',
+      target: 30,
+      customTarget: false,
+    });
 
     await form.choose('Repetições');
     expect(form.value()).toBe('10 repetições cada lado');
 
     form.submit();
-    expect(form.saved).toEqual([{ measure: 'reps', target: 10 }]);
+    expect(form.saved).toEqual([{ measure: 'reps', sides: 'each', target: 10 }]);
   });
 
   it('should go back to the catalog target when its measure is chosen again', async () => {
-    const form = await render({ stretch: POMBO, measure: 'reps', target: 8, customTarget: true });
+    const form = await render({
+      stretch: POMBO,
+      measure: 'reps',
+      sides: 'each',
+      target: 8,
+      customTarget: true,
+    });
 
     expect(form.value()).toBe('8 repetições cada lado');
     await form.choose('Tempo');
@@ -53,5 +66,21 @@ describe('TargetForm', () => {
 
     form.submit();
     expect(form.saved).toEqual([null]);
+  });
+
+  it('should make the stretch two-sided only in this routine', async () => {
+    const form = await render({
+      stretch: POMBO,
+      measure: 'time',
+      sides: 'each',
+      target: 30,
+      customTarget: false,
+    });
+
+    await form.choose('Completo');
+    expect(form.value()).toBe('30 s');
+
+    form.submit();
+    expect(form.saved).toEqual([{ measure: 'time', sides: 'both', target: 30 }]);
   });
 });

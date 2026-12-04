@@ -1,31 +1,11 @@
 <form class="form" (submit)="save($event)">
-  <app-segmented-selector
-    label="Medida nesta rotina"
-    labelVisible
-    [options]="measureOptions"
-    [value]="measure()"
-    (valueChange)="measure.set($event)"
+  <app-goal-fields
+    scope=" nesta rotina"
+    [(measure)]="measure"
+    [(sides)]="sides"
+    [(target)]="target"
+    [hint]="hint()"
   />
-
-  <div class="field">
-    <span class="field-label" [id]="labelId">Meta nesta rotina</span>
-    <div class="stepper" role="group" [attr.aria-labelledby]="labelId">
-      <button
-        type="button"
-        class="stepper-button"
-        aria-label="Diminuir meta"
-        [disabled]="target() <= 1"
-        (click)="change(-1)"
-      >
-        <svg lucideMinus aria-hidden="true"></svg>
-      </button>
-      <span class="stepper-value" aria-live="polite">{{ text() }}</span>
-      <button type="button" class="stepper-button" aria-label="Aumentar meta" (click)="change(1)">
-        <svg lucidePlus aria-hidden="true"></svg>
-      </button>
-    </div>
-    <p class="field-hint">No catálogo: {{ catalogText() }}. A mudança vale só para esta rotina.</p>
-  </div>
 
   @if (failed()) {
     <p class="form-error" role="alert">Não foi possível salvar. Tente novamente.</p>
