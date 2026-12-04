@@ -42,12 +42,14 @@ describe('statusBarColor', () => {
     TestBed.tick();
 
     expect(root.style.getPropertyValue('--color-status-bar')).toBe('rgb(1, 2, 3)');
+    expect(root.hasAttribute('data-status-bar-tinted')).toBe(true);
     expect(meta.content).not.toBe('');
 
     color.set(null);
     TestBed.tick();
 
     expect(root.style.getPropertyValue('--color-status-bar')).toBe('');
+    expect(root.hasAttribute('data-status-bar-tinted')).toBe(false);
     expect(meta.content).toBe('#18151f');
 
     color.set('rgb(1, 2, 3)');

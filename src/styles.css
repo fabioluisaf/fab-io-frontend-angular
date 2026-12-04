@@ -213,6 +213,10 @@ html {
   pointer-events: none;
 }
 
+[data-status-bar-tinted] .status-bar-band {
+  block-size: max(var(--safe-area-top), 1px);
+}
+
 .timeline-scroll {
   overflow-anchor: none;
   scrollbar-width: none;
