@@ -19,6 +19,7 @@ export interface FormSubmission {
   readonly saving: Signal<boolean>;
   readonly failed: Signal<boolean>;
   start(event: Event): void;
+  fail(): void;
   focusFirstError(): void;
   send<T>(request: Observable<T>, onSuccess: (result: T) => void): void;
 }
@@ -27,7 +28,13 @@ export function hasErrors(errors: object): boolean {
   return Object.values(errors).some(Boolean);
 }
 
-export function formSubmission(): FormSubmission {
+export interface FormSubmissionOptions {
+  readonly releaseOnSuccess?: boolean;
+}
+
+export function formSubmission({
+  releaseOnSuccess = false,
+}: FormSubmissionOptions = {}): FormSubmission {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   const destroyRef = inject(DestroyRef);
   const injector = inject(Injector);
@@ -43,6 +50,9 @@ export function formSubmission(): FormSubmission {
       event.preventDefault();
       submitted.set(true);
     },
+    fail() {
+      failed.set(true);
+    },
     focusFirstError() {
       afterNextRender(() => host.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), {
         injector,
@@ -52,7 +62,12 @@ export function formSubmission(): FormSubmission {
       saving.set(true);
       failed.set(false);
       request.pipe(takeUntilDestroyed(destroyRef)).subscribe({
-        next: onSuccess,
+        next: (result) => {
+          onSuccess(result);
+          if (releaseOnSuccess) {
+            saving.set(false);
+          }
+        },
         error: () => {
           saving.set(false);
           failed.set(true);

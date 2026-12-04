@@ -13,6 +13,11 @@ class Host {
   readonly submission = formSubmission();
 }
 
+@Component({ template: '' })
+class ReleasingHost {
+  readonly submission = formSubmission({ releaseOnSuccess: true });
+}
+
 describe('formSubmission', () => {
   let fixture: ComponentFixture<Host>;
 
@@ -54,6 +59,36 @@ describe('formSubmission', () => {
 
     second.next('ok');
     expect(saved).toHaveBeenCalledExactlyOnceWith('ok');
+  });
+
+  it('should keep saving after success, while the form closes', () => {
+    const { submission } = fixture.componentInstance;
+    const request = new Subject<void>();
+
+    submission.send(request, () => undefined);
+    request.next();
+
+    expect(submission.saving()).toBe(true);
+  });
+
+  it('should release saving after success when the form stays open', () => {
+    const { submission } = TestBed.createComponent(ReleasingHost).componentInstance;
+    const request = new Subject<void>();
+    let savingWhenDone: boolean | null = null;
+
+    submission.send(request, () => (savingWhenDone = submission.saving()));
+    request.next();
+
+    expect(savingWhenDone).toBe(true);
+    expect(submission.saving()).toBe(false);
+  });
+
+  it('should report a failure found before sending', () => {
+    const { submission } = fixture.componentInstance;
+
+    submission.fail();
+
+    expect(submission.failed()).toBe(true);
   });
 
   it('should ignore the answer after the form is gone', () => {
