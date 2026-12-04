@@ -11,13 +11,12 @@ describe('ExpensesShell', () => {
     });
   });
 
-  it('should lead back to the apps and keep the control bar around the sections', () => {
+  it('should keep the control bar around the sections', () => {
     const fixture = TestBed.createComponent(ExpensesShell);
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelector('a.apps-link')?.getAttribute('href')).toBe('/');
     expect(element.querySelector('router-outlet')).not.toBeNull();
     expect(element.querySelector('app-control-bar')).not.toBeNull();
   });

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   LucideAArrowDown,
   LucideAArrowUp,
@@ -21,6 +22,7 @@ import {
   LucideDownload,
   LucideInfo,
   LucideLandmark,
+  LucideLayoutGrid,
   LucideMoon,
   LucidePalette,
   LucidePlus,
@@ -121,6 +123,7 @@ function titleOf(screen: Screen | undefined): string {
     LucideDownload,
     LucideInfo,
     LucideLandmark,
+    LucideLayoutGrid,
     LucideMoon,
     LucidePalette,
     LucidePlus,
@@ -131,6 +134,7 @@ function titleOf(screen: Screen | undefined): string {
     LucideWalletCards,
     PaymentMethodForm,
     PaymentMethodsWallet,
+    RouterLink,
     SegmentedSelector,
     SharingSection,
   ],
@@ -163,6 +167,14 @@ export class SettingsSheet {
   protected readonly backupState = signal<'idle' | 'loading' | 'failed'>('idle');
 
   readonly app = input<SettingsApp>('expenses');
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.openState()) {
+        this.controlBar.show();
+      }
+    });
+  }
   readonly apiVersion = input<string | null>(null);
 
   protected readonly menu = computed(() => MENUS[this.app()]);

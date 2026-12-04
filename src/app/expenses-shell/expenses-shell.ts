@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { LucideChevronLeft } from '@lucide/angular';
+import { RouterOutlet } from '@angular/router';
 import { ControlBar } from '../control-bar/control-bar';
 import { AccountService } from '../core/account';
 import { Connectivity } from '../core/connectivity';
@@ -10,7 +9,7 @@ import { SettingsSheet } from '../settings/settings-sheet/settings-sheet';
 
 @Component({
   selector: 'app-expenses-shell',
-  imports: [RouterLink, RouterOutlet, LucideChevronLeft, ControlBar, CreationSheet, SettingsSheet],
+  imports: [RouterOutlet, ControlBar, CreationSheet, SettingsSheet],
   templateUrl: './expenses-shell.html',
   styleUrl: './expenses-shell.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

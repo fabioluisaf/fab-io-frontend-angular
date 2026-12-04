@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -89,6 +90,11 @@ export class CreationSheet {
   ];
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.openState()) {
+        this.controlBar.show();
+      }
+    });
     effect(() => {
       const request = this.editRequests.request();
       if (request) {
@@ -171,7 +177,6 @@ export class CreationSheet {
   private show(): void {
     this.openState.set(true);
     this.sheet().open();
-    this.sheet().expand();
     this.controlBar.hide();
   }
 }

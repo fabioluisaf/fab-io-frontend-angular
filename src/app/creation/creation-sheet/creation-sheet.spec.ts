@@ -80,7 +80,7 @@ describe('CreationSheet', () => {
     expect(element.querySelector<HTMLInputElement>('.tabs input:checked')?.value).toBe('expense');
     expect(visiblePanel(element)).toBe('Novo gasto');
     expect(element.querySelector('app-expense-form')).not.toBeNull();
-    expect(element.querySelector('dialog')?.classList).toContain('expanded');
+    expect(element.querySelector('dialog')?.classList).not.toContain('expanded');
     expect(TestBed.inject(ControlBarState).hidden()).toBe(true);
   });
 

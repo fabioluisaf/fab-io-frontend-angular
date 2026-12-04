@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Observable, of, Subject } from 'rxjs';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { AccountService } from '../../core/account';
@@ -29,6 +30,7 @@ describe('SettingsSheet', () => {
   async function render(download: () => Observable<Blob> = () => of(new Blob())) {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: BackupApi, useValue: { download } },
         {
           provide: AccountService,
@@ -111,6 +113,7 @@ describe('SettingsSheet', () => {
     const { fixture, element, click, visible, title, enter } = await render();
     expect(title()).toBe('Configurações');
     expect([...element.querySelectorAll('.menu-label')].map((label) => label.textContent)).toEqual([
+      'Voltar ao Fab.io',
       'Conta',
       'Compartilhamento',
       'Métodos de pagamento',
@@ -205,9 +208,18 @@ describe('SettingsSheet', () => {
     await fixture.whenStable();
 
     expect([...element.querySelectorAll('.menu-label')].map((label) => label.textContent)).toEqual([
+      'Voltar ao Fab.io',
       'Aparência',
       'Sobre',
     ]);
+  });
+
+  it('should lead back to the apps from the top of the menu', async () => {
+    const { element } = await render();
+
+    const first = element.querySelector('.slide-view .menu .menu-item');
+    expect(first?.textContent).toContain('Voltar ao Fab.io');
+    expect(first?.getAttribute('href')).toBe('/');
   });
 
   it('should show the web version and the API version once known', async () => {
@@ -263,5 +275,15 @@ describe('SettingsSheet', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(
       'Não foi possível gerar o backup',
     );
+  });
+
+  it('should give the control bar back when it leaves the screen still open', async () => {
+    const { fixture } = await render();
+    const controlBar = TestBed.inject(ControlBarState);
+    expect(controlBar.hidden()).toBe(true);
+
+    fixture.destroy();
+
+    expect(controlBar.hidden()).toBe(false);
   });
 });

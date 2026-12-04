@@ -1,6 +1,15 @@
 <app-bottom-sheet [label]="label()" [closeGuard]="closeGuard" (closed)="onClosed()">
   <div class="slide-view" [class]="entrance()" [hidden]="screens().length > 0">
     <h2 class="title">{{ rootTitle }}</h2>
+    <ul class="menu" role="list">
+      <li>
+        <a class="menu-item" routerLink="/">
+          <svg lucideLayoutGrid aria-hidden="true"></svg>
+          <span class="menu-label">Voltar ao Fab.io</span>
+          <svg lucideChevronRight aria-hidden="true"></svg>
+        </a>
+      </li>
+    </ul>
     @for (group of menu(); track $index) {
       <ul class="menu" role="list">
         @for (item of group; track item) {

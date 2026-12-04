@@ -38,6 +38,11 @@ svg {
   cursor: pointer;
 }
 
+a.menu-item {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .menu-label {
   flex: 1;
   font-weight: 600;
