@@ -15,11 +15,10 @@ import { formSubmission } from '../../shared/form-submission';
 import { squareImage } from '../../shared/square-image';
 import { CoverPicker } from '../cover-picker/cover-picker';
 import { RoutineCover } from '../routine-cover/routine-cover';
-import { Routine, routineItems } from '../stretch';
+import { NAME_MAX, Routine, routineItems } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
 
-const NAME_MAX = 100;
 const COVER_SIZE = 800;
 
 type CoverDraft =

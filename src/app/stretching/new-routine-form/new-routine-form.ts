@@ -8,11 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { formSubmission } from '../../shared/form-submission';
-import { Routine, RoutineItem } from '../stretch';
+import { NAME_MAX, Routine, RoutineItem } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
-
-const NAME_MAX = 100;
 
 @Component({
   selector: 'app-new-routine-form',

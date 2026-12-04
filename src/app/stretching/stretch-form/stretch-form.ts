@@ -15,18 +15,17 @@ import { uniqueId } from '../../shared/unique-id';
 import {
   Measure,
   MEASURE_OPTIONS,
+  DESCRIPTION_MAX,
+  NAME_MAX,
   Sides,
+  SIDES_OPTIONS,
   stepTarget,
   Stretch,
   targetFor,
-  SIDES_OPTIONS,
   targetLabel,
   targetStep,
 } from '../stretch';
 import { StretchingApi } from '../stretching-api';
-
-const NAME_MAX = 100;
-const DESCRIPTION_MAX = 1000;
 
 @Component({
   selector: 'app-stretch-form',

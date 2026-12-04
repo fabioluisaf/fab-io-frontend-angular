@@ -12,11 +12,9 @@ import {
 } from '@angular/core';
 import { LucideCheck, LucideX } from '@lucide/angular';
 import { formSubmission } from '../../shared/form-submission';
-import { Routine, routineItems } from '../stretch';
+import { NAME_MAX, Routine, routineItems } from '../stretch';
 import { StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
-
-const NAME_MAX = 100;
 
 @Component({
   selector: 'app-routine-rename',

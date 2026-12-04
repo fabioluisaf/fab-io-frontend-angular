@@ -55,6 +55,8 @@ export interface RoutineChanges {
 }
 
 export const MAX_TARGET = 3600;
+export const NAME_MAX = 100;
+export const DESCRIPTION_MAX = 1000;
 
 export const MEASURE_OPTIONS: readonly SelectorOption<Measure>[] = [
   { value: 'time', label: 'Tempo' },

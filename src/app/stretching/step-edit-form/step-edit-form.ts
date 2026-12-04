@@ -17,6 +17,8 @@ import { GoalFields } from '../goal-fields/goal-fields';
 import {
   Goal,
   Measure,
+  DESCRIPTION_MAX,
+  NAME_MAX,
   Routine,
   routineGoal,
   routineHint,
@@ -27,8 +29,6 @@ import {
 import { stretchImageUrl, StretchingApi } from '../stretching-api';
 import { StretchingStore } from '../stretching-store';
 
-const NAME_MAX = 100;
-const DESCRIPTION_MAX = 1000;
 const PHOTO_WIDTH = 1200;
 const PHOTO_RATIO = 4 / 3;
 
