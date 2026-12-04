@@ -1,7 +1,7 @@
 <nav class="control-bar" aria-label="Controles" appSlidingIndicator>
   <a
     class="control"
-    routerLink="/alongamentos/rotinas"
+    [routerLink]="tabs.link('routines')"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
     aria-label="Rotinas"
@@ -10,7 +10,7 @@
   </a>
   <a
     class="control"
-    routerLink="/alongamentos/catalogo"
+    [routerLink]="tabs.link('catalog')"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
     aria-label="Catálogo"

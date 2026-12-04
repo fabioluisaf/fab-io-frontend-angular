@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideLibraryBig, LucideListChecks, LucideSettings } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { SlidingIndicator } from '../../shared/sliding-indicator';
+import { StretchingTabs } from '../stretching-tabs';
 
 @Component({
   selector: 'app-stretching-control-bar',
@@ -24,6 +25,7 @@ import { SlidingIndicator } from '../../shared/sliding-indicator';
 })
 export class StretchingControlBar {
   protected readonly state = inject(ControlBarState);
+  protected readonly tabs = inject(StretchingTabs);
 
   readonly settingsOpen = input(false);
   readonly settingsRequested = output<void>();
