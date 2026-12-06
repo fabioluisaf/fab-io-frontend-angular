@@ -47,4 +47,27 @@ describe('InstallmentCount', () => {
       '12',
     );
   });
+  it('should move one installment per mouse wheel notch', () => {
+    const { plan, wheel } = render();
+
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, cancelable: true }));
+    expect(plan.count()).toBe(2);
+
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, cancelable: true }));
+    expect(plan.count()).toBe(3);
+
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, cancelable: true }));
+    expect(plan.count()).toBe(2);
+  });
+
+  it('should add up small trackpad deltas before moving one installment', () => {
+    const { plan, wheel } = render();
+
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: 15, cancelable: true }));
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: 15, cancelable: true }));
+    expect(plan.count()).toBe(1);
+
+    wheel.dispatchEvent(new WheelEvent('wheel', { deltaY: 15, cancelable: true }));
+    expect(plan.count()).toBe(2);
+  });
 });

@@ -3,6 +3,9 @@
   <div
     #wheel
     class="wheel"
+    appDragScroll
+    dragScrollAxis="y"
+    (dragScrollEnd)="onDragEnd()"
     role="spinbutton"
     tabindex="0"
     aria-label="Número de parcelas"
@@ -11,6 +14,7 @@
     [attr.aria-valuenow]="plan().count()"
     [attr.aria-valuetext]="plan().count() === 1 ? '1 vez' : plan().count() + ' vezes'"
     (scroll)="onScroll()"
+    (wheel)="onWheel($event)"
     (keydown)="onKeydown($event)"
   >
     @for (option of options(); track option) {

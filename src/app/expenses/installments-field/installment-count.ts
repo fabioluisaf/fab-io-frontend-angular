@@ -7,14 +7,17 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { DragScroll } from '../../shared/drag-scroll';
 import { InstallmentPlan } from './installment-plan';
 
 const LISTED_INSTALLMENTS = 48;
+const WHEEL_STEP = 40;
 
 @Component({
   selector: 'app-installment-count',
   templateUrl: './installment-count.html',
   styleUrl: './installment-count.css',
+  imports: [DragScroll],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InstallmentCount {
@@ -28,6 +31,7 @@ export class InstallmentCount {
   });
   protected readonly last = computed(() => this.options().length);
   private chosenByWheel: number | null = null;
+  private wheelDistance = 0;
 
   constructor() {
     afterRenderEffect(() => {
@@ -42,11 +46,31 @@ export class InstallmentCount {
 
   protected onScroll(): void {
     const wheel = this.wheel().nativeElement;
-    const count = Math.min(this.last(), Math.max(1, this.indexAt(wheel) + 1));
+    const count = this.limited(this.indexAt(wheel) + 1);
     this.chosenByWheel = count;
     if (count !== this.plan().count()) {
       this.plan().setCount(count);
     }
+  }
+
+  protected onWheel(event: WheelEvent): void {
+    event.preventDefault();
+    const wheel = this.wheel().nativeElement;
+    const delta = this.wheelPixels(event, wheel);
+    if (Math.sign(delta) !== Math.sign(this.wheelDistance)) {
+      this.wheelDistance = 0;
+    }
+    this.wheelDistance += delta;
+    if (Math.abs(this.wheelDistance) < WHEEL_STEP) {
+      return;
+    }
+    const step = Math.sign(this.wheelDistance);
+    this.wheelDistance = 0;
+    this.choose(this.limited(this.plan().count() + step), false);
+  }
+
+  protected onDragEnd(): void {
+    this.choose(this.limited(this.indexAt(this.wheel().nativeElement) + 1));
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -63,15 +87,17 @@ export class InstallmentCount {
       return;
     }
     event.preventDefault();
-    this.choose(Math.min(this.last(), Math.max(1, this.plan().count() + step)));
+    this.choose(this.limited(this.plan().count() + step));
   }
 
-  protected choose(count: number): void {
+  protected choose(count: number, animated = true): void {
     this.chosenByWheel = count;
     this.plan().setCount(count);
     const wheel = this.wheel().nativeElement;
     const top = (count - 1) * this.itemHeight(wheel);
-    const smooth = !wheel.ownerDocument.defaultView?.matchMedia?.(
+    const smooth =
+      animated &&
+      !wheel.ownerDocument.defaultView?.matchMedia?.(
       '(prefers-reduced-motion: reduce)',
     ).matches;
     if (typeof wheel.scrollTo === 'function') {
@@ -79,6 +105,20 @@ export class InstallmentCount {
     } else {
       wheel.scrollTop = top;
     }
+  }
+
+  private limited(count: number): number {
+    return Math.min(this.last(), Math.max(1, count));
+  }
+
+  private wheelPixels(event: WheelEvent, wheel: HTMLElement): number {
+    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+      return event.deltaY * this.itemHeight(wheel);
+    }
+    if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+      return event.deltaY * wheel.clientHeight;
+    }
+    return event.deltaY;
   }
 
   private indexAt(wheel: HTMLElement): number {

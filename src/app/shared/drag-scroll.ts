@@ -1,4 +1,13 @@
-import { DestroyRef, Directive, DOCUMENT, ElementRef, inject, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 const DRAG_THRESHOLD = 4;
 
@@ -12,10 +21,13 @@ const DRAG_THRESHOLD = 4;
   },
 })
 export class DragScroll {
+  readonly dragScrollAxis = input<'x' | 'y'>('x');
+  readonly dragScrollEnd = output<void>();
+
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly document = inject(DOCUMENT);
   private pointerId: number | null = null;
-  private startX = 0;
+  private startPosition = 0;
   private startScroll = 0;
   private suppressClick = false;
   protected readonly dragging = signal(false);
@@ -42,8 +54,8 @@ export class DragScroll {
       return;
     }
     this.pointerId = event.pointerId;
-    this.startX = event.clientX;
-    this.startScroll = this.element.scrollLeft;
+    this.startPosition = this.position(event);
+    this.startScroll = this.scroll();
     this.document.addEventListener('pointermove', this.onMove);
     this.document.addEventListener('pointerup', this.onEnd);
     this.document.addEventListener('pointercancel', this.onEnd);
@@ -53,7 +65,7 @@ export class DragScroll {
     if (event.pointerId !== this.pointerId) {
       return;
     }
-    const distance = event.clientX - this.startX;
+    const distance = this.position(event) - this.startPosition;
     if (!this.dragging()) {
       if (Math.abs(distance) < DRAG_THRESHOLD) {
         return;
@@ -62,7 +74,7 @@ export class DragScroll {
       this.element.setPointerCapture?.(event.pointerId);
     }
     event.preventDefault();
-    this.element.scrollLeft = this.startScroll - distance;
+    this.scrollTo(this.startScroll - distance);
   }
 
   private end(event: PointerEvent): void {
@@ -78,6 +90,27 @@ export class DragScroll {
       this.dragging.set(false);
       this.suppressClick = true;
       setTimeout(() => (this.suppressClick = false));
+      this.dragScrollEnd.emit();
+    }
+  }
+
+  private vertical(): boolean {
+    return this.dragScrollAxis() === 'y';
+  }
+
+  private position(event: PointerEvent): number {
+    return this.vertical() ? event.clientY : event.clientX;
+  }
+
+  private scroll(): number {
+    return this.vertical() ? this.element.scrollTop : this.element.scrollLeft;
+  }
+
+  private scrollTo(value: number): void {
+    if (this.vertical()) {
+      this.element.scrollTop = value;
+    } else {
+      this.element.scrollLeft = value;
     }
   }
 

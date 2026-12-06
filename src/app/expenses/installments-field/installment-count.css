@@ -43,6 +43,11 @@
   cursor: ns-resize;
 }
 
+.wheel.dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
 .wheel::-webkit-scrollbar {
   display: none;
 }
