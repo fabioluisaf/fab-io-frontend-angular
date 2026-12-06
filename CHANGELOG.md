@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.20.1
+- Correção: no número de parcelas, a rodinha do mouse anda uma parcela por vez (antes pulava de 2 em 2) e dá para arrastar o rolo com o mouse.
+- Correção: no app instalado do iPhone, com o teclado aberto num card flutuante, não aparece mais o conteúdo de trás entre o card e a barra do teclado.
+- O botão de salvar ao criar ou editar ficou um pouco maior.
+
 ## 2.20.0
 - Rotina dos alongamentos: o topo não tem mais o degradê na cor da rotina e fica no fundo do app, igual à barra de status do iPhone, que o Safari e o app instalado deixam escura. A barra compacta que aparece ao rolar também.
 - Correção: no "Editar lista" da rotina, arrastar um item perto da borda volta a rolar a lista sozinho.
