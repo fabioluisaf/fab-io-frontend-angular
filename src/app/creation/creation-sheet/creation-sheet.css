@@ -9,7 +9,7 @@
 }
 
 .tabs.with-save {
-  padding-inline-end: calc(1.25rem + 2.75rem + 0.5rem);
+  padding-inline-end: calc(1.25rem + var(--save-size) + 0.5rem);
 }
 
 .edit-title {
@@ -17,23 +17,24 @@
   align-items: center;
   min-block-size: 2.75rem;
   margin: 0.25rem 0 1rem;
-  padding-inline-end: calc(2.75rem + 0.5rem);
+  padding-inline-end: calc(var(--save-size) + 0.5rem);
   font-size: calc(1.25rem * var(--font-scale));
 }
 
 app-bottom-sheet {
-  --sheet-actions-top: calc(3.125rem - 1px);
+  --save-size: 3.25rem;
+  --sheet-actions-top: calc(4.5rem - var(--save-size) / 2 - 1px);
 }
 
 app-bottom-sheet.editing {
-  --sheet-actions-top: 2.25rem;
+  --sheet-actions-top: calc(3.625rem - var(--save-size) / 2);
 }
 
 .save-button {
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: var(--save-size);
+  block-size: var(--save-size);
   padding: 0;
   border: 0;
   border-radius: 9999px;
@@ -46,8 +47,8 @@ app-bottom-sheet.editing {
 }
 
 .save-button svg {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
   stroke-width: 2.5;
 }
 
@@ -61,8 +62,8 @@ app-bottom-sheet.editing {
 }
 
 .spinner {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 9999px;
