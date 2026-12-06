@@ -37,6 +37,16 @@
     display var(--sheet-duration) allow-discrete;
 }
 
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 100% -1px auto;
+  block-size: 100lvh;
+  border-inline: 1px solid var(--sheet-border);
+  background-color: var(--sheet-background);
+  pointer-events: none;
+}
+
 .sheet[open] {
   display: flex;
   flex-direction: column;
