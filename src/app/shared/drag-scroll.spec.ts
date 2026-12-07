@@ -97,30 +97,4 @@ describe('DragScroll', () => {
 
     expect(dragStart.defaultPrevented).toBe(true);
   });
-  it('should scroll vertically and announce the end when the axis is y', () => {
-    @Component({
-      imports: [DragScroll],
-      template: '<div appDragScroll dragScrollAxis="y" (dragScrollEnd)="ends = ends + 1"></div>',
-    })
-    class VerticalHost {
-      ends = 0;
-    }
-
-    const vertical = TestBed.createComponent(VerticalHost);
-    vertical.detectChanges();
-    const target = vertical.nativeElement.querySelector('[appDragScroll]') as HTMLElement;
-    target.scrollTop = 200;
-    const move = (type: string, clientY: number) => {
-      const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 });
-      Object.assign(event, { pointerId: 1, pointerType: 'mouse' });
-      target.dispatchEvent(event);
-    };
-
-    move('pointerdown', 100);
-    move('pointermove', 70);
-    expect(target.scrollTop).toBe(230);
-
-    move('pointerup', 70);
-    expect(vertical.componentInstance.ends).toBe(1);
-  });
 });

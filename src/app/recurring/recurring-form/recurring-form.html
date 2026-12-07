@@ -22,15 +22,16 @@
     [error]="errorFor('amount')"
     (centsChange)="plan.changeTotal($event)"
   >
-    @if (onceOnCredit()) {
-      <app-installment-count amountSuffix [plan]="plan" />
-    }
     @if (plan.adjusted()) {
       parcelas com valores ajustados
     } @else if (plan.count() > 1) {
       parcelas de {{ plan.installmentAmount() | currency }}
     }
   </app-amount-field>
+
+  @if (onceOnCredit()) {
+    <app-installment-count [plan]="plan" />
+  }
 
   <app-schedule-fields
     [allowOnce]="!editing()"

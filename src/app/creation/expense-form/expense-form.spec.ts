@@ -71,16 +71,25 @@ describe('ExpenseForm', () => {
 
   function chooseInstallments(count: number): void {
     element
-      .querySelectorAll<HTMLElement>('[aria-label="Número de parcelas"] .wheel-item')
-      [count - 1].click();
+      .querySelector<HTMLInputElement>('app-installment-count input[value="installments"]')!
+      .click();
+    fixture.detectChanges();
+    [...element.querySelectorAll<HTMLButtonElement>('app-installment-count .chip')]
+      .find((chip) => chip.textContent?.trim() === `${count}x`)!
+      .click();
     fixture.detectChanges();
   }
 
   function installmentCount(): string | undefined {
-    return (
-      element.querySelector('[aria-label="Número de parcelas"]')?.getAttribute('aria-valuenow') ??
-      undefined
-    );
+    const picker = element.querySelector('app-installment-count');
+    if (!picker) {
+      return undefined;
+    }
+    const pressed = picker.querySelector('.chip[aria-pressed="true"]')?.textContent?.trim();
+    if (pressed && pressed !== 'Outro') {
+      return pressed.replace('x', '');
+    }
+    return picker.querySelector<HTMLInputElement>('.other-input')?.value ?? '1';
   }
 
   function submit(): void {

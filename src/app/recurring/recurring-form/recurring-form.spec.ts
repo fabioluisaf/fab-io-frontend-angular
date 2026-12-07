@@ -145,8 +145,12 @@ describe('RecurringForm', () => {
 
   async function chooseInstallments(count: number): Promise<void> {
     element
-      .querySelectorAll<HTMLElement>('[aria-label="Número de parcelas"] .wheel-item')
-      [count - 1].click();
+      .querySelector<HTMLInputElement>('app-installment-count input[value="installments"]')!
+      .click();
+    await fixture.whenStable();
+    [...element.querySelectorAll<HTMLButtonElement>('app-installment-count .chip')]
+      .find((chip) => chip.textContent?.trim() === `${count}x`)!
+      .click();
     await fixture.whenStable();
   }
 

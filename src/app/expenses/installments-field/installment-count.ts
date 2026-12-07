@@ -1,132 +1,68 @@
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { LucideMinus, LucidePlus } from '@lucide/angular';
 import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  input,
-  viewChild,
-} from '@angular/core';
-import { DragScroll } from '../../shared/drag-scroll';
+  SegmentedSelector,
+  SelectorOption,
+} from '../../shared/segmented-selector/segmented-selector';
 import { InstallmentPlan } from './installment-plan';
 
-const LISTED_INSTALLMENTS = 48;
-const WHEEL_STEP = 40;
+type Payment = 'single' | 'installments';
+
+const COMMON_COUNTS = [2, 3, 4, 5, 6, 10, 12];
+const FIRST_INSTALLMENTS = 2;
 
 @Component({
   selector: 'app-installment-count',
+  imports: [LucideMinus, LucidePlus, SegmentedSelector],
   templateUrl: './installment-count.html',
   styleUrl: './installment-count.css',
-  imports: [DragScroll],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InstallmentCount {
   readonly plan = input.required<InstallmentPlan>();
 
-  private readonly wheel = viewChild.required<ElementRef<HTMLElement>>('wheel');
+  protected readonly counts = COMMON_COUNTS;
+  protected readonly minimum = FIRST_INSTALLMENTS;
+  protected readonly paymentOptions: SelectorOption<Payment>[] = [
+    { value: 'single', label: 'À vista' },
+    { value: 'installments', label: 'Parcelado' },
+  ];
+  protected readonly payment = computed<Payment>(() =>
+    this.plan().count() > 1 ? 'installments' : 'single',
+  );
+  private readonly otherChosen = signal(false);
+  protected readonly other = computed(
+    () => this.otherChosen() || !COMMON_COUNTS.includes(this.plan().count()),
+  );
 
-  protected readonly options = computed(() => {
-    const last = Math.max(LISTED_INSTALLMENTS, this.plan().count());
-    return Array.from({ length: last }, (_, index) => index + 1);
-  });
-  protected readonly last = computed(() => this.options().length);
-  private chosenByWheel: number | null = null;
-  private wheelDistance = 0;
-
-  constructor() {
-    afterRenderEffect(() => {
-      const count = this.plan().count();
-      this.options();
-      const wheel = this.wheel().nativeElement;
-      if (count !== this.chosenByWheel && this.indexAt(wheel) !== count - 1) {
-        wheel.scrollTop = (count - 1) * this.itemHeight(wheel);
-      }
-    });
+  protected choosePayment(payment: Payment): void {
+    this.otherChosen.set(false);
+    this.plan().setCount(payment === 'single' ? 1 : FIRST_INSTALLMENTS);
   }
 
-  protected onScroll(): void {
-    const wheel = this.wheel().nativeElement;
-    const count = this.limited(this.indexAt(wheel) + 1);
-    this.chosenByWheel = count;
-    if (count !== this.plan().count()) {
-      this.plan().setCount(count);
-    }
-  }
-
-  protected onWheel(event: WheelEvent): void {
-    event.preventDefault();
-    const wheel = this.wheel().nativeElement;
-    const delta = this.wheelPixels(event, wheel);
-    if (Math.sign(delta) !== Math.sign(this.wheelDistance)) {
-      this.wheelDistance = 0;
-    }
-    this.wheelDistance += delta;
-    if (Math.abs(this.wheelDistance) < WHEEL_STEP) {
-      return;
-    }
-    const step = Math.sign(this.wheelDistance);
-    this.wheelDistance = 0;
-    this.choose(this.limited(this.plan().count() + step), false);
-  }
-
-  protected onDragEnd(): void {
-    this.choose(this.limited(this.indexAt(this.wheel().nativeElement) + 1));
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    const steps: Record<string, number> = {
-      ArrowDown: 1,
-      ArrowUp: -1,
-      PageDown: 5,
-      PageUp: -5,
-      Home: -this.last(),
-      End: this.last(),
-    };
-    const step = steps[event.key];
-    if (step === undefined) {
-      return;
-    }
-    event.preventDefault();
-    this.choose(this.limited(this.plan().count() + step));
-  }
-
-  protected choose(count: number, animated = true): void {
-    this.chosenByWheel = count;
+  protected chooseCount(count: number): void {
+    this.otherChosen.set(false);
     this.plan().setCount(count);
-    const wheel = this.wheel().nativeElement;
-    const top = (count - 1) * this.itemHeight(wheel);
-    const smooth =
-      animated &&
-      !wheel.ownerDocument.defaultView?.matchMedia?.(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    if (typeof wheel.scrollTo === 'function') {
-      wheel.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
-    } else {
-      wheel.scrollTop = top;
+  }
+
+  protected chooseOther(): void {
+    this.otherChosen.set(true);
+  }
+
+  protected step(delta: number): void {
+    this.plan().setCount(Math.max(FIRST_INSTALLMENTS, this.plan().count() + delta));
+  }
+
+  protected type(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const digits = field.value.replace(/\D/g, '');
+    field.value = digits;
+    if (digits !== '') {
+      this.plan().setCount(Math.max(FIRST_INSTALLMENTS, Number(digits)));
     }
   }
 
-  private limited(count: number): number {
-    return Math.min(this.last(), Math.max(1, count));
-  }
-
-  private wheelPixels(event: WheelEvent, wheel: HTMLElement): number {
-    if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) {
-      return event.deltaY * this.itemHeight(wheel);
-    }
-    if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
-      return event.deltaY * wheel.clientHeight;
-    }
-    return event.deltaY;
-  }
-
-  private indexAt(wheel: HTMLElement): number {
-    const height = this.itemHeight(wheel);
-    return height > 0 ? Math.round(wheel.scrollTop / height) : this.plan().count() - 1;
-  }
-
-  private itemHeight(wheel: HTMLElement): number {
-    return wheel.querySelector<HTMLElement>('.wheel-item')?.offsetHeight ?? 0;
+  protected settle(event: Event): void {
+    (event.target as HTMLInputElement).value = String(this.plan().count());
   }
 }
