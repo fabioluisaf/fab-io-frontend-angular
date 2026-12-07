@@ -1,0 +1,96 @@
+<app-bottom-sheet label="Filtros" (closed)="onClosed()">
+  <h2 class="title">Filtros</h2>
+
+  <section class="section" [attr.aria-labelledby]="id + '-metodos'">
+    <h3 class="section-title" [id]="id + '-metodos'">Métodos de pagamento</h3>
+    <label class="search">
+      <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
+      <span class="visually-hidden">Buscar método de pagamento</span>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Buscar método"
+        autocomplete="off"
+        [value]="methodQuery()"
+        (input)="methodQuery.set(textValue($event))"
+      />
+    </label>
+    @if (methods.hasValue()) {
+      @if (visibleMethods().length > 0) {
+        <div
+          class="options"
+          role="group"
+          [attr.aria-labelledby]="id + '-metodos'"
+          appHorizontalWheelScroll
+          appDragScroll
+        >
+          @for (method of visibleMethods(); track method.id) {
+            @let filter = methodFilter(method);
+            <button
+              type="button"
+              class="chip method"
+              [attr.aria-pressed]="isActive(filter)"
+              (click)="toggle(filter)"
+            >
+              @if (method.institution.iconUrl; as iconUrl) {
+                <img class="method-icon" [ngSrc]="iconUrl" width="18" height="18" alt="" />
+              }
+              {{ method.name }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="status">Nenhum método encontrado.</p>
+      }
+    } @else if (methods.error()) {
+      <p class="status">Não foi possível carregar os métodos.</p>
+    } @else {
+      <p class="status">Carregando…</p>
+    }
+  </section>
+
+  <section class="section" [attr.aria-labelledby]="id + '-categorias'">
+    <h3 class="section-title" [id]="id + '-categorias'">Categorias</h3>
+    <label class="search">
+      <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
+      <span class="visually-hidden">Buscar categoria</span>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Buscar categoria"
+        autocomplete="off"
+        [value]="categoryQuery()"
+        (input)="categoryQuery.set(textValue($event))"
+      />
+    </label>
+    @if (categories.hasValue()) {
+      @if (visibleCategories().length > 0) {
+        <div
+          class="options"
+          role="group"
+          [attr.aria-labelledby]="id + '-categorias'"
+          appHorizontalWheelScroll
+          appDragScroll
+        >
+          @for (category of visibleCategories(); track category) {
+            @let filter = categoryFilter(category);
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="isActive(filter)"
+              (click)="toggle(filter)"
+            >
+              {{ category }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="status">Nenhuma categoria encontrada.</p>
+      }
+    } @else if (categories.error()) {
+      <p class="status">Não foi possível carregar as categorias.</p>
+    } @else {
+      <p class="status">Carregando…</p>
+    }
+  </section>
+</app-bottom-sheet>

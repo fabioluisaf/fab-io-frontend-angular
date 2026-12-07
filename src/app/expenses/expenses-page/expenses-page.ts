@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { LucidePlus } from '@lucide/angular';
+import { LucideListFilter, LucidePlus } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { AccountService } from '../../core/account';
 import { Connectivity } from '../../core/connectivity';
@@ -24,6 +24,7 @@ import { SwipeUp } from '../../shared/swipe-up';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { ExpenseFilter, FilteredTotals, MonthTotals as MonthTotalsData } from '../expense';
 import { ExpenseFilterBar } from '../expense-filter-bar/expense-filter-bar';
+import { ExpenseFilterSheet } from '../expense-filter-sheet/expense-filter-sheet';
 import { ExpenseFilters } from '../expense-filters';
 import { ExpenseNameSearch } from '../expense-name-search/expense-name-search';
 import { ExpenseList } from '../expense-list/expense-list';
@@ -52,9 +53,11 @@ type SheetContent = 'totals' | 'invoice';
     BottomSheet,
     SwipeUp,
     ExpenseFilterBar,
+    ExpenseFilterSheet,
     ExpenseList,
     ExpenseNameSearch,
     FilteredTotal,
+    LucideListFilter,
     LucidePlus,
     MonthStrip,
     MonthTotals,
@@ -96,6 +99,9 @@ export class ExpensesPage {
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
+  protected readonly pickedFilters = computed(
+    () => this.filters().filter((filter) => filter.kind !== 'name').length,
+  );
   private readonly knownPeriods = rxResource({
     stream: () => forkJoin([this.api.listPeriods('realized'), this.api.listPeriods('planned')]),
   });

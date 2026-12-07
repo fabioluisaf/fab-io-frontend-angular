@@ -101,7 +101,7 @@ describe('ExpensesPage', () => {
   });
 
   function sheet(): HTMLDialogElement {
-    return element.querySelector('app-bottom-sheet dialog')!;
+    return element.querySelector(':scope > app-bottom-sheet dialog')!;
   }
 
   it('should load the totals of the current month until the list reports the month at the top', async () => {
@@ -135,10 +135,11 @@ describe('ExpensesPage', () => {
   it('should show the name search with the new expense button below it', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Gastos');
     const header = element.querySelector('.list-header')!;
-    expect([...header.children].map((child) => child.localName)).toEqual([
-      'app-expense-name-search',
-      'button',
-    ]);
+    expect([...header.children].map((child) => child.localName)).toEqual(['div', 'button']);
+    expect(header.querySelector('.search-row app-expense-name-search input')).not.toBeNull();
+    expect(header.querySelector('.search-row .filter-button')?.getAttribute('aria-label')).toBe(
+      'Filtros',
+    );
 
     const create = header.querySelector<HTMLButtonElement>('.create')!;
     expect(create.textContent?.trim()).toBe('Novo gasto');
@@ -166,7 +167,10 @@ describe('ExpensesPage', () => {
       [...reopened.nativeElement.querySelector('.list-header').children].map(
         (child: Element) => child.localName,
       ),
-    ).toEqual(['app-expense-name-search', 'app-expense-filter-bar', 'button']);
+    ).toEqual(['div', 'app-expense-filter-bar', 'button']);
+    expect(reopened.nativeElement.querySelector('.filter-button')?.getAttribute('aria-label')).toBe(
+      'Filtros, 1 ativos',
+    );
   });
 
   it('should show the realized total in the mini player and open the totals sheet hiding the control bar', async () => {

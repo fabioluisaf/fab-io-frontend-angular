@@ -8,7 +8,23 @@
   }
   <div class="list-column">
     <div class="list-header">
-      <app-expense-name-search />
+      <div class="search-row">
+        <app-expense-name-search />
+        <button
+          type="button"
+          class="filter-button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="
+            pickedFilters() > 0 ? 'Filtros, ' + pickedFilters() + ' ativos' : 'Filtros'
+          "
+          (click)="filterSheet.open()"
+        >
+          <svg lucideListFilter aria-hidden="true"></svg>
+          @if (pickedFilters() > 0) {
+            <span class="filter-count" aria-hidden="true">{{ pickedFilters() }}</span>
+          }
+        </button>
+      </div>
       @if (filters().length > 0) {
         <app-expense-filter-bar [filters]="filters()" (removed)="toggleFilter($event)" />
       }
@@ -46,6 +62,8 @@
     </aside>
   </div>
 </div>
+
+<app-expense-filter-sheet #filterSheet />
 
 <div class="mini-players">
   <button
