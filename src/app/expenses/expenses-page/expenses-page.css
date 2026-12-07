@@ -24,6 +24,55 @@
   padding-inline: 1rem;
 }
 
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.search-row app-expense-name-search {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.create {
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.create svg {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  stroke-width: 2.5;
+}
+
+.create:disabled {
+  background-color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.create:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .create:not(:disabled):hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
 .list.below-filter-bar {
   --filter-bar-space: 3.5rem;
 }

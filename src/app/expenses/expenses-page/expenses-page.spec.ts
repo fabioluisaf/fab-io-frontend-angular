@@ -13,6 +13,7 @@ import { ExpensesApi } from '../expenses-api';
 import { buildMonthTotals } from '../testing/month-totals-builder';
 import { currentPeriodKey } from '../timeline';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
+import { EditRequests } from '../../core/edit-requests';
 import { ExpensesPage } from './expenses-page';
 
 describe('ExpensesPage', () => {
@@ -131,10 +132,17 @@ describe('ExpensesPage', () => {
     expect(element.querySelector('.mini-player-label')?.textContent).toBe('Total de dez de 2026');
   });
 
-  it('should always show only the name search at the top', () => {
+  it('should show the name search with the new expense button at the top', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Gastos');
     expect(element.querySelector('.list-header')?.children).toHaveLength(1);
     expect(element.querySelector('.list-header app-expense-name-search input')).not.toBeNull();
+
+    const create = element.querySelector<HTMLButtonElement>('.search-row .create')!;
+    expect(create.getAttribute('aria-label')).toBe('Novo gasto');
+    expect(create.disabled).toBe(false);
+
+    create.click();
+    expect(TestBed.inject(EditRequests).request()).toEqual({ kind: 'new-expense' });
   });
 
   it('should keep the filters when the page is opened again', async () => {

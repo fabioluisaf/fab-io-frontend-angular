@@ -16,9 +16,7 @@ import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { RecurringForm } from '../../recurring/recurring-form/recurring-form';
 import { ExpenseForm } from '../expense-form/expense-form';
 
-type SheetRequest = EditRequest | { kind: 'new-expense' };
-
-const TITLES: Readonly<Record<SheetRequest['kind'], string>> = {
+const TITLES: Readonly<Record<EditRequest['kind'], string>> = {
   'new-expense': 'Novo gasto',
   expense: 'Editar gasto',
   'copy-expense': 'Copiar gasto',
@@ -27,7 +25,7 @@ const TITLES: Readonly<Record<SheetRequest['kind'], string>> = {
   'new-recurring': 'Planejar gasto',
 };
 
-const EXPENSE_KINDS: ReadonlySet<SheetRequest['kind']> = new Set([
+const EXPENSE_KINDS: ReadonlySet<EditRequest['kind']> = new Set([
   'new-expense',
   'expense',
   'copy-expense',
@@ -46,10 +44,7 @@ export class CreationSheet {
   private readonly editRequests = inject(EditRequests);
   private readonly sheet = viewChild.required(BottomSheet);
   private readonly expenseForm = viewChild(ExpenseForm);
-  private readonly openState = signal(false);
-  private readonly request = signal<SheetRequest | null>(null);
-
-  readonly isOpen = this.openState.asReadonly();
+  private readonly request = signal<EditRequest | null>(null);
 
   protected readonly title = computed(() => {
     const request = this.request();
@@ -66,7 +61,7 @@ export class CreationSheet {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      if (this.openState()) {
+      if (this.request()) {
         this.controlBar.show();
       }
     });
@@ -81,11 +76,7 @@ export class CreationSheet {
     });
   }
 
-  open(): void {
-    this.show({ kind: 'new-expense' });
-  }
-
-  protected saved(request: SheetRequest): void {
+  protected saved(request: EditRequest): void {
     if (EXPENSE_KINDS.has(request.kind)) {
       this.dataChanges.expenseSaved();
     } else {
@@ -95,14 +86,12 @@ export class CreationSheet {
   }
 
   protected onClosed(): void {
-    this.openState.set(false);
     this.request.set(null);
     this.controlBar.show();
   }
 
-  private show(request: SheetRequest): void {
+  private show(request: EditRequest): void {
     this.request.set(request);
-    this.openState.set(true);
     this.sheet().open();
     this.controlBar.hide();
   }

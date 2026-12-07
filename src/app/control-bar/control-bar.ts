@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideCalendarClock,
   LucideChartColumn,
-  LucidePlus,
   LucideReceiptText,
   LucideSettings,
 } from '@lucide/angular';
@@ -17,8 +16,7 @@ import { ControlBarState } from './control-bar-state';
     RouterLinkActive,
     LucideCalendarClock,
     LucideChartColumn,
-    LucidePlus,
-    LucideReceiptText,
+      LucideReceiptText,
     LucideSettings,
     SlidingIndicator,
   ],
@@ -34,9 +32,6 @@ export class ControlBar {
   protected readonly state = inject(ControlBarState);
 
   readonly pendingCount = input(0);
-  readonly createOpen = input(false);
-  readonly createDisabled = input(false);
   readonly settingsOpen = input(false);
-  readonly createRequested = output<void>();
   readonly settingsRequested = output<void>();
 }

@@ -3,6 +3,7 @@ import { Expense } from '../expenses/expense';
 import { Recurring, RecurringSuggestion } from '../recurring/recurring';
 
 export type EditRequest =
+  | { kind: 'new-expense' }
   | { kind: 'expense'; expense: Expense }
   | { kind: 'copy-expense'; expense: Expense }
   | { kind: 'recurring'; recurring: Recurring }
@@ -14,6 +15,10 @@ export class EditRequests {
   private readonly pending = signal<EditRequest | null>(null);
 
   readonly request = this.pending.asReadonly();
+
+  newExpense(): void {
+    this.pending.set({ kind: 'new-expense' });
+  }
 
   editExpense(expense: Expense): void {
     this.pending.set({ kind: 'expense', expense });

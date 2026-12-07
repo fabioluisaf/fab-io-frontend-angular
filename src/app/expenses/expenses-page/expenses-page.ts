@@ -12,8 +12,12 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
+import { LucidePlus } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
+import { AccountService } from '../../core/account';
+import { Connectivity } from '../../core/connectivity';
 import { DataChanges } from '../../core/data-changes';
+import { EditRequests } from '../../core/edit-requests';
 import { ContainScroll } from '../../shared/contain-scroll';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { SwipeUp } from '../../shared/swipe-up';
@@ -51,6 +55,7 @@ type SheetContent = 'totals' | 'invoice';
     ExpenseList,
     ExpenseNameSearch,
     FilteredTotal,
+    LucidePlus,
     MonthStrip,
     MonthTotals,
     OpenInvoiceCard,
@@ -68,6 +73,13 @@ export class ExpensesPage {
   private readonly sheet = viewChild.required(BottomSheet);
   private readonly list = viewChild.required(ExpenseList);
   private readonly dataVersion = inject(DataChanges).expenses;
+  private readonly accounts = inject(AccountService);
+  private readonly connectivity = inject(Connectivity);
+
+  protected readonly editRequests = inject(EditRequests);
+  protected readonly createDisabled = computed(
+    () => !this.accounts.canEdit() || this.connectivity.offline(),
+  );
 
   protected readonly activePeriod = signal<string | null>(null);
   protected readonly period = linkedSignal<string | null, string>({

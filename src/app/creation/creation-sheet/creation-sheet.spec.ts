@@ -48,7 +48,8 @@ describe('CreationSheet', () => {
   async function openSheet() {
     const fixture = TestBed.createComponent(CreationSheet);
     fixture.detectChanges();
-    fixture.componentInstance.open();
+    TestBed.inject(EditRequests).newExpense();
+    TestBed.tick();
     await fixture.whenStable();
     fixture.detectChanges();
     await renderDeferred(fixture);
@@ -80,7 +81,6 @@ describe('CreationSheet', () => {
 
     expect(TestBed.inject(DataChanges).expenses()).toBe(1);
     expect(element.querySelector('dialog')?.open).toBe(false);
-    expect(fixture.componentInstance.isOpen()).toBe(false);
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);
   });
 
@@ -90,7 +90,8 @@ describe('CreationSheet', () => {
 
     element.querySelector('dialog')!.close();
     fixture.detectChanges();
-    fixture.componentInstance.open();
+    TestBed.inject(EditRequests).newExpense();
+    TestBed.tick();
     await fixture.whenStable();
     fixture.detectChanges();
     await renderDeferred(fixture);

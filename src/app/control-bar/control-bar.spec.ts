@@ -18,7 +18,6 @@ describe('ControlBar', () => {
     expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
       'Gastos',
       'Planejamento',
-      'Criar',
       'Faturas',
       'Configurações',
     ]);
@@ -70,8 +69,8 @@ describe('ControlBar', () => {
       [...element.querySelectorAll<HTMLButtonElement>('button.control')].map(
         (button) => button.type,
       ),
-    ).toEqual(['button', 'button']);
-    expect(element.querySelector('nav button.create')?.getAttribute('aria-label')).toBe('Criar');
+    ).toEqual(['button']);
+    expect(element.querySelector('[aria-label="Criar"]')).toBeNull();
   });
 
   it('should ask for the settings sheet and reflect whether it is open', () => {
@@ -92,23 +91,5 @@ describe('ControlBar', () => {
     fixture.componentRef.setInput('settingsOpen', true);
     fixture.detectChanges();
     expect(settings.getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('should ask for the creation sheet and reflect whether it is open', () => {
-    const fixture = TestBed.createComponent(ControlBar);
-    const requested = vi.fn();
-    fixture.componentInstance.createRequested.subscribe(requested);
-    fixture.detectChanges();
-    const create: HTMLButtonElement = fixture.nativeElement.querySelector('button.create');
-
-    expect(create.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(create.getAttribute('aria-expanded')).toBe('false');
-
-    create.click();
-    expect(requested).toHaveBeenCalledOnce();
-
-    fixture.componentRef.setInput('createOpen', true);
-    fixture.detectChanges();
-    expect(create.getAttribute('aria-expanded')).toBe('true');
   });
 });

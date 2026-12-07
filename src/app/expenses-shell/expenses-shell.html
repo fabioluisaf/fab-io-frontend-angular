@@ -3,11 +3,8 @@
 </div>
 <app-control-bar
   [pendingCount]="attention.total()"
-  [createOpen]="creation.isOpen()"
-  [createDisabled]="createDisabled()"
   [settingsOpen]="settings.isOpen()"
-  (createRequested)="creation.open()"
   (settingsRequested)="settings.open()"
 />
-<app-creation-sheet #creation />
+<app-creation-sheet />
 <app-settings-sheet #settings [apiVersion]="accounts.apiVersion()" />
