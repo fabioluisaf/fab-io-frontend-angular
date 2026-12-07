@@ -17,7 +17,7 @@ import { BackdropClick } from '../backdrop-click';
 
 export type CloseReason = 'escape' | 'dismiss';
 
-const HALF_RATIO = 0.5;
+const DEFAULT_RATIO = 0.75;
 const CLOSE_RATIO = 0.75;
 const FULL_GAP_PX = 24;
 const INTERACTIVE =
@@ -119,13 +119,13 @@ export class BottomSheet {
   protected settle(height: number): void {
     this.dragging.set(false);
     const viewport = this.view?.innerHeight ?? 0;
-    const half = viewport * HALF_RATIO;
+    const standard = viewport * DEFAULT_RATIO;
     const full = viewport - FULL_GAP_PX;
-    if (height < half * CLOSE_RATIO) {
+    if (height < standard * CLOSE_RATIO) {
       afterNextRender(() => this.dismiss(), { injector: this.injector });
       return;
     }
-    this.expanded.set(height > (half + full) / 2);
+    this.expanded.set(height > (standard + full) / 2);
     this.height.set(null);
   }
 

@@ -126,7 +126,7 @@ describe('BottomSheet', () => {
     expect(dialog().open).toBe(false);
   });
 
-  it('should toggle between half and full height when the handle is clicked', async () => {
+  it('should toggle between the standard and full height when the handle is clicked', async () => {
     expect(handle().getAttribute('aria-label')).toBe('Expandir painel');
 
     handle().click();
@@ -157,7 +157,7 @@ describe('BottomSheet', () => {
     expect(dialog().classList).not.toContain('dragging');
     expect(dialog().style.blockSize).toBe('');
 
-    await drag(40, 500, 976);
+    await drag(40, 300, 976);
     expect(dialog().classList).not.toContain('expanded');
     expect(dialog().open).toBe(true);
   });
