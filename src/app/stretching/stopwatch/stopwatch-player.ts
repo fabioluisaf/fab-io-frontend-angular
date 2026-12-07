@@ -9,7 +9,6 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { LucidePause, LucidePlay, LucideRotateCcw } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
 import { SLIDING_INDICATOR_DURATION_MS } from '../../shared/sliding-indicator';
@@ -18,7 +17,6 @@ import { StopwatchDock } from './stopwatch-dock';
 
 @Component({
   selector: 'app-stopwatch-player',
-  imports: [LucidePause, LucidePlay, LucideRotateCcw],
   templateUrl: './stopwatch-player.html',
   styleUrl: './stopwatch-player.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +47,14 @@ export class StopwatchPlayer {
 
   protected hidden(): boolean {
     return !this.docked() && (this.controlBar.hidden() || this.dock.state() === 'docked');
+  }
+
+  protected toggleLabel(): string {
+    if (this.stopwatch.running()) {
+      return 'Pausar';
+    }
+
+    return this.stopwatch.elapsedMs() > 0 ? 'Continuar' : 'Iniciar';
   }
 
   protected toggle(): void {

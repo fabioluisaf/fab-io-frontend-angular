@@ -1,7 +1,7 @@
 :host {
   --stretching-bar-size: var(--control-size);
   --stretching-bar-height: var(--control-bar-height);
-  --stopwatch-player-height: calc(3.25rem + 0.75rem + 2px);
+  --stopwatch-player-height: clamp(8.5rem, 17dvh, 12rem);
   --stopwatch-rest-bottom: calc(var(--floating-bottom) + var(--stretching-bar-height) + 0.5rem);
   --stretching-floating-height: calc(
     var(--floating-bottom) + var(--stretching-bar-height) + 0.5rem + var(--stopwatch-player-height)
