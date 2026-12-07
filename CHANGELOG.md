@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.22.0
+- Gastos: botão de filtros ao lado da busca. Ele abre uma gaveta com os métodos de pagamento e as categorias, cada seção com a própria busca e as opções em rolagem lateral. O botão mostra quantos filtros estão ativos.
+- Gastos: nova opção "Selecionar" nos três pontos de cada gasto. Com um gasto selecionado, todos os cards ganham a bolinha para marcar. O total dos selecionados aparece no painel de totais e, em telas finas, no mini card de total.
+
 ## 2.21.0
 - Gastos: o botão de criar saiu da barra inferior e virou o botão "Novo gasto", logo abaixo da busca e dos filtros.
 - O card de criar ficou só com o gasto. Planejar continua pela página de planejamento, e método e instituição pelas Configurações.
