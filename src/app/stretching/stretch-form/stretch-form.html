@@ -73,12 +73,12 @@
     <p class="form-error" role="alert">Não foi possível salvar. Tente novamente.</p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="submission.saving()">
-    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
-  </button>
   @if (stretch().customized) {
     <button type="button" class="restore" [disabled]="submission.saving()" (click)="restore()">
       Voltar ao original do catálogo
     </button>
   }
+  <button type="submit" class="primary-button floating-save" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
+  </button>
 </form>

@@ -11,12 +11,12 @@
     <p class="form-error" role="alert">Não foi possível salvar. Tente novamente.</p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="saving()">
-    {{ saving() ? 'Salvando…' : 'Salvar' }}
-  </button>
   @if (step().customTarget) {
     <button type="button" class="secondary-button" [disabled]="saving()" (click)="saved.emit(null)">
       Usar a meta do catálogo
     </button>
   }
+  <button type="submit" class="primary-button floating-save" [disabled]="saving()">
+    {{ saving() ? 'Salvando…' : 'Salvar' }}
+  </button>
 </form>

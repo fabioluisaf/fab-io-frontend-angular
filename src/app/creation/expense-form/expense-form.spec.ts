@@ -305,7 +305,6 @@ describe('ExpenseForm', () => {
     expect(element.querySelector('app-date-field .field-error')?.textContent).toBe(
       'Informe a data do gasto.',
     );
-    expect(fixture.componentInstance.saveLabel()).toBe('Salvar gasto');
   });
 
   it('should copy a planned expense without its group', async () => {
@@ -373,7 +372,6 @@ describe('ExpenseForm', () => {
       ).toBe('Cinema');
       expect(element.querySelector<HTMLInputElement>('.method input:checked')?.value).toBe('pix');
       expect(element.querySelector('app-installment-count')).toBeNull();
-      expect(fixture.componentInstance.saveLabel()).toBe('Salvar alterações');
 
       submit();
 

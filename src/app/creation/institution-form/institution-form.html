@@ -124,7 +124,7 @@
     </p>
   }
 
-  <button type="submit" class="primary-button" [disabled]="submission.saving()">
-    {{ submission.saving() ? 'Salvando…' : editing() ? 'Salvar alterações' : 'Salvar instituição' }}
+  <button type="submit" class="primary-button floating-save" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
   </button>
 </form>

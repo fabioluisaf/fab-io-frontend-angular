@@ -9,13 +9,7 @@
       Cancelar
     </button>
     <h2 class="card-title">Nome e foto</h2>
-    <button
-      type="submit"
-      class="header-button primary"
-      [disabled]="submission.saving() || preparing()"
-    >
-      {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
-    </button>
+    <span></span>
   </header>
 
   <div class="card-body">
@@ -74,5 +68,12 @@
     @if (submission.failed()) {
       <p class="form-error" role="alert">Não foi possível salvar. Tente de novo.</p>
     }
+    <button
+      type="submit"
+      class="primary-button floating-save"
+      [disabled]="submission.saving() || preparing()"
+    >
+      {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
+    </button>
   </div>
 </form>

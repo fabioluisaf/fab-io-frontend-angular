@@ -1,20 +1,4 @@
 <app-bottom-sheet [label]="title()" (closed)="onClosed()">
-  @if (saveTarget(); as form) {
-    <button
-      sheetActions
-      type="submit"
-      class="save-button"
-      [attr.form]="form.formId"
-      [attr.aria-label]="form.saveLabel()"
-      [disabled]="form.saving()"
-    >
-      @if (form.saving()) {
-        <span class="spinner" aria-hidden="true"></span>
-      } @else {
-        <svg lucideCheck aria-hidden="true"></svg>
-      }
-    </button>
-  }
   <h2 class="title">{{ title() }}</h2>
   @for (request of requests(); track request) {
     @defer (on immediate) {
@@ -34,5 +18,15 @@
     } @loading (minimum 200ms) {
       <p class="loading">Carregando…</p>
     }
+  }
+  @if (saveTarget(); as form) {
+    <button
+      type="submit"
+      class="primary-button floating-save"
+      [attr.form]="form.formId"
+      [disabled]="form.saving()"
+    >
+      {{ form.saving() ? 'Salvando…' : 'Salvar' }}
+    </button>
   }
 </app-bottom-sheet>

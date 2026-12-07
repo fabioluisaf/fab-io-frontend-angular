@@ -735,6 +735,16 @@ textarea.field-input {
   cursor: progress;
 }
 
+.floating-save {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 3;
+  display: block;
+  inline-size: 100%;
+  margin-block-start: 1.5rem;
+  box-shadow: var(--shadow-floating);
+}
+
 .secondary-button {
   display: inline-flex;
   align-items: center;

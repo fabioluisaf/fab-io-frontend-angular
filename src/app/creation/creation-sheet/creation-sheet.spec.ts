@@ -62,12 +62,10 @@ describe('CreationSheet', () => {
     expect(element.querySelector('.tabs')).toBeNull();
     expect(element.querySelector('app-expense-form')).not.toBeNull();
     expect(element.querySelector('app-recurring-form')).toBeNull();
-    expect(element.querySelector('.save-button')?.getAttribute('form')).toBe(
+    expect(element.querySelector('.floating-save')?.getAttribute('form')).toBe(
       element.querySelector('app-expense-form form')?.id,
     );
-    expect(element.querySelector('.save-button')?.getAttribute('aria-label')).toBe(
-      'Salvar gasto',
-    );
+    expect(element.querySelector('.floating-save')?.textContent?.trim()).toBe('Salvar');
     expect(element.querySelector('dialog')?.classList).not.toContain('expanded');
     expect(TestBed.inject(ControlBarState).hidden()).toBe(true);
   });
@@ -115,7 +113,7 @@ describe('CreationSheet', () => {
     expect(element.querySelector('.title')?.textContent).toBe('Editar recorrente');
     expect(element.querySelector('app-recurring-form')).not.toBeNull();
     expect(element.querySelector('app-expense-form')).toBeNull();
-    expect(element.querySelector('.save-button')).toBeNull();
+    expect(element.querySelector('.floating-save')?.closest('app-recurring-form')).not.toBeNull();
     expect(TestBed.inject(EditRequests).request()).toBeNull();
 
     fixture.debugElement

@@ -9,7 +9,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { LucideCheck } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequest, EditRequests } from '../../core/edit-requests';
@@ -36,7 +35,7 @@ const EXPENSE_KINDS: ReadonlySet<SheetRequest['kind']> = new Set([
 
 @Component({
   selector: 'app-creation-sheet',
-  imports: [BottomSheet, ExpenseForm, LucideCheck, RecurringForm],
+  imports: [BottomSheet, ExpenseForm, RecurringForm],
   templateUrl: './creation-sheet.html',
   styleUrl: './creation-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

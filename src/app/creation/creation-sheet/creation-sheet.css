@@ -3,74 +3,10 @@
   align-items: center;
   min-block-size: 2.75rem;
   margin: 0.25rem 0 1rem;
-  padding-inline-end: calc(var(--save-size) + 0.5rem);
   font-size: calc(1.25rem * var(--font-scale));
-}
-
-app-bottom-sheet {
-  --save-size: 3.25rem;
-  --sheet-actions-top: calc(3.625rem - var(--save-size) / 2);
-}
-
-.save-button {
-  display: grid;
-  place-items: center;
-  inline-size: var(--save-size);
-  block-size: var(--save-size);
-  padding: 0;
-  border: 0;
-  border-radius: 9999px;
-  background-color: var(--color-primary);
-  color: var(--color-text-inverse);
-  box-shadow: var(--shadow-floating);
-  cursor: pointer;
-  transition: background-color var(--motion-duration-fast) ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.save-button svg {
-  inline-size: 1.625rem;
-  block-size: 1.625rem;
-  stroke-width: 2.5;
-}
-
-.save-button:disabled {
-  cursor: progress;
-}
-
-.save-button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.spinner {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  border: 2px solid currentColor;
-  border-inline-end-color: transparent;
-  border-radius: 9999px;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
 }
 
 .loading {
   margin: 0;
   color: var(--color-text-muted);
-}
-
-@media (hover: hover) {
-  .save-button:not(:disabled):hover {
-    background-color: var(--color-primary-hover);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 2s;
-  }
 }
