@@ -105,7 +105,12 @@ export class EntryCard {
   readonly actionRequested = output<ActionId>();
 
   protected readonly checkedValue = checkedValue;
-  protected readonly menuActions = computed(() => [...this.startActions(), this.endAction()]);
+  readonly menuExtras = input<readonly ItemAction[]>([]);
+  protected readonly menuActions = computed(() => [
+    ...this.startActions(),
+    ...this.menuExtras(),
+    this.endAction(),
+  ]);
   private readonly textCut = signal(false);
   protected readonly paymentColor = computed(() => paymentColorOf(this.entry().paymentType));
   protected readonly expandable = computed(

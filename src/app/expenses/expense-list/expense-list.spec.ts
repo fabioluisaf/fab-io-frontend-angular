@@ -9,6 +9,7 @@ import { Expense, ExpenseFilter, ExpenseKind, ExpensePeriod } from '../expense';
 import { ExpenseCard } from '../expense-card/expense-card';
 import { ExpensesApi } from '../expenses-api';
 import { buildExpense } from '../testing/expense-builder';
+import { ExpenseListSelection } from '../expense-list-selection';
 import { ExpenseList } from './expense-list';
 
 class VisibleIntersectionObserver {
@@ -47,6 +48,7 @@ describe('ExpenseList', () => {
     deleteExpense = vi.fn(() => of(undefined));
     TestBed.configureTestingModule({
       providers: [
+        ExpenseListSelection,
         provideAppLocale(),
         {
           provide: ExpensesApi,
@@ -332,5 +334,83 @@ describe('ExpenseList', () => {
       (section) => section.querySelector('h2.month-label')?.textContent?.trim() ?? null,
     );
     expect(sections).toEqual(['Dezembro de 2026', null, 'Novembro de 2026']);
+  });
+
+  it('should offer to select from the menu and then show the selection circle on every card', async () => {
+    list.mockReturnValueOnce(
+      of({
+        items: [
+          buildExpense({ id: 'a', name: 'Padaria', amount: 10 }),
+          buildExpense({ id: 'b', name: 'Mercado', amount: 25.5 }),
+        ],
+        hasNext: false,
+      }),
+    );
+    const fixture = await render();
+    const element: HTMLElement = fixture.nativeElement;
+    const selection = TestBed.inject(ExpenseListSelection);
+    const cards = () => fixture.debugElement.queryAll(By.directive(ExpenseCard));
+
+    expect(element.querySelectorAll('input.select')).toHaveLength(0);
+
+    cards()[0].componentInstance.selectRequested.emit();
+    await fixture.whenStable();
+
+    const circles = [...element.querySelectorAll<HTMLInputElement>('input.select')];
+    expect(circles.map((circle) => circle.checked)).toEqual([true, false]);
+    expect(selection.count()).toBe(1);
+
+    circles[1].click();
+    await fixture.whenStable();
+    expect(selection.total()).toBe(35.5);
+
+    circles[0].click();
+    circles[1].click();
+    await fixture.whenStable();
+    expect(selection.active()).toBe(false);
+    expect(element.querySelectorAll('input.select')).toHaveLength(0);
+  });
+
+  it('should add up the whole purchase of a selected installment and forget deleted ones', async () => {
+    const restoreDialogs = stubDialogs();
+    const purchase = { count: 2, purchaseId: 'compra', purchaseAmount: 200 };
+    list.mockReturnValueOnce(
+      of({
+        items: [
+          buildExpense({ id: 'avulso', name: 'Padaria', amount: 10 }),
+          buildExpense({
+            id: 'p1',
+            name: 'Geladeira',
+            amount: 100,
+            installment: { number: 1, ...purchase },
+          }),
+          buildExpense({
+            id: 'p2',
+            name: 'Geladeira',
+            amount: 100,
+            installment: { number: 2, ...purchase },
+          }),
+        ],
+        hasNext: false,
+      }),
+    );
+    const fixture = await render();
+    const element: HTMLElement = fixture.nativeElement;
+    const selection = TestBed.inject(ExpenseListSelection);
+    const cards = () => fixture.debugElement.queryAll(By.directive(ExpenseCard));
+
+    cards()[0].componentInstance.selectRequested.emit();
+    cards()[2].componentInstance.selectRequested.emit();
+    await fixture.whenStable();
+    expect(selection.total()).toBe(210);
+
+    cards()[1].componentInstance.deleteRequested.emit();
+    await fixture.whenStable();
+    element.querySelector<HTMLButtonElement>('dialog .danger')!.click();
+    await fixture.whenStable();
+
+    expect(selection.count()).toBe(1);
+    expect(selection.total()).toBe(10);
+    restoreDialogs();
   });
 });

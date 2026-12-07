@@ -21,7 +21,9 @@ import {
   COPY_ACTION,
   DELETE_ACTION,
   EDIT_ACTION,
+  ItemAction,
   REALIZE_ACTION,
+  SELECT_ACTION,
   StartActions,
 } from '../../shared/actions-menu/item-action';
 import { todayIsoDate } from '../../shared/iso-date';
@@ -61,6 +63,8 @@ export class ExpenseCard {
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();
+  readonly offerSelection = input(false, { transform: booleanAttribute });
+  readonly selectRequested = output<void>();
   readonly editRequested = output<void>();
   readonly copyRequested = output<void>();
   readonly realizeRequested = output<void>();
@@ -74,6 +78,9 @@ export class ExpenseCard {
     COPY_ACTION,
     ...(this.expense().realized ? [] : [REALIZE_ACTION]),
   ]);
+  protected readonly menuExtras = computed<readonly ItemAction[]>(() =>
+    this.offerSelection() && !this.selectable() ? [SELECT_ACTION] : [],
+  );
   private readonly today = todayIsoDate();
 
   protected readonly late = computed(() => {
@@ -138,6 +145,8 @@ export class ExpenseCard {
         return this.editRequested.emit();
       case 'copy':
         return this.copyRequested.emit();
+      case 'select':
+        return this.selectRequested.emit();
       case 'realize':
         return this.realizeRequested.emit();
       case 'delete':

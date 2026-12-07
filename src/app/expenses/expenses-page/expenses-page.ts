@@ -26,6 +26,7 @@ import { ExpenseFilter, FilteredTotals, MonthTotals as MonthTotalsData } from '.
 import { ExpenseFilterBar } from '../expense-filter-bar/expense-filter-bar';
 import { ExpenseFilterSheet } from '../expense-filter-sheet/expense-filter-sheet';
 import { ExpenseFilters } from '../expense-filters';
+import { ExpenseListSelection } from '../expense-list-selection';
 import { ExpenseNameSearch } from '../expense-name-search/expense-name-search';
 import { ExpenseList } from '../expense-list/expense-list';
 import { ExpensesApi } from '../expenses-api';
@@ -66,7 +67,7 @@ type SheetContent = 'totals' | 'invoice';
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [OpenInvoice],
+  providers: [OpenInvoice, ExpenseListSelection],
 })
 export class ExpensesPage {
   private readonly api = inject(ExpensesApi);
@@ -80,6 +81,7 @@ export class ExpensesPage {
   private readonly connectivity = inject(Connectivity);
 
   protected readonly editRequests = inject(EditRequests);
+  protected readonly selection = inject(ExpenseListSelection);
   protected readonly createDisabled = computed(
     () => !this.accounts.canEdit() || this.connectivity.offline(),
   );
@@ -152,7 +154,11 @@ export class ExpensesPage {
     inject(DestroyRef).onDestroy(() => this.controlBar.show());
     onChange(this.wide, () => this.closeSheet());
     onChange(this.invoiceColumn, () => this.closeSheet());
-    onChange(this.dataVersion, () => this.refreshSummaries());
+    onChange(this.dataVersion, () => {
+      this.selection.clear();
+      this.refreshSummaries();
+    });
+    onChange(this.filters, () => this.selection.clear());
   }
 
   protected refreshSummaries(): void {

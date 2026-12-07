@@ -9,7 +9,8 @@ export type ActionId =
   | 'delete'
   | 'done'
   | 'undo'
-  | 'add';
+  | 'add'
+  | 'select';
 
 export interface ItemAction {
   id: ActionId;
@@ -30,6 +31,7 @@ export const REPEAT_ACTION: ItemAction = {
   shortLabel: 'Repetir',
 };
 export const SKIP_ACTION: ItemAction = { id: 'skip', label: 'Pular' };
+export const SELECT_ACTION: ItemAction = { id: 'select', label: 'Selecionar' };
 export const DELETE_ACTION: ItemAction = { id: 'delete', label: 'Excluir' };
 export const DONE_ACTION: ItemAction = { id: 'done', label: 'Feito' };
 export const UNDO_ACTION: ItemAction = { id: 'undo', label: 'Desfazer' };
@@ -51,4 +53,5 @@ export const ACTION_COLORS: Readonly<Record<ActionId, string>> = {
   done: 'var(--color-success)',
   undo: 'var(--color-warning)',
   add: 'var(--color-info)',
+  select: 'var(--color-primary)',
 };

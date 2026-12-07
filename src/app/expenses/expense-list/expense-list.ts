@@ -30,6 +30,7 @@ import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubb
 import { DayLabelPipe } from '../day-label-pipe';
 import { Expense, ExpenseFilter } from '../expense';
 import { ExpenseCard } from '../expense-card/expense-card';
+import { ExpenseListSelection } from '../expense-list-selection';
 import { EXPENSE_PAGE_SIZE, ExpensesApi } from '../expenses-api';
 import { groupByDay } from '../group-by-day';
 import { buildTimeline, formatMonthTitle, toScrubberMarks, UNDATED_PERIOD_KEY } from '../timeline';
@@ -62,6 +63,7 @@ export class ExpenseList {
   private readonly locale = inject(LOCALE_ID);
   private readonly dataChanges = inject(DataChanges);
   protected readonly editRequests = inject(EditRequests);
+  protected readonly selection = inject(ExpenseListSelection);
 
   protected readonly loadMargin = '600px 0px 600px 0px';
   protected readonly dayElementId = dayElementId;
@@ -137,7 +139,12 @@ export class ExpenseList {
   protected confirmDelete(expense: Expense): void {
     this.confirmDialog().open(
       deleteConfirmation(expense, () =>
-        this.api.delete(expense).pipe(tap(() => this.removeExpense(expense))),
+        this.api.delete(expense).pipe(
+          tap(() => {
+            this.removeExpense(expense);
+            this.selection.retain(new Set(this.expenses().map(({ id }) => id)));
+          }),
+        ),
       ),
     );
   }

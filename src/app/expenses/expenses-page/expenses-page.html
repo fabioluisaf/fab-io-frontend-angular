@@ -75,7 +75,12 @@
     (appSwipeUp)="openSheet('totals')"
   >
     <span class="mini-player-text">
-      @if (filters().length > 0) {
+      @if (selection.count(); as count) {
+        <span class="mini-player-label">
+          {{ count }} {{ count === 1 ? 'selecionado' : 'selecionados' }}
+        </span>
+        <span class="mini-player-amount">{{ selection.total() | currency }}</span>
+      } @else if (filters().length > 0) {
         <span class="mini-player-label">Filtrados em {{ periodLabel() }}</span>
         <span class="mini-player-amount" [class.stale]="filteredTotals.isLoading()">
           @if (shownFilteredTotals(); as filtered) {
@@ -143,6 +148,15 @@
     [selected]="period()"
     (monthSelected)="selectMonth($event)"
   />
+  @if (selection.count(); as count) {
+    <app-filtered-total
+      class="filtered-total"
+      label="Selecionados"
+      [count]="count"
+      [realized]="selection.total()"
+      (cleared)="selection.clear()"
+    />
+  }
   @if (filters().length > 0) {
     <app-filtered-total
       class="filtered-total"

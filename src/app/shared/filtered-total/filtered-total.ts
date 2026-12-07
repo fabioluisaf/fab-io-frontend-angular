@@ -9,8 +9,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilteredTotal {
+  readonly label = input('Filtrados');
   readonly realized = input.required<number | null>();
-  readonly planned = input.required<number | null>();
+  readonly planned = input<number | null>();
   readonly count = input<number | null>(null);
   readonly cleared = output<void>();
 }

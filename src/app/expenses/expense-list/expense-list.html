@@ -19,6 +19,11 @@
         <li>
           <app-expense-card
             [expense]="expense"
+            offerSelection
+            [selectable]="selection.active()"
+            [selected]="selection.has(expense.id)"
+            (selectRequested)="selection.toggle(expense)"
+            (selectedChange)="selection.set(expense, $event)"
             (editRequested)="editRequests.editExpense(expense)"
             (copyRequested)="editRequests.copyExpense(expense)"
             (deleteRequested)="confirmDelete(expense)"
