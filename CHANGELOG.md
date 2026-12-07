@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.23.0
+- Alongamentos: o cronômetro ficou maior, com cerca de 17% da altura da tela. O tempo aparece grande, numa fonte mais fina, e os botões têm texto ("Zerar" e "Iniciar", "Pausar" ou "Continuar") em vez de ícones.
+- Correção: com uma gaveta aberta, arrastar fora da barrinha não rola mais a tela de trás. Vale para todas as gavetas.
+
 ## 2.22.1
 - Correção: no celular, o botão de filtros ao lado da busca ficava fino. Agora é sempre redondo.
 
