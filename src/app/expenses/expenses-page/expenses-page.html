@@ -8,22 +8,20 @@
   }
   <div class="list-column">
     <div class="list-header">
-      <div class="search-row">
-        <app-expense-name-search />
-        <button
-          type="button"
-          class="create"
-          aria-label="Novo gasto"
-          aria-haspopup="dialog"
-          [disabled]="createDisabled()"
-          (click)="editRequests.newExpense()"
-        >
-          <svg lucidePlus aria-hidden="true"></svg>
-        </button>
-      </div>
+      <app-expense-name-search />
       @if (filters().length > 0) {
         <app-expense-filter-bar [filters]="filters()" (removed)="toggleFilter($event)" />
       }
+      <button
+        type="button"
+        class="create"
+        aria-haspopup="dialog"
+        [disabled]="createDisabled()"
+        (click)="editRequests.newExpense()"
+      >
+        <svg lucidePlus aria-hidden="true"></svg>
+        Novo gasto
+      </button>
     </div>
     <app-expense-list
       class="list"

@@ -132,13 +132,16 @@ describe('ExpensesPage', () => {
     expect(element.querySelector('.mini-player-label')?.textContent).toBe('Total de dez de 2026');
   });
 
-  it('should show the name search with the new expense button at the top', () => {
+  it('should show the name search with the new expense button below it', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Gastos');
-    expect(element.querySelector('.list-header')?.children).toHaveLength(1);
-    expect(element.querySelector('.list-header app-expense-name-search input')).not.toBeNull();
+    const header = element.querySelector('.list-header')!;
+    expect([...header.children].map((child) => child.localName)).toEqual([
+      'app-expense-name-search',
+      'button',
+    ]);
 
-    const create = element.querySelector<HTMLButtonElement>('.search-row .create')!;
-    expect(create.getAttribute('aria-label')).toBe('Novo gasto');
+    const create = header.querySelector<HTMLButtonElement>('.create')!;
+    expect(create.textContent?.trim()).toBe('Novo gasto');
     expect(create.disabled).toBe(false);
 
     create.click();
@@ -159,6 +162,11 @@ describe('ExpensesPage', () => {
     expect(
       reopened.nativeElement.querySelector('.list-header app-expense-filter-bar'),
     ).not.toBeNull();
+    expect(
+      [...reopened.nativeElement.querySelector('.list-header').children].map(
+        (child: Element) => child.localName,
+      ),
+    ).toEqual(['app-expense-name-search', 'app-expense-filter-bar', 'button']);
   });
 
   it('should show the realized total in the mini player and open the totals sheet hiding the control bar', async () => {
