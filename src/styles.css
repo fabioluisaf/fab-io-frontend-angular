@@ -805,6 +805,10 @@ body {
   font-size: calc(1rem * var(--font-scale));
 }
 
+:root:has(dialog:modal) {
+  overflow: hidden;
+}
+
 dialog .sheet-body:has(> .sheet-panel) {
   display: flex;
   flex-direction: column;
