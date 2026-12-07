@@ -30,7 +30,7 @@
 .search-row {
   display: flex;
   gap: 0.5rem;
-  align-items: stretch;
+  align-items: center;
 }
 
 .search-row app-expense-name-search {
@@ -43,7 +43,9 @@
   display: grid;
   flex: none;
   place-items: center;
-  aspect-ratio: 1;
+  box-sizing: border-box;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   padding: 0;
   border: 1px solid var(--color-floating-border);
   border-radius: 9999px;
