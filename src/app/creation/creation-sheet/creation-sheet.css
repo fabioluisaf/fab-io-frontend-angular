@@ -1,18 +1,4 @@
-.tabs {
-  --selector-background: var(--color-surface-alt);
-  --selector-border: var(--color-border);
-  --selector-shadow: none;
-  --selector-option-height: 2.75rem;
-
-  margin: 0.25rem -1.25rem 1.25rem;
-  padding: 0.25rem 1.25rem 0.75rem;
-}
-
-.tabs.with-save {
-  padding-inline-end: calc(1.25rem + var(--save-size) + 0.5rem);
-}
-
-.edit-title {
+.title {
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -23,10 +9,6 @@
 
 app-bottom-sheet {
   --save-size: 3.25rem;
-  --sheet-actions-top: calc(4.5rem - var(--save-size) / 2 - 1px);
-}
-
-app-bottom-sheet.editing {
   --sheet-actions-top: calc(3.625rem - var(--save-size) / 2);
 }
 
@@ -76,16 +58,6 @@ app-bottom-sheet.editing {
   }
 }
 
-.tab-icon {
-  flex-shrink: 0;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-}
-
-.panel[hidden] {
-  display: none;
-}
-
 .loading {
   margin: 0;
   color: var(--color-text-muted);
@@ -100,11 +72,5 @@ app-bottom-sheet.editing {
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation-duration: 2s;
-  }
-}
-
-@media (max-width: 32rem) {
-  .tab-icon {
-    display: none;
   }
 }

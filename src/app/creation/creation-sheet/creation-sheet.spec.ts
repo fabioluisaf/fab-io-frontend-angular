@@ -6,7 +6,6 @@ import { EditRequests } from '../../core/edit-requests';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { InstitutionsApi } from '../../payment-methods/institutions-api';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
-import { PlannedGroupsApi } from '../../planned-groups/planned-groups-api';
 import { buildRecurring } from '../../recurring/testing/recurring-builder';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
 import { CreationSheet } from './creation-sheet';
@@ -32,7 +31,6 @@ describe('CreationSheet', () => {
           provide: InstitutionsApi,
           useValue: { list: () => of([]), create: () => of(undefined) },
         },
-        { provide: PlannedGroupsApi, useValue: { list: () => of([]) } },
       ],
     });
   });
@@ -57,59 +55,21 @@ describe('CreationSheet', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
-  async function chooseTab(fixture: ComponentFixture<CreationSheet>, label: string) {
-    const element: HTMLElement = fixture.nativeElement;
-    [...element.querySelectorAll<HTMLLabelElement>('.tabs label.option')]
-      .find((option) => option.textContent?.trim() === label)!
-      .querySelector('input')!
-      .click();
-    fixture.detectChanges();
-    await renderDeferred(fixture);
-  }
-
-  function visiblePanel(element: HTMLElement): string | null | undefined {
-    return element.querySelector('.panel:not([hidden])')?.getAttribute('aria-label');
-  }
-
-  it('should open on the expense tab with the other kinds as tabs', async () => {
+  it('should open with only the new expense form and its save button', async () => {
     const { element } = await openSheet();
 
-    expect(
-      [...element.querySelectorAll('.tabs label.option')].map((tab) => tab.textContent?.trim()),
-    ).toEqual(['Gasto', 'Planejar', 'Grupo', 'Método', 'Instituição']);
-    expect(element.querySelector<HTMLInputElement>('.tabs input:checked')?.value).toBe('expense');
-    expect(visiblePanel(element)).toBe('Novo gasto');
+    expect(element.querySelector('.title')?.textContent).toBe('Novo gasto');
+    expect(element.querySelector('.tabs')).toBeNull();
     expect(element.querySelector('app-expense-form')).not.toBeNull();
-    expect(element.querySelector('dialog')?.classList).not.toContain('expanded');
-    expect(TestBed.inject(ControlBarState).hidden()).toBe(true);
-  });
-
-  it('should keep what was filled in a tab while visiting another one', async () => {
-    const { fixture, element } = await openSheet();
-    const expenseForm = element.querySelector('app-expense-form');
-
-    await chooseTab(fixture, 'Método');
-    expect(visiblePanel(element)).toBe('Novo método de pagamento');
-
-    await chooseTab(fixture, 'Gasto');
-    expect(visiblePanel(element)).toBe('Novo gasto');
-    expect(element.querySelector('app-expense-form')).toBe(expenseForm);
-  });
-
-  it('should show the save button tied to the expense form only on the expense tab', async () => {
-    const { fixture, element } = await openSheet();
-    const saveButton = () => element.querySelector<HTMLButtonElement>('.save-button');
-
-    expect(saveButton()?.getAttribute('form')).toBe(
+    expect(element.querySelector('app-recurring-form')).toBeNull();
+    expect(element.querySelector('.save-button')?.getAttribute('form')).toBe(
       element.querySelector('app-expense-form form')?.id,
     );
-    expect(saveButton()?.getAttribute('aria-label')).toBe('Salvar gasto');
-
-    await chooseTab(fixture, 'Planejar');
-    expect(saveButton()).toBeNull();
-
-    await chooseTab(fixture, 'Gasto');
-    expect(saveButton()).not.toBeNull();
+    expect(element.querySelector('.save-button')?.getAttribute('aria-label')).toBe(
+      'Salvar gasto',
+    );
+    expect(element.querySelector('dialog')?.classList).not.toContain('expanded');
+    expect(TestBed.inject(ControlBarState).hidden()).toBe(true);
   });
 
   it('should close and announce the change after saving an expense', async () => {
@@ -126,30 +86,9 @@ describe('CreationSheet', () => {
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);
   });
 
-  it('should return to the method tab after creating the missing institution', async () => {
+  it('should start with a fresh form every time it opens', async () => {
     const { fixture, element } = await openSheet();
-    await chooseTab(fixture, 'Método');
-
-    fixture.debugElement
-      .query((node) => node.name === 'app-payment-method-form')
-      .triggerEventHandler('institutionRequested');
-    fixture.detectChanges();
-    await renderDeferred(fixture);
-    expect(visiblePanel(element)).toBe('Nova instituição');
-
-    fixture.debugElement
-      .query((node) => node.name === 'app-institution-form')
-      .triggerEventHandler('saved');
-    fixture.detectChanges();
-
-    expect(TestBed.inject(DataChanges).institutions()).toBe(1);
-    expect(visiblePanel(element)).toBe('Novo método de pagamento');
-    expect(element.querySelector('dialog')?.open).toBe(true);
-  });
-
-  it('should start fresh on the expense tab every time it opens', async () => {
-    const { fixture, element } = await openSheet();
-    await chooseTab(fixture, 'Instituição');
+    const firstForm = element.querySelector('app-expense-form');
 
     element.querySelector('dialog')!.close();
     fixture.detectChanges();
@@ -158,11 +97,11 @@ describe('CreationSheet', () => {
     fixture.detectChanges();
     await renderDeferred(fixture);
 
-    expect(visiblePanel(element)).toBe('Novo gasto');
-    expect(element.querySelector('app-institution-form')).toBeNull();
+    expect(element.querySelector('app-expense-form')).not.toBeNull();
+    expect(element.querySelector('app-expense-form')).not.toBe(firstForm);
   });
 
-  it('should open the matching form without tabs when an edit is requested', async () => {
+  it('should open the matching form when an edit is requested', async () => {
     const fixture = TestBed.createComponent(CreationSheet);
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
@@ -173,9 +112,10 @@ describe('CreationSheet', () => {
     fixture.detectChanges();
     await renderDeferred(fixture);
 
-    expect(element.querySelector('.edit-title')?.textContent).toBe('Editar recorrente');
-    expect(element.querySelector('.tabs')).toBeNull();
+    expect(element.querySelector('.title')?.textContent).toBe('Editar recorrente');
     expect(element.querySelector('app-recurring-form')).not.toBeNull();
+    expect(element.querySelector('app-expense-form')).toBeNull();
+    expect(element.querySelector('.save-button')).toBeNull();
     expect(TestBed.inject(EditRequests).request()).toBeNull();
 
     fixture.debugElement
@@ -184,22 +124,6 @@ describe('CreationSheet', () => {
     fixture.detectChanges();
 
     expect(TestBed.inject(DataChanges).recurring()).toBe(1);
-    expect(element.querySelector('dialog')?.open).toBe(false);
-  });
-
-  it('should manage and apply planned groups in the group tab', async () => {
-    const { fixture, element } = await openSheet();
-
-    await chooseTab(fixture, 'Grupo');
-    expect(visiblePanel(element)).toBe('Grupos de gastos planejados');
-    expect(element.querySelector('app-groups-panel')).not.toBeNull();
-
-    fixture.debugElement
-      .query((node) => node.name === 'app-groups-panel')
-      .triggerEventHandler('applied');
-    fixture.detectChanges();
-
-    expect(TestBed.inject(DataChanges).expenses()).toBe(1);
     expect(element.querySelector('dialog')?.open).toBe(false);
   });
 });

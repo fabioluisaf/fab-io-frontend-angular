@@ -5,7 +5,6 @@ import { expectedOpenInvoice, invoicePurchaseDates } from './invoices/invoice';
 import { InvoicesApi } from './invoices/invoices-api';
 import { PaymentMethod } from './payment-methods/payment-method';
 import { PaymentMethodsApi } from './payment-methods/payment-methods-api';
-import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
 import { OfflinePrefetch } from './offline-prefetch';
 import { ForecastApi, ForecastMonth } from './planning/forecast-api';
 import { RecurringApi } from './recurring/recurring-api';
@@ -48,7 +47,6 @@ describe('OfflinePrefetch', () => {
         },
         { provide: PaymentMethodsApi, useValue: { list: listMethods } },
         { provide: InvoicesApi, useValue: { list: listInvoices } },
-        { provide: PlannedGroupsApi, useValue: { list: () => of([]) } },
         { provide: RecurringApi, useValue: { list: () => of([]), listPending, listSuggestions } },
         {
           provide: StretchingApi,

@@ -7,7 +7,6 @@ import { pendingRange } from './invoices/invoice-occurrences';
 import { InvoicesApi } from './invoices/invoices-api';
 import { isCreditCard, PaymentMethod } from './payment-methods/payment-method';
 import { PaymentMethodsApi } from './payment-methods/payment-methods-api';
-import { PlannedGroupsApi } from './planned-groups/planned-groups-api';
 import { FORECAST_MONTHS, ForecastApi } from './planning/forecast-api';
 import { listLatePending, listUpcomingPending } from './planning/planning-attention';
 import { RecurringApi } from './recurring/recurring-api';
@@ -22,7 +21,6 @@ const PARALLEL_IMAGES = 4;
 export class OfflinePrefetch {
   private readonly expensesApi = inject(ExpensesApi);
   private readonly forecastApi = inject(ForecastApi);
-  private readonly groupsApi = inject(PlannedGroupsApi);
   private readonly invoicesApi = inject(InvoicesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
   private readonly recurringApi = inject(RecurringApi);
@@ -88,7 +86,6 @@ export class OfflinePrefetch {
 
     return [
       this.expensesApi.listPlanned(),
-      this.groupsApi.list(),
       this.recurringApi.list(),
       this.recurringApi.listSuggestions(),
       listLatePending(this.recurringApi, today),
