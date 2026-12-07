@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.21.0
+- Gastos: o botão de criar saiu da barra inferior e virou o botão "Novo gasto", logo abaixo da busca e dos filtros.
+- O card de criar ficou só com o gasto. Planejar continua pela página de planejamento, e método e instituição pelas Configurações.
+- Os grupos de gastos (aplicar vários gastos de uma vez) foram removidos. O agrupamento dos recorrentes no planejamento continua.
+- Parcelas: no lugar do rolo, um seletor "À vista | Parcelado" com 2x, 3x, 4x, 5x, 6x, 10x, 12x e "Outro" para qualquer número.
+- Em todas as gavetas, o botão "Salvar" fica flutuando no rodapé do card, com texto no lugar do ✓.
+- As gavetas abrem ocupando 75% da tela, em vez da metade.
+
 ## 2.20.1
 - Correção: no número de parcelas, a rodinha do mouse anda uma parcela por vez (antes pulava de 2 em 2) e dá para arrastar o rolo com o mouse.
 - Correção: no app instalado do iPhone, com o teclado aberto num card flutuante, não aparece mais o conteúdo de trás entre o card e a barra do teclado.
