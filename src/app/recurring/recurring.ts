@@ -18,7 +18,6 @@ export interface NewRecurring {
   weekdays: readonly Weekday[];
   start: string;
   end: string | null;
-  automatic: boolean;
   group: string | null;
 }
 
@@ -40,13 +39,11 @@ export interface Recurring extends NewRecurring {
 export interface PendingDate {
   recurringId: string;
   date: string;
-  automatic: boolean;
 }
 
 export interface PendingOccurrence {
   recurring: Recurring;
   date: string;
-  automatic: boolean;
 }
 
 export interface ResolvedOccurrence {
@@ -161,9 +158,9 @@ export function joinPending(
   pending: readonly PendingDate[],
 ): PendingOccurrence[] {
   const byId = new Map(recurring.map((item) => [item.id, item]));
-  return pending.flatMap(({ recurringId, date, automatic }) => {
+  return pending.flatMap(({ recurringId, date }) => {
     const item = byId.get(recurringId);
-    return item ? [{ recurring: item, date, automatic }] : [];
+    return item ? [{ recurring: item, date }] : [];
   });
 }
 
@@ -186,6 +183,6 @@ export function groupOccurrencesByDate(
   return groups;
 }
 
-export function needsAttention({ date, automatic }: PendingOccurrence, today: string): boolean {
-  return date < today || (date === today && !automatic);
+export function needsAttention({ date }: PendingOccurrence, today: string): boolean {
+  return date <= today;
 }

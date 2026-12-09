@@ -98,7 +98,6 @@ describe('RecurringForm', () => {
       weekdays: [],
       start: '2026-11-30',
       end: null,
-      automatic: true,
       group: null,
     });
   });
@@ -111,7 +110,6 @@ describe('RecurringForm', () => {
   it('should plan something that happens only once', async () => {
     await fixture.whenStable();
     expect(element.querySelector<HTMLInputElement>('input[value="UMA_VEZ"]')!.checked).toBe(true);
-    expect(element.textContent).not.toContain('Lançar automaticamente');
     expect(element.textContent).not.toContain('Termina em');
 
     await type('.amount-input', '25000');
@@ -266,7 +264,6 @@ describe('RecurringForm', () => {
         name: 'Roller Jam',
         amount: 40,
         estimated: true,
-        automatic: false,
         description: 'Entrada',
         group: 'Patins',
         frequency: 'SEMANAL',
@@ -305,7 +302,6 @@ describe('RecurringForm', () => {
       weekdays: ['QUARTA', 'SABADO'],
       start: '2026-11-30',
       end: null,
-      automatic: false,
       group: 'Patins',
     });
   });
@@ -344,7 +340,6 @@ describe('RecurringForm', () => {
       times: 6,
     });
     await fixture.whenStable();
-    expect(element.querySelector('.switch')).toBeNull();
 
     await submit();
 
@@ -352,7 +347,6 @@ describe('RecurringForm', () => {
       expect.objectContaining({
         name: 'Luz',
         estimated: true,
-        automatic: false,
         paymentMethodId: 'pix',
         start: '2026-12-10',
       }),

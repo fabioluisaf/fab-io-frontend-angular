@@ -18,7 +18,6 @@ import { Observable, tap } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
 import {
-  AUTOMATIC_TAG,
   EntryCard,
   EntryTag,
   paymentTag,
@@ -95,7 +94,7 @@ export class PendingOccurrenceCard {
       ...(this.showDate() ? [{ label: this.dateLabel() }] : []),
       { label: recurring.category },
       paymentTag(recurring),
-      this.occurrence().automatic ? AUTOMATIC_TAG : RECURRING_TAG,
+      RECURRING_TAG,
     ];
   });
 

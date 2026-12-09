@@ -26,7 +26,7 @@ import { toCents } from '../../shared/amount-input';
 import { DateField } from '../../shared/date-field/date-field';
 import { DateRow } from '../../shared/date-field/date-row';
 import { formSubmission, hasErrors, MAX_TEXT_LENGTH } from '../../shared/form-submission';
-import { checkedValue, textValue } from '../../shared/input-value';
+import { textValue } from '../../shared/input-value';
 import { todayIsoDate } from '../../shared/iso-date';
 import { valueOr } from '../../shared/resource-value';
 import {
@@ -71,7 +71,6 @@ type Field = 'amount' | 'name' | 'method' | 'category' | 'start' | 'end';
 })
 export class RecurringForm {
   protected readonly textValue = textValue;
-  protected readonly checkedValue = checkedValue;
   private readonly api = inject(RecurringApi);
   private readonly expensesApi = inject(ExpensesApi);
   private readonly paymentMethodsApi = inject(PaymentMethodsApi);
@@ -122,7 +121,6 @@ export class RecurringForm {
     return picked.length > 0 ? picked : [weekdayOf(this.start() || this.today)];
   });
   protected readonly end = linkedSignal(() => this.recurring()?.end ?? '');
-  protected readonly automatic = linkedSignal(() => this.original()?.automatic ?? true);
   protected readonly methodId = linkedSignal<
     { methods: PaymentMethod[]; preferred: string | undefined },
     string | null
@@ -248,7 +246,6 @@ export class RecurringForm {
       weekdays: this.weekly() ? this.weekdays() : [],
       start: this.savedStart(),
       end: this.end() || null,
-      automatic: !this.estimated() && this.automatic(),
     };
     const editing = this.recurring();
     this.submission.send(

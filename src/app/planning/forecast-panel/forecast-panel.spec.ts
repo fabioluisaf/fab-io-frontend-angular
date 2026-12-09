@@ -53,8 +53,8 @@ describe('ForecastPanel', () => {
   const january = {
     expenses: [buildExpense({ id: 'parcela-3', name: 'Geladeira', amount: 300, installment })],
     pending: [
-      { recurringId: 'seguro', date: '2027-01-10', automatic: false },
-      { recurringId: 'luz', date: '2027-01-10', automatic: true },
+      { recurringId: 'seguro', date: '2027-01-10' },
+      { recurringId: 'luz', date: '2027-01-10' },
     ],
   };
   const recurring = [

@@ -25,7 +25,6 @@ export interface RecurringDto {
   diasSemana: Weekday[];
   inicio: string;
   fim: string | null;
-  lancamentoAutomatico: boolean;
   proximaData: string | null;
   pendentes: number;
   aumento: { valorAnterior: number; valorAtual: number; data: string } | null;
@@ -46,7 +45,6 @@ export interface SuggestionDto {
 export interface PendingDto {
   recorrenteId: string;
   data: string;
-  lancamentoAutomatico: boolean;
 }
 
 export interface ResolvedDto {
@@ -64,7 +62,6 @@ export function toPendingDate(dto: PendingDto): PendingDate {
   return {
     recurringId: dto.recorrenteId,
     date: requiredDate(dto.data),
-    automatic: dto.lancamentoAutomatico,
   };
 }
 
@@ -84,7 +81,6 @@ export function toRecurring(dto: RecurringDto): Recurring {
     weekdays: dto.diasSemana,
     start: requiredDate(dto.inicio),
     end: fromBrazilianDate(dto.fim),
-    automatic: dto.lancamentoAutomatico,
     nextDate: fromBrazilianDate(dto.proximaData),
     pending: dto.pendentes,
     increase: dto.aumento && {
@@ -109,7 +105,6 @@ export function toRecurringBody(recurring: NewRecurring) {
     diasSemana: recurring.weekdays,
     inicio: recurring.start,
     fim: recurring.end,
-    lancamentoAutomatico: recurring.automatic,
     grupoPlanejamento: recurring.group,
   };
 }

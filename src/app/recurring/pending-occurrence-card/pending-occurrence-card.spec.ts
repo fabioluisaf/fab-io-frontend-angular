@@ -44,9 +44,9 @@ describe('PendingOccurrenceCard', () => {
     vi.useRealTimers();
   });
 
-  async function render(recurring: Partial<Recurring>, date: string, automatic = false) {
+  async function render(recurring: Partial<Recurring>, date: string) {
     const fixture = TestBed.createComponent(PendingOccurrenceCard);
-    const occurrence = { recurring: buildRecurring(recurring), date, automatic };
+    const occurrence = { recurring: buildRecurring(recurring), date };
     fixture.componentRef.setInput('occurrence', occurrence);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
@@ -68,7 +68,7 @@ describe('PendingOccurrenceCard', () => {
 
   it('should ask to confirm a late estimated amount before launching it', async () => {
     const { fixture, element, click } = await render(
-      { name: 'Luz', amount: 180, estimated: true, automatic: false },
+      { name: 'Luz', amount: 180, estimated: true },
       '2026-11-28',
     );
     expect(element.querySelector('.tag.warning')?.textContent?.trim()).toBe('Atrasado 2 dias');
@@ -91,8 +91,8 @@ describe('PendingOccurrenceCard', () => {
     expect(TestBed.inject(DataChanges).recurring()).toBe(1);
   });
 
-  it('should wait for the user when a date no longer launches by itself', async () => {
-    const { element } = await render({ automatic: true }, '2026-11-30', false);
+  it('should wait for the user on the day itself, even with a fixed amount', async () => {
+    const { element } = await render({ estimated: false }, '2026-11-30');
 
     expect(element.querySelector('.tag.warning')?.textContent?.trim()).toBe('É hoje');
     expect(element.querySelector('.details')?.textContent).not.toContain('Automático');
@@ -100,7 +100,7 @@ describe('PendingOccurrenceCard', () => {
   });
 
   it('should put launching first when swiped right and skipping when swiped left', async () => {
-    const { element, labels } = await render({ estimated: true, automatic: false }, '2026-12-05');
+    const { element, labels } = await render({ estimated: true }, '2026-12-05');
     expect(labels('.swipe-side.start .swipe-action')).toEqual(['Confirmar', 'Já lancei', 'Editar']);
     expect(labels('.swipe-side.end .swipe-action')).toEqual(['Pular']);
     expect(labels('.menu-item')).toEqual(['Confirmar valor', 'Já lancei', 'Editar', 'Pular']);
@@ -133,9 +133,9 @@ describe('PendingOccurrenceCard', () => {
     expect(TestBed.inject(EditRequests).request()).toMatchObject({ kind: 'recurring' });
   });
 
-  it('should tell when it launches by itself and let the user skip it from the menu', async () => {
-    const { element, click, confirmSkip } = await render({}, '2026-12-05', true);
-    expect(element.querySelector('.details')?.textContent).toContain('Automático');
+  it('should leave a future date waiting quietly and let the user skip it from the menu', async () => {
+    const { element, click, confirmSkip } = await render({}, '2026-12-05');
+    expect(element.querySelector('.details')?.textContent).toContain('Recorrente');
     expect(element.querySelector('.tag.warning')).toBeNull();
     expect(element.querySelector('.actions')).toBeNull();
     expect(element.classList).not.toContain('attention');
@@ -159,7 +159,7 @@ describe('PendingOccurrenceCard', () => {
   });
 
   it('should link an expense that is not an installment', async () => {
-    const { element, click } = await render({ automatic: false }, '2026-11-30');
+    const { element, click } = await render({}, '2026-11-30');
     await click('Já lancei');
     const results = element.querySelectorAll<HTMLButtonElement>('.result');
     expect(results).toHaveLength(1);
@@ -170,7 +170,7 @@ describe('PendingOccurrenceCard', () => {
 
   it('should keep the card and explain when saving fails', async () => {
     api.launch.mockReturnValue(throwError(() => new Error('offline')));
-    const { element, click } = await render({ automatic: false }, '2026-11-30');
+    const { element, click } = await render({}, '2026-11-30');
 
     await click('Lançar');
     await click('Lançar gasto');

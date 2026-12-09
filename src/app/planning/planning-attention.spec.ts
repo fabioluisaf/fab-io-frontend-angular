@@ -19,9 +19,8 @@ describe('PlanningAttention', () => {
     );
     listPending.mockReset().mockReturnValue(
       of([
-        { recurringId: 'internet', date: '2026-11-10', automatic: false },
-        { recurringId: 'internet', date: '2026-12-01', automatic: false },
-        { recurringId: 'internet', date: '2026-12-01', automatic: true },
+        { recurringId: 'internet', date: '2026-11-10' },
+        { recurringId: 'internet', date: '2026-12-01' },
       ]),
     );
     TestBed.configureTestingModule({
@@ -60,11 +59,11 @@ describe('PlanningAttention', () => {
     const attention = TestBed.inject(PlanningAttention);
     await settle();
 
-    vi.setSystemTime(new Date(2026, 11, 2));
+    vi.setSystemTime(new Date(2026, 11, 5));
     TestBed.inject(DataChanges).recurringSaved();
     await settle();
 
-    expect(listPending).toHaveBeenLastCalledWith('2017-12-01', '2026-12-02', 'atrasados');
-    expect([attention.recurringCount(), attention.onceCount()]).toEqual([3, 2]);
+    expect(listPending).toHaveBeenLastCalledWith('2017-12-01', '2026-12-05', 'atrasados');
+    expect([attention.recurringCount(), attention.onceCount()]).toEqual([2, 3]);
   });
 });

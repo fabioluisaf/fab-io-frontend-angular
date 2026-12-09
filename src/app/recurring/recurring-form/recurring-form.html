@@ -51,20 +51,7 @@
         (valueChange)="amountKind.set($event)"
       />
       @if (estimated()) {
-        <p class="field-hint">Você confirma o valor a cada vez. Ele nunca é lançado sozinho.</p>
-      } @else {
-        <label class="switch">
-          <input
-            type="checkbox"
-            class="switch-input"
-            [checked]="automatic()"
-            (change)="automatic.set(checkedValue($event))"
-          />
-          <span>
-            <span class="switch-label">Lançar automaticamente</span>
-            <span class="field-hint">Entra nos gastos sozinho no dia.</span>
-          </span>
-        </label>
+        <p class="field-hint">Você confirma o valor a cada vez.</p>
       }
     </div>
   }

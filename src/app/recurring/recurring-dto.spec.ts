@@ -7,9 +7,10 @@ import {
 
 describe('recurring dto', () => {
   it('should map a pending date', () => {
-    expect(
-      toPendingDate({ recorrenteId: 'internet', data: '05/12/2026', lancamentoAutomatico: true }),
-    ).toEqual({ recurringId: 'internet', date: '2026-12-05', automatic: true });
+    expect(toPendingDate({ recorrenteId: 'internet', data: '05/12/2026' })).toEqual({
+      recurringId: 'internet',
+      date: '2026-12-05',
+    });
   });
 
   it('should map a suggestion', () => {
@@ -59,7 +60,6 @@ describe('recurring dto', () => {
         weekdays: ['SEGUNDA'],
         start: '2026-12-01',
         end: null,
-        automatic: false,
         group: 'Casa',
       }),
     ).toEqual({
@@ -74,7 +74,6 @@ describe('recurring dto', () => {
       diasSemana: ['SEGUNDA'],
       inicio: '2026-12-01',
       fim: null,
-      lancamentoAutomatico: false,
       grupoPlanejamento: 'Casa',
     });
   });

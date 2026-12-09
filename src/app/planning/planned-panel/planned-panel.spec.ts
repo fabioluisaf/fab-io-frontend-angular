@@ -34,7 +34,6 @@ describe('PlannedPanel', () => {
       name: 'Luz',
       amount: 180,
       estimated: true,
-      automatic: false,
       pending: 1,
     }),
     buildRecurring({ id: 'seguro', name: 'Seguro', amount: 1200, frequency: 'ANUAL' }),
@@ -74,8 +73,8 @@ describe('PlannedPanel', () => {
             list: () => of(recurring),
             listPending: () =>
               of([
-                { recurringId: 'luz', date: '2020-11-10', automatic: false },
-                { recurringId: 'internet', date: '2999-12-05', automatic: true },
+                { recurringId: 'luz', date: '2020-11-10' },
+                { recurringId: 'internet', date: '2999-12-05' },
               ]),
             listSuggestions: () => of([suggestion]),
             delete: remove,

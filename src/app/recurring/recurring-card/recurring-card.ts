@@ -12,12 +12,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideTrendingUp } from '@lucide/angular';
 import { Observable } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
-import {
-  AUTOMATIC_TAG,
-  EntryCard,
-  EntryTag,
-  paymentTag,
-} from '../../expenses/entry-card/entry-card';
+import { EntryCard, EntryTag, paymentTag } from '../../expenses/entry-card/entry-card';
 import { Expense } from '../../expenses/expense';
 import {
   ActionId,
@@ -54,7 +49,6 @@ export class RecurringCard {
       { label: describeSchedule(recurring) },
       { label: recurring.category },
       paymentTag(recurring),
-      ...(recurring.automatic ? [AUTOMATIC_TAG] : []),
     ];
   });
   private readonly historyOpen = signal(false);

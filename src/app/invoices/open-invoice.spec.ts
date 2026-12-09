@@ -39,9 +39,7 @@ describe('OpenInvoice', () => {
               of(
                 ['2026-12-01', '2026-12-13', '2026-12-14', '2027-01-13']
                   .filter((date) => date >= from && date <= to)
-                  .flatMap((date) =>
-                    ['luz', 'pix'].map((recurringId) => ({ recurringId, date, automatic: false })),
-                  ),
+                  .flatMap((date) => ['luz', 'pix'].map((recurringId) => ({ recurringId, date }))),
               ),
           },
         },

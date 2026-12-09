@@ -52,13 +52,12 @@ describe('recurring', () => {
     ).toBe(1200 + 1560 + 1200);
   });
 
-  it('should need attention when late, or today unless it is automatic', () => {
-    const needs = (automatic: boolean, date: string) =>
-      needsAttention({ recurring: buildRecurring(), date, automatic }, '2026-11-30');
+  it('should need attention when late or today', () => {
+    const needs = (date: string) =>
+      needsAttention({ recurring: buildRecurring(), date }, '2026-11-30');
 
-    expect(needs(true, '2026-11-29')).toBe(true);
-    expect(needs(true, '2026-11-30')).toBe(false);
-    expect(needs(false, '2026-11-30')).toBe(true);
-    expect(needs(false, '2026-12-01')).toBe(false);
+    expect(needs('2026-11-29')).toBe(true);
+    expect(needs('2026-11-30')).toBe(true);
+    expect(needs('2026-12-01')).toBe(false);
   });
 });

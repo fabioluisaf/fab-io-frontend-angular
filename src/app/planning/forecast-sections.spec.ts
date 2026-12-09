@@ -15,11 +15,10 @@ describe('forecastSections', () => {
         buildExpense({ id: 'com-data', realized: false, date: '2026-12-20' }),
       ],
       [
-        { recurring: buildRecurring({ amount: 50 }), date: '2026-12-05', automatic: true },
+        { recurring: buildRecurring({ amount: 50 }), date: '2026-12-05' },
         {
           recurring: buildRecurring({ id: 'luz', amount: 80 }),
           date: '2026-12-05',
-          automatic: false,
         },
       ],
     );

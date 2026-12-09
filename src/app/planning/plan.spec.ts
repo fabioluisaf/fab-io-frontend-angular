@@ -4,7 +4,7 @@ import { buildRecurring } from '../recurring/testing/recurring-builder';
 import { groupNames, planDays, planEntries, planGroups, planMonths, totalUntil } from './plan';
 
 function occurrence(date: string, overrides = {}): PendingOccurrence {
-  return { recurring: buildRecurring(overrides), date, automatic: false };
+  return { recurring: buildRecurring(overrides), date };
 }
 
 describe('plan', () => {

@@ -88,7 +88,6 @@ describe('InvoicesPage', () => {
                   name: 'Roller Jam',
                   amount: 40,
                   estimated: true,
-                  automatic: false,
                   category: 'Patins',
                   paymentMethodId: 'nubank',
                 }),
@@ -166,11 +165,11 @@ describe('InvoicesPage', () => {
 
   it('should count the recurring ones of that card and invoice as planned', async () => {
     pending = [
-      { recurringId: 'patins', date: '2026-11-13', automatic: false },
-      { recurringId: 'patins', date: '2026-11-25', automatic: false },
-      { recurringId: 'outro', date: '2026-11-25', automatic: false },
-      { recurringId: 'patins', date: '2026-12-13', automatic: false },
-      { recurringId: 'patins', date: '2026-12-14', automatic: false },
+      { recurringId: 'patins', date: '2026-11-13' },
+      { recurringId: 'patins', date: '2026-11-25' },
+      { recurringId: 'outro', date: '2026-11-25' },
+      { recurringId: 'patins', date: '2026-12-13' },
+      { recurringId: 'patins', date: '2026-12-14' },
     ];
     const { fixture, element } = await render();
     await fixture.whenStable();
@@ -204,9 +203,9 @@ describe('InvoicesPage', () => {
 
   it('should draw each month with the same planned total as its invoice', async () => {
     pending = [
-      { recurringId: 'patins', date: '2026-11-25', automatic: false },
-      { recurringId: 'outro', date: '2026-11-25', automatic: false },
-      { recurringId: 'patins', date: '2026-12-14', automatic: false },
+      { recurringId: 'patins', date: '2026-11-25' },
+      { recurringId: 'outro', date: '2026-11-25' },
+      { recurringId: 'patins', date: '2026-12-14' },
     ];
     const listPending = vi.spyOn(TestBed.inject(RecurringApi), 'listPending');
     const { fixture, element } = await render();
@@ -229,7 +228,7 @@ describe('InvoicesPage', () => {
   });
 
   it('should show an invoice that only has recurring ones', async () => {
-    pending = [{ recurringId: 'patins', date: '2026-11-10', automatic: false }];
+    pending = [{ recurringId: 'patins', date: '2026-11-10' }];
     const { fixture, element } = await render();
 
     element.querySelector<HTMLButtonElement>('app-month-strip .month')!.click();

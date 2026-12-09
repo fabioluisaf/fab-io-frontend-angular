@@ -68,9 +68,9 @@ describe('invoice occurrences', () => {
           buildRecurring({ id: 'luz', paymentMethodId: 'pix', amount: 90 }),
         ],
         [
-          { recurringId: 'netflix', date: '2026-10-15', automatic: true },
-          { recurringId: 'luz', date: '2026-10-20', automatic: true },
-          { recurringId: 'netflix', date: '2026-11-15', automatic: true },
+          { recurringId: 'netflix', date: '2026-10-15' },
+          { recurringId: 'luz', date: '2026-10-20' },
+          { recurringId: 'netflix', date: '2026-11-15' },
         ],
       );
 
@@ -96,7 +96,7 @@ describe('invoice occurrences', () => {
             estimated: true,
           }),
         ],
-        [{ recurringId: 'netflix', date: '2026-10-15', automatic: true }],
+        [{ recurringId: 'netflix', date: '2026-10-15' }],
       );
 
       expect(occurrences.planOf(november)).toEqual({ total: 160, estimated: true });
