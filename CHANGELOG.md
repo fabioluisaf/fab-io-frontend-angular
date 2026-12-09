@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.24.0
+- **Precisa do back do gastos 2.9.0 publicado antes.**
+- Planejamento: nenhum recorrente é lançado sozinho. Toda data vai para "Precisa de você", e o interruptor "Lançar automaticamente" saiu do formulário. Os gastos já lançados sozinhos continuam com a etiqueta "Automático".
+- Calendário: no lugar das setas, rolagem vertical contínua, com o nome do mês fixo no topo. Abre no mês da data escolhida e não mostra mais os dias dos meses vizinhos.
+- Lista de gastos e Planejar: botão + na ponta direita de cada dia, que abre o novo gasto ou o planejamento com aquela data preenchida.
+- Correção: na aba Recorrentes, "Precisa de você" mostrava também os gastos "uma vez" atrasados, e o número não batia com o da aba. Agora mostra só os recorrentes.
+
 ## 2.23.0
 - Alongamentos: o cronômetro ficou maior, com cerca de 17% da altura da tela. O tempo aparece grande, numa fonte mais fina, e os botões têm texto ("Zerar" e "Iniciar", "Pausar" ou "Continuar") em vez de ícones.
 - Correção: com uma gaveta aberta, arrastar fora da barrinha não rola mais a tela de trás. Vale para todas as gavetas.
