@@ -53,12 +53,7 @@ describe('PlanningAttention', () => {
     expect([attention.recurringCount(), attention.onceCount(), attention.total()]).toEqual([
       2, 2, 4,
     ]);
-    expect(attention.entries().map(({ kind, date }) => `${kind} ${date}`)).toEqual([
-      'occurrence 2026-11-10',
-      'expense 2026-11-27',
-      'occurrence 2026-12-01',
-      'expense 2026-12-01',
-    ]);
+    expect(attention.onceExpenses().map(({ date }) => date)).toEqual(['2026-11-27', '2026-12-01']);
   });
 
   it('should follow the changes and the current day', async () => {

@@ -7,7 +7,6 @@ import { RecurringApi } from '../recurring/recurring-api';
 import { RecurringStore } from '../recurring/recurring-store';
 import { addMonths, lastDayOfMonth, todayIsoDate } from '../shared/iso-date';
 import { lastLoadedValue } from '../shared/resource-value';
-import { planEntries } from './plan';
 import { PlannedStore } from './planned-store';
 
 const YEARS_OF_PENDING = 9;
@@ -60,7 +59,6 @@ export class PlanningAttention {
       .filter(({ date }) => date !== null && date <= this.request().today),
   );
   readonly onceCount = computed(() => this.onceExpenses().length);
-  readonly entries = computed(() => planEntries(this.onceExpenses(), this.occurrences()));
   readonly total = computed(() => this.recurringCount() + this.onceCount());
 
   reload(): void {

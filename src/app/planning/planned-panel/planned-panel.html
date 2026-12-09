@@ -89,15 +89,7 @@
         <ul class="list" role="list">
           @for (entry of pending(); track entry.key) {
             <li>
-              @if (entry.kind === 'expense') {
-                <app-expense-card
-                  [expense]="entry.expense"
-                  (editRequested)="editRequests.editExpense(entry.expense)"
-                  (copyRequested)="editRequests.copyExpense(entry.expense)"
-                  (realizeRequested)="confirmations.realize(entry.expense)"
-                  (deleteRequested)="confirmations.delete(entry.expense)"
-                />
-              } @else {
+              @if (entry.kind === 'occurrence') {
                 <app-pending-occurrence-card showDate [occurrence]="entry.occurrence" />
               }
             </li>
