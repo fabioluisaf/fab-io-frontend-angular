@@ -1,0 +1,9 @@
+<h3 class="day-label" [id]="headingId()">{{ date() | dayLabel }}</h3>
+<button
+  type="button"
+  class="add"
+  [attr.aria-label]="addLabel() + ' em ' + (date() | dayLabel)"
+  (click)="add.emit()"
+>
+  <svg lucidePlus aria-hidden="true"></svg>
+</button>

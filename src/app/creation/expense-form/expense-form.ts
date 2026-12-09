@@ -66,6 +66,7 @@ export class ExpenseForm {
 
   readonly expense = input<Expense | null>(null);
   readonly copyOf = input<Expense | null>(null);
+  readonly initialDate = input<string | null>(null);
   readonly saved = output<void>();
 
   protected readonly id = uniqueId('gasto');
@@ -91,7 +92,7 @@ export class ExpenseForm {
   protected readonly amountCents = signal(0);
   protected readonly name = signal('');
   protected readonly kind = signal<ExpenseKind>('realized');
-  protected readonly date = signal(todayIsoDate());
+  protected readonly date = linkedSignal(() => this.initialDate() ?? todayIsoDate());
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');

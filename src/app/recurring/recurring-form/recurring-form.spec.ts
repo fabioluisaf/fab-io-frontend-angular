@@ -328,7 +328,16 @@ describe('RecurringForm', () => {
     );
   });
 
-  it('should never launch an estimated amount by itself', async () => {
+  it('should start on the day it was asked for', async () => {
+    fixture.componentRef.setInput('initialDate', '2026-12-20');
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-date-field .trigger')?.textContent?.trim()).toBe(
+      '20 dez 2026',
+    );
+  });
+
+  it('should plan an estimated suggestion on its next date', async () => {
     fixture.componentRef.setInput('suggestion', {
       name: 'Luz',
       amount: 180,

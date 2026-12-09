@@ -80,6 +80,7 @@ export class RecurringForm {
   readonly recurring = input<Recurring | null>(null);
   readonly copyOf = input<Recurring | null>(null);
   readonly suggestion = input<RecurringSuggestion | null>(null);
+  readonly initialDate = input<string | null>(null);
   readonly saved = output<void>();
 
   protected readonly id = uniqueId('recorrente');
@@ -110,7 +111,9 @@ export class RecurringForm {
   );
   protected readonly interval = linkedSignal(() => this.original()?.interval ?? 1);
   private readonly initialStart = computed(() =>
-    this.copying() ? '' : (this.source()?.nextDate ?? this.recurring()?.start ?? this.today),
+    this.copying()
+      ? ''
+      : (this.source()?.nextDate ?? this.recurring()?.start ?? this.initialDate() ?? this.today),
   );
   protected readonly start = linkedSignal(() => this.initialStart());
   private readonly pickedWeekdays = linkedSignal<readonly Weekday[]>(
@@ -184,7 +187,7 @@ export class RecurringForm {
         : '';
     }
     return this.start() && this.start() < this.today
-      ? 'As datas que já passaram não serão lançadas.'
+      ? 'As datas que já passaram não entram em Precisa de você.'
       : this.firstDateHint();
   });
 

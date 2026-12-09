@@ -146,7 +146,7 @@ describe('ExpensesPage', () => {
     expect(create.disabled).toBe(false);
 
     create.click();
-    expect(TestBed.inject(EditRequests).request()).toEqual({ kind: 'new-expense' });
+    expect(TestBed.inject(EditRequests).request()).toEqual({ kind: 'new-expense', date: null });
   });
 
   it('should keep the filters when the page is opened again', async () => {

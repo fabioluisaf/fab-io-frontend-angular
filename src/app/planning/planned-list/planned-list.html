@@ -10,7 +10,15 @@
         }
       </h2>
     }
-    <h3 class="day-label">{{ day.date | dayLabel }}</h3>
+    @if (day.date) {
+      <app-day-heading
+        [date]="day.date"
+        addLabel="Planejar gasto"
+        (add)="editRequests.newRecurring(null, day.date)"
+      />
+    } @else {
+      <h3 class="day-label">{{ day.date | dayLabel }}</h3>
+    }
     <ul class="cards" role="list">
       @for (entry of day.entries; track entry.key) {
         <li>

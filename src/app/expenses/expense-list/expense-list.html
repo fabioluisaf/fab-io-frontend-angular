@@ -13,7 +13,12 @@
     @if (day.startsMonth && day.month) {
       <h2 class="month-label">{{ monthTitle(day.month + '-01') }}</h2>
     }
-    <h3 class="day-label" [id]="dayElementId(day.key) + '-titulo'">{{ day.date | dayLabel }}</h3>
+    <app-day-heading
+      [date]="day.date"
+      [headingId]="dayElementId(day.key) + '-titulo'"
+      addLabel="Novo gasto"
+      (add)="editRequests.newExpense(day.date)"
+    />
     <ul class="cards" role="list">
       @for (expense of day.expenses; track expense.id) {
         <li>

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { Page } from '../../core/api';
+import { EditRequests } from '../../core/edit-requests';
 import { provideAppLocale } from '../../core/locale';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
 import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubber';
@@ -84,6 +85,20 @@ describe('ExpenseList', () => {
     const element: HTMLElement = (await render()).nativeElement;
 
     expect(dayLabels(element)).toEqual(['19 de nov de 2026 — Quinta-feira']);
+  });
+
+  it('should ask for a new expense on the day of its heading', async () => {
+    list.mockReturnValue(
+      of({ items: [buildExpense({ id: 'a', date: '2026-11-19' })], hasNext: false }),
+    );
+    const element: HTMLElement = (await render()).nativeElement;
+
+    element.querySelector<HTMLButtonElement>('section.day .add')!.click();
+
+    expect(TestBed.inject(EditRequests).request()).toEqual({
+      kind: 'new-expense',
+      date: '2026-11-19',
+    });
   });
 
   it('should load older pages while the end of the list is visible and group expenses by day', async () => {

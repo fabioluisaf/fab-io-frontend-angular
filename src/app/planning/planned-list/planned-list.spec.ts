@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { EditRequests } from '../../core/edit-requests';
 import { provideAppLocale } from '../../core/locale';
 import { Expense } from '../../expenses/expense';
 import { ExpenseCard } from '../../expenses/expense-card/expense-card';
@@ -54,6 +55,36 @@ describe('PlannedList', () => {
     const element: HTMLElement = fixture.nativeElement;
     return { fixture, element, cards: () => element.querySelectorAll('app-expense-card').length };
   }
+
+  it('should ask to plan something on the day of its heading, but not without a date', async () => {
+    const fixture = TestBed.createComponent(PlannedList);
+    fixture.componentRef.setInput(
+      'entries',
+      planEntries(
+        [
+          buildExpense({ date: '2027-01-10', realized: false }),
+          buildExpense({
+            id: 'sem',
+            date: null,
+            invoiceDueDate: '2027-02-20',
+            realized: false,
+          }),
+        ],
+        [],
+      ),
+    );
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelectorAll('.add')).toHaveLength(1);
+    element.querySelector<HTMLButtonElement>('.add')!.click();
+
+    expect(TestBed.inject(EditRequests).request()).toEqual({
+      kind: 'new-recurring',
+      suggestion: null,
+      date: '2027-01-10',
+    });
+  });
 
   it('should load more at the end and always show the total of the whole month', async () => {
     const { fixture, element, cards } = await render();

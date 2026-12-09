@@ -62,6 +62,15 @@ describe('ExpenseForm', () => {
     await fixture.whenStable();
   });
 
+  it('should start on the day it was asked for', async () => {
+    fixture.componentRef.setInput('initialDate', '2026-11-15');
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-date-field .trigger')?.textContent?.trim()).toBe(
+      '15 nov 2026',
+    );
+  });
+
   function type(selector: string, value: string): void {
     const input = element.querySelector<HTMLInputElement>(selector)!;
     input.value = value;

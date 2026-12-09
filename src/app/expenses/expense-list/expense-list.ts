@@ -27,7 +27,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { InViewport } from '../../shared/in-viewport';
 import { useTimelineScroll } from '../../shared/timeline-scroll';
 import { TimelineScrubber } from '../../shared/timeline-scrubber/timeline-scrubber';
-import { DayLabelPipe } from '../day-label-pipe';
+import { DayHeading } from '../day-heading/day-heading';
 import { Expense, ExpenseFilter } from '../expense';
 import { ExpenseCard } from '../expense-card/expense-card';
 import { ExpenseListSelection } from '../expense-list-selection';
@@ -47,7 +47,7 @@ export function dayElementId(key: string): string {
 
 @Component({
   selector: 'app-expense-list',
-  imports: [ConfirmDialog, DayLabelPipe, ExpenseCard, InViewport, TimelineScrubber],
+  imports: [ConfirmDialog, DayHeading, ExpenseCard, InViewport, TimelineScrubber],
   templateUrl: './expense-list.html',
   styleUrl: './expense-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

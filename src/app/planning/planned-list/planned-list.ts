@@ -15,6 +15,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { EditRequests } from '../../core/edit-requests';
+import { DayHeading } from '../../expenses/day-heading/day-heading';
 import { DayLabelPipe } from '../../expenses/day-label-pipe';
 import { Expense } from '../../expenses/expense';
 import { ExpenseCard } from '../../expenses/expense-card/expense-card';
@@ -31,6 +32,7 @@ const PAGE_SIZE = 50;
   selector: 'app-planned-list',
   imports: [
     CurrencyPipe,
+    DayHeading,
     DayLabelPipe,
     ExpenseCard,
     InViewport,

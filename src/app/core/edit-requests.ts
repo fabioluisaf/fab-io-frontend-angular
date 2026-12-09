@@ -3,12 +3,12 @@ import { Expense } from '../expenses/expense';
 import { Recurring, RecurringSuggestion } from '../recurring/recurring';
 
 export type EditRequest =
-  | { kind: 'new-expense' }
+  | { kind: 'new-expense'; date: string | null }
   | { kind: 'expense'; expense: Expense }
   | { kind: 'copy-expense'; expense: Expense }
   | { kind: 'recurring'; recurring: Recurring }
   | { kind: 'copy-recurring'; recurring: Recurring }
-  | { kind: 'new-recurring'; suggestion: RecurringSuggestion | null };
+  | { kind: 'new-recurring'; suggestion: RecurringSuggestion | null; date: string | null };
 
 @Injectable({ providedIn: 'root' })
 export class EditRequests {
@@ -16,8 +16,8 @@ export class EditRequests {
 
   readonly request = this.pending.asReadonly();
 
-  newExpense(): void {
-    this.pending.set({ kind: 'new-expense' });
+  newExpense(date: string | null = null): void {
+    this.pending.set({ kind: 'new-expense', date });
   }
 
   editExpense(expense: Expense): void {
@@ -36,8 +36,8 @@ export class EditRequests {
     this.pending.set({ kind: 'copy-recurring', recurring });
   }
 
-  newRecurring(suggestion: RecurringSuggestion | null = null): void {
-    this.pending.set({ kind: 'new-recurring', suggestion });
+  newRecurring(suggestion: RecurringSuggestion | null = null, date: string | null = null): void {
+    this.pending.set({ kind: 'new-recurring', suggestion, date });
   }
 
   consume(): void {

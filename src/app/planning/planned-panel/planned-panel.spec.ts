@@ -308,6 +308,7 @@ describe('PlannedPanel', () => {
     expect(TestBed.inject(EditRequests).request()).toEqual({
       kind: 'new-recurring',
       suggestion,
+      date: null,
     });
 
     dismiss.click();
