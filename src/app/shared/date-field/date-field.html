@@ -31,27 +31,16 @@
     [attr.aria-label]="label()"
     (keydown.escape)="close()"
   >
-    <div class="panel-header">
-      <button
-        type="button"
-        class="nav"
-        [attr.aria-label]="mode() === 'month' ? 'Ano anterior' : 'Mês anterior'"
-        (click)="step(-1)"
-      >
-        <svg lucideChevronLeft aria-hidden="true"></svg>
-      </button>
-      <span class="panel-title" aria-live="polite">{{ title() }}</span>
-      <button
-        type="button"
-        class="nav"
-        [attr.aria-label]="mode() === 'month' ? 'Próximo ano' : 'Próximo mês'"
-        (click)="step(1)"
-      >
-        <svg lucideChevronRight aria-hidden="true"></svg>
-      </button>
-    </div>
-
     @if (mode() === 'month') {
+      <div class="panel-header">
+        <button type="button" class="nav" aria-label="Ano anterior" (click)="step(-1)">
+          <svg lucideChevronLeft aria-hidden="true"></svg>
+        </button>
+        <span class="panel-title" aria-live="polite">{{ title() }}</span>
+        <button type="button" class="nav" aria-label="Próximo ano" (click)="step(1)">
+          <svg lucideChevronRight aria-hidden="true"></svg>
+        </button>
+      </div>
       <div class="months" appSlidingIndicator activeSelector=".selected" [swell]="false">
         @for (month of months(); track month.value) {
           <button
@@ -72,22 +61,36 @@
           <span>{{ weekday }}</span>
         }
       </div>
-      <div class="days" appSlidingIndicator activeSelector=".selected" [swell]="false">
-        @for (day of days(); track day.iso) {
-          <button
-            type="button"
-            class="cell day"
-            [class.outside]="day.outside"
-            [class.today]="day.iso === today"
-            [class.selected]="day.iso === value()"
-            [attr.aria-label]="day.label"
-            [attr.aria-pressed]="day.iso === value()"
-            [attr.aria-current]="day.iso === today ? 'date' : null"
-            (click)="pick(day.iso)"
-          >
-            {{ day.day }}
-          </button>
-        }
+      <div #scroller class="scroller" (scroll)="onScroll(scroller)">
+        <div class="month-list" appSlidingIndicator activeSelector=".selected" [swell]="false">
+          @for (block of calendarMonths(); track block.key) {
+            <section
+              class="month-block"
+              role="group"
+              [attr.data-month]="block.key"
+              [attr.aria-label]="block.title"
+            >
+              <div class="month-title" aria-hidden="true">{{ block.title }}</div>
+              <div class="days">
+                @for (day of block.days; track day.iso) {
+                  <button
+                    type="button"
+                    class="cell day"
+                    [style.grid-column-start]="$first ? block.offset : null"
+                    [class.today]="day.iso === today"
+                    [class.selected]="day.iso === value()"
+                    [attr.aria-label]="day.label"
+                    [attr.aria-pressed]="day.iso === value()"
+                    [attr.aria-current]="day.iso === today ? 'date' : null"
+                    (click)="pick(day.iso)"
+                  >
+                    {{ day.day }}
+                  </button>
+                }
+              </div>
+            </section>
+          }
+        </div>
       </div>
     }
 

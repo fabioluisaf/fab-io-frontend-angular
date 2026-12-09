@@ -42,23 +42,43 @@ describe('DateField', () => {
     fixture.detectChanges();
   }
 
-  it('should show the chosen date in a short form and open the calendar on its month', () => {
+  function monthBlock(month: string): HTMLElement {
+    return element.querySelector<HTMLElement>(`.month-block[data-month="${month}"]`)!;
+  }
+
+  function monthKeys(): (string | null)[] {
+    return [...element.querySelectorAll('.month-block')].map((block) =>
+      block.getAttribute('data-month'),
+    );
+  }
+
+  it('should show the chosen date in a short form and open a scrolling calendar around its month', () => {
     expect(trigger().textContent?.trim()).toBe('19 nov 2026');
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
 
     open();
 
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
-    expect(element.querySelector('.panel-title')?.textContent).toBe('Novembro de 2026');
-    expect(element.querySelectorAll('.day').length).toBe(42);
-    expect(element.querySelector('.day.selected')?.textContent?.trim()).toBe('19');
-    expect(element.querySelector('.day')?.textContent?.trim()).toBe('1');
-    expect(element.querySelector('.day.outside')?.textContent?.trim()).toBe('1');
+    expect(element.querySelector('.nav')).toBeNull();
+    expect(monthKeys()[0]).toBe('2025-11');
+    expect(monthKeys().at(-1)).toBe('2028-11');
+    expect(monthBlock('2026-11').querySelector('.month-title')?.textContent?.trim()).toBe(
+      'Novembro de 2026',
+    );
+    expect(monthBlock('2026-11').querySelectorAll('.day').length).toBe(30);
+    expect(monthBlock('2026-11').querySelector<HTMLElement>('.day')!.style.gridColumnStart).toBe(
+      '1',
+    );
+    expect(monthBlock('2026-12').querySelector<HTMLElement>('.day')!.style.gridColumnStart).toBe(
+      '3',
+    );
+    expect(element.querySelectorAll('.day.selected').length).toBe(1);
+    expect(monthBlock('2026-11').querySelector('.day.selected')?.textContent?.trim()).toBe('19');
   });
 
   it('should pick a day, close the calendar and give focus back to the field', () => {
     open();
-    const day = [...element.querySelectorAll<HTMLButtonElement>('.day:not(.outside)')].find(
+    const day = [...monthBlock('2026-11').querySelectorAll<HTMLButtonElement>('.day')].find(
       (button) => button.textContent?.trim() === '5',
     )!;
 
@@ -70,17 +90,14 @@ describe('DateField', () => {
     expect(document.activeElement).toBe(trigger());
   });
 
-  it('should move between months', () => {
+  it('should add earlier months when scrolling near the top', () => {
     open();
 
-    element.querySelector<HTMLButtonElement>('button[aria-label="Próximo mês"]')!.click();
+    element.querySelector('.scroller')!.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
-    expect(element.querySelector('.panel-title')?.textContent).toBe('Dezembro de 2026');
 
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mês anterior"]')!.click();
-    element.querySelector<HTMLButtonElement>('button[aria-label="Mês anterior"]')!.click();
-    fixture.detectChanges();
-    expect(element.querySelector('.panel-title')?.textContent).toBe('Outubro de 2026');
+    expect(monthKeys()[0]).toBe('2024-11');
+    expect(monthKeys().at(-1)).toBe('2028-11');
   });
 
   it('should offer clearing only when allowed', () => {

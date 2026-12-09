@@ -139,6 +139,31 @@
   row-gap: 0.125rem;
 }
 
+.scroller {
+  max-block-size: 18.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.month-block + .month-block {
+  margin-block-start: 0.5rem;
+}
+
+.month-title {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: 0.375rem 0.5rem;
+  background-color: var(--color-surface-alt);
+  font-size: calc(1rem * var(--font-scale));
+  font-weight: 700;
+}
+
 .months {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -169,11 +194,6 @@
 .month {
   block-size: 2.75rem;
   text-transform: capitalize;
-}
-
-.day.outside {
-  color: var(--color-text-muted);
-  opacity: 0.55;
 }
 
 .day.today:not(.selected) {
