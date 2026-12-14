@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.25.0
+- Gastos em tela larga (a partir de 1440 px): a fatura aberta e os totais ficam juntos na coluna da esquerda, e a da direita vira um card de filtros com a busca por nome, os métodos de pagamento e as categorias. Nessa largura, a busca e a barrinha de filtros ativos saem do topo da lista. O total dos filtrados e dos selecionados continua no card de totais.
+- O botão de filtros ao lado da busca agora tem o ícone de funil.
+
 ## 2.24.0
 - **Precisa do back do gastos 2.9.0 publicado antes.**
 - Planejamento: nenhum recorrente é lançado sozinho. Toda data vai para "Precisa de você", e o interruptor "Lançar automaticamente" saiu do formulário. Os gastos já lançados sozinhos continuam com a etiqueta "Automático".
