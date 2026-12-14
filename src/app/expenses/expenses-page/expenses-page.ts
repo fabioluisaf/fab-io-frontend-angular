@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { LucideListFilter, LucidePlus } from '@lucide/angular';
+import { LucideFunnel, LucidePlus } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { AccountService } from '../../core/account';
 import { Connectivity } from '../../core/connectivity';
@@ -24,6 +24,7 @@ import { SwipeUp } from '../../shared/swipe-up';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { ExpenseFilter, FilteredTotals, MonthTotals as MonthTotalsData } from '../expense';
 import { ExpenseFilterBar } from '../expense-filter-bar/expense-filter-bar';
+import { ExpenseFilterOptions } from '../expense-filter-options/expense-filter-options';
 import { ExpenseFilterSheet } from '../expense-filter-sheet/expense-filter-sheet';
 import { ExpenseFilters } from '../expense-filters';
 import { ExpenseListSelection } from '../expense-list-selection';
@@ -54,11 +55,12 @@ type SheetContent = 'totals' | 'invoice';
     BottomSheet,
     SwipeUp,
     ExpenseFilterBar,
+    ExpenseFilterOptions,
     ExpenseFilterSheet,
     ExpenseList,
     ExpenseNameSearch,
     FilteredTotal,
-    LucideListFilter,
+    LucideFunnel,
     LucidePlus,
     MonthStrip,
     MonthTotals,
@@ -76,6 +78,7 @@ export class ExpensesPage {
   private readonly expenseFilters = inject(ExpenseFilters);
   private readonly sheet = viewChild.required(BottomSheet);
   private readonly list = viewChild.required(ExpenseList);
+  private readonly filterSheet = viewChild.required(ExpenseFilterSheet);
   private readonly dataVersion = inject(DataChanges).expenses;
   private readonly accounts = inject(AccountService);
   private readonly connectivity = inject(Connectivity);
@@ -101,6 +104,9 @@ export class ExpensesPage {
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
+  protected readonly showFilterBar = computed(
+    () => this.filters().length > 0 && !this.invoiceColumn(),
+  );
   protected readonly pickedFilters = computed(
     () => this.filters().filter((filter) => filter.kind !== 'name').length,
   );
@@ -153,7 +159,10 @@ export class ExpensesPage {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.controlBar.show());
     onChange(this.wide, () => this.closeSheet());
-    onChange(this.invoiceColumn, () => this.closeSheet());
+    onChange(this.invoiceColumn, () => {
+      this.closeSheet();
+      this.filterSheet().close();
+    });
     onChange(this.dataVersion, () => {
       this.selection.clear();
       this.refreshSummaries();

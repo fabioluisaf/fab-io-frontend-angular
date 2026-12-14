@@ -288,45 +288,75 @@
   }
 }
 
-.invoice-panel {
-  display: none;
-}
-
 @media (min-width: 90rem) {
   .layout {
     grid-template-columns: 20rem minmax(0, 40rem) 20rem;
     padding-inline-end: 0;
   }
 
+  .list {
+    --list-top-offset: calc(0.5rem + var(--create-space));
+    --timeline-scrubber-top: calc(1.5rem + var(--create-space) + var(--safe-area-top));
+  }
+
+  .side-column {
+    order: -1;
+    gap: 1.25rem;
+  }
+
   .invoice-panel {
+    flex: none;
+  }
+
+  .filter-panel {
     position: sticky;
     inset-block-start: calc(1rem + var(--safe-area-top));
-    display: block;
     align-self: start;
+    box-sizing: border-box;
+    max-block-size: calc(100dvh - var(--control-bar-clearance) - 3rem - var(--safe-area-top));
     margin-block-start: 1rem;
+    padding: 1.25rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background-color: var(--color-surface);
   }
 }
 
-.side-panel::-webkit-scrollbar {
+.filter-panel-title {
+  margin: 0 0 1rem;
+  font-size: calc(1.125rem * var(--font-scale));
+}
+
+.filter-panel-search {
+  margin-block-end: 1.25rem;
+}
+
+.side-panel::-webkit-scrollbar,
+.filter-panel::-webkit-scrollbar {
   inline-size: 0.375rem;
 }
 
-.side-panel::-webkit-scrollbar-button {
+.side-panel::-webkit-scrollbar-button,
+.filter-panel::-webkit-scrollbar-button {
   display: none;
 }
 
-.side-panel::-webkit-scrollbar-track {
+.side-panel::-webkit-scrollbar-track,
+.filter-panel::-webkit-scrollbar-track {
   margin-block: 1rem;
   background: transparent;
 }
 
-.side-panel::-webkit-scrollbar-thumb {
+.side-panel::-webkit-scrollbar-thumb,
+.filter-panel::-webkit-scrollbar-thumb {
   border-radius: 9999px;
   background-color: var(--color-border);
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  .side-panel {
+  .side-panel,
+  .filter-panel {
     scrollbar-color: var(--color-border) transparent;
     scrollbar-width: thin;
   }
