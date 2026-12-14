@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.26.0
+- Faturas: o card da fatura não mostra mais o status ("Aberta", "Fechada"). As datas de fechamento e vencimento foram para a direita do card, uma embaixo da outra, com o mês em três letras maiúsculas e o dia grande embaixo, como uma folhinha de calendário.
+
 ## 2.25.0
 - Gastos em tela larga (a partir de 1440 px): a fatura aberta e os totais ficam juntos na coluna da esquerda, e a da direita vira um card de filtros com a busca por nome, os métodos de pagamento e as categorias. Nessa largura, a busca e a barrinha de filtros ativos saem do topo da lista. O total dos filtrados e dos selecionados continua no card de totais.
 - O botão de filtros ao lado da busca agora tem o ícone de funil.
