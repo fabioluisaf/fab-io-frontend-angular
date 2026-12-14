@@ -1,10 +1,4 @@
-import {
-  currentInvoice,
-  expectedOpenInvoice,
-  Invoice,
-  invoicePurchaseDates,
-  invoiceStatus,
-} from './invoice';
+import { currentInvoice, expectedOpenInvoice, Invoice, invoicePurchaseDates } from './invoice';
 
 function invoice(id: string, closingDate: string, dueDate: string): Invoice {
   return { id, closingDate, dueDate, total: 0, planned: 0 };
@@ -13,13 +7,6 @@ function invoice(id: string, closingDate: string, dueDate: string): Invoice {
 describe('invoice', () => {
   const november = invoice('nov', '2026-11-14', '2026-11-21');
   const december = invoice('dez', '2026-12-14', '2026-12-21');
-
-  it('should tell whether an invoice is still open, already closed or past its due date', () => {
-    expect(invoiceStatus(december, '2026-12-13')).toBe('open');
-    expect(invoiceStatus(december, '2026-12-14')).toBe('closed');
-    expect(invoiceStatus(december, '2026-12-21')).toBe('closed');
-    expect(invoiceStatus(december, '2026-12-22')).toBe('past');
-  });
 
   it('should pick the first invoice still open, or the last one when all are closed', () => {
     expect(currentInvoice([november, december], '2026-11-20')?.id).toBe('dez');

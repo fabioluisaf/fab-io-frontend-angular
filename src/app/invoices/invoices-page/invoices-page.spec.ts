@@ -136,7 +136,11 @@ describe('InvoicesPage', () => {
         ?.getAttribute('aria-label'),
     ).toBe('dezembro de 2026');
     expect(element.querySelector('.summary-title')?.textContent).toBe('Fatura de dezembro de 2026');
-    expect(element.querySelector('.status-chip')?.textContent?.trim()).toBe('Aberta');
+    expect(
+      [...element.querySelectorAll('.summary-dates time')].map((date) =>
+        date.getAttribute('datetime'),
+      ),
+    ).toEqual(['2026-12-14', '2026-12-21']);
     expect(element.querySelector('.summary-total')?.textContent).toMatch(/R\$\s657,08/);
     expect(element.querySelector('.summary-planned')?.textContent).toMatch(
       /de R\$\s957,08 planejados/,
@@ -328,7 +332,7 @@ describe('InvoicesPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(element.querySelector('.status-chip')?.textContent?.trim()).toBe('Fechada');
+    expect(element.querySelector('.summary-title')?.textContent).toBe('Fatura de novembro de 2026');
     expect(element.querySelector('.status')?.textContent).toBe('Nenhum gasto nesta fatura.');
 
     element.querySelectorAll<HTMLInputElement>('.cards input')[1].click();

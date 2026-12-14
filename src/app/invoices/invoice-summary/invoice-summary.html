@@ -6,22 +6,33 @@
   [style.--card-color]="color()"
   [attr.aria-label]="title()"
 >
-  <div class="summary-header">
+  <div class="summary-main">
     <h2 class="summary-title">{{ title() }}</h2>
-    <span class="status-chip" [class]="status()">{{ statusLabels[status()] }}</span>
+    <p class="summary-total">{{ current.total | currency }}</p>
+    <p class="summary-planned">
+      de {{ plan().estimated ? '~' : '' }}{{ plan().total | currency }} planejados
+    </p>
   </div>
-  <p class="summary-total">{{ current.total | currency }}</p>
-  <p class="summary-planned">
-    de {{ plan().estimated ? '~' : '' }}{{ plan().total | currency }} planejados
-  </p>
   <dl class="summary-dates">
     <div>
       <dt>Fecha</dt>
-      <dd>{{ closingDay() }}</dd>
+      <dd>
+        @let closing = closingDay();
+        <time class="calendar-day" [attr.datetime]="closing.iso">
+          <span class="calendar-month">{{ closing.month }}</span>
+          <span class="calendar-number">{{ closing.day }}</span>
+        </time>
+      </dd>
     </div>
     <div>
       <dt>Vence</dt>
-      <dd>{{ dueDay() }}</dd>
+      <dd>
+        @let due = dueDay();
+        <time class="calendar-day" [attr.datetime]="due.iso">
+          <span class="calendar-month">{{ due.month }}</span>
+          <span class="calendar-number">{{ due.day }}</span>
+        </time>
+      </dd>
     </div>
   </dl>
 </section>
