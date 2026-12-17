@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.27.0
+- Alongamentos: o tempo total da rotina aparece como "aprox. 12 min", na tela da rotina e na lista de rotinas. Com o back do alongamentos 1.3.0, os exercícios por repetições entram na conta (3 s por repetição).
+
 ## 2.26.0
 - Faturas: o card da fatura não mostra mais o status ("Aberta", "Fechada"). As datas de fechamento e vencimento foram para a direita do card, uma embaixo da outra, com o mês em três letras maiúsculas e o dia grande embaixo, como uma folhinha de calendário.
 
