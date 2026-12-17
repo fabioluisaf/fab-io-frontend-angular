@@ -9,8 +9,8 @@ describe('stretch', () => {
   });
 
   it('should show short durations in seconds and longer ones in minutes', () => {
-    expect(durationLabel(45)).toBe('45 s');
-    expect(durationLabel(600)).toBe('10 min');
+    expect(durationLabel(45)).toBe('aprox. 45 s');
+    expect(durationLabel(600)).toBe('aprox. 10 min');
   });
 
   it('should step to the next multiple and stay within the limits', () => {
@@ -57,7 +57,7 @@ describe('stretch', () => {
     const routine = { id: 'r', name: 'Noite', icon: null, coverUrl: null, seconds: 0, steps: [] };
     expect(routineSummary(routine)).toBe('0 alongamentos');
     expect(routineSummary({ ...routine, seconds: 630, steps: [{} as never] })).toBe(
-      '1 alongamento · 11 min',
+      '1 alongamento · aprox. 11 min',
     );
   });
 });

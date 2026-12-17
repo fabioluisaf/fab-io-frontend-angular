@@ -41,7 +41,7 @@ export class RoutineHeader {
 
   protected readonly duration = computed(() => {
     const seconds = this.routine().seconds;
-    return seconds > 0 ? `cerca de ${durationLabel(seconds)}` : null;
+    return seconds > 0 ? durationLabel(seconds) : null;
   });
   protected readonly stuck = signal(false);
 

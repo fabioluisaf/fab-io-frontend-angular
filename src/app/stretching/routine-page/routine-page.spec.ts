@@ -86,7 +86,7 @@ describe('RoutinePage', () => {
 
     expect(element.querySelector('h1')?.textContent).toBe('Noite');
     expect(element.querySelector('.summary')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      '3 alongamentos · cerca de 10 min',
+      '3 alongamentos · aprox. 10 min',
     );
     expect(element.querySelector('.compact-title')?.textContent).toBe('Noite');
     element.remove();

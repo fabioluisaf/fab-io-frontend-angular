@@ -98,9 +98,9 @@ export function targetLabel(measure: Measure, sides: Sides, target: number): str
 
 export function durationLabel(seconds: number): string {
   if (seconds < 60) {
-    return `${seconds} s`;
+    return `aprox. ${seconds} s`;
   }
-  return `${Math.round(seconds / 60)} min`;
+  return `aprox. ${Math.round(seconds / 60)} min`;
 }
 
 export function routineSummary(routine: Routine): string {
