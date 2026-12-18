@@ -1,12 +1,12 @@
-# Pipeline: roda os testes e publica no GHCR a imagem da tag escolhida.
-# Execução manual: Actions > Pipeline > Run workflow > Use workflow from > Tags > escolher a tag (ex.: 1.1.1).
-name: Pipeline
+# Build: roda os testes e publica no GHCR a imagem da tag escolhida.
+# Execução manual: Actions > Build > Run workflow > Use workflow from > Tags > escolher a tag (ex.: 1.1.1).
+name: Build
 
 on:
   workflow_dispatch:
 
 concurrency:
-  group: pipeline-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
       - name: Validar tag
         run: |
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
-            echo "::error::Rode a Pipeline a partir de uma tag (Use workflow from > Tags), não da branch $GITHUB_REF_NAME."
+            echo "::error::Rode o Build a partir de uma tag (Use workflow from > Tags), não da branch $GITHUB_REF_NAME."
             exit 1
           fi
           if ! printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
@@ -80,5 +80,5 @@ jobs:
             echo '```'
             echo "$TAGS"
             echo '```'
-            echo "Próximo passo: **Actions > Release** na tag \`$GITHUB_REF_NAME\`."
+            echo "Próximo passo: **Actions > Deploy** na tag \`$GITHUB_REF_NAME\`."
           } >> "$GITHUB_STEP_SUMMARY"

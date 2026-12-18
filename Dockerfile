@@ -22,7 +22,7 @@ COPY docker/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=755 docker/99-versao.sh /docker-entrypoint.d/99-versao.sh
 COPY --from=build /app/dist/gerenciador-gastos/browser /usr/share/nginx/html
 
-# A Pipeline grava a versão (tag) na imagem: --build-arg VERSAO=X.Y.Z
+# O Build grava a versão (tag) na imagem: --build-arg VERSAO=X.Y.Z
 ARG VERSAO=0.0.0-des
 ENV BACKEND_URL=http://gastos-api:8080 \
     ALONGAMENTOS_URL=http://alongamentos-api:8080 \

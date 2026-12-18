@@ -1,17 +1,17 @@
-# Release: publica em produção a imagem gerada pela Pipeline na tag escolhida.
-# Execução manual: Actions > Release > Run workflow > Use workflow from > Tags > escolher a tag.
+# Deploy: publica em produção a imagem gerada pelo Build na tag escolhida.
+# Execução manual: Actions > Deploy > Run workflow > Use workflow from > Tags > escolher a tag.
 #
 # Atualiza o repositório gerenciador-gastos-deploy (o Argo CD faz o deploy)
 # e cria a GitHub Release da tag, se ainda não existir.
 # Rodar em uma tag antiga faz rollback de produção para aquela versão.
 # Requer o secret DEPLOY_TOKEN (token com permissão de escrita no repositório de deploy).
-name: Release
+name: Deploy
 
 on:
   workflow_dispatch:
 
 concurrency:
-  group: release
+  group: deploy
   cancel-in-progress: false
 
 permissions:
@@ -24,15 +24,15 @@ env:
   VERSAO: ${{ github.ref_name }}
 
 jobs:
-  release:
-    name: Release ${{ github.ref_name }}
+  deploy:
+    name: Deploy ${{ github.ref_name }}
     runs-on: ubuntu-latest
     environment: prod
     steps:
       - name: Validar tag
         run: |
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
-            echo "::error::Rode a Release a partir de uma tag (Use workflow from > Tags), não da branch $GITHUB_REF_NAME."
+            echo "::error::Rode o Deploy a partir de uma tag (Use workflow from > Tags), não da branch $GITHUB_REF_NAME."
             exit 1
           fi
           if ! printf '%s' "$VERSAO" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
@@ -48,10 +48,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Conferir imagem da Pipeline
+      - name: Conferir imagem do Build
         run: |
           if ! docker buildx imagetools inspect "$IMAGEM:$VERSAO" > /dev/null; then
-            echo "::error::Imagem $IMAGEM:$VERSAO não encontrada. Rode a Pipeline na tag $VERSAO antes."
+            echo "::error::Imagem $IMAGEM:$VERSAO não encontrada. Rode o Build na tag $VERSAO antes."
             exit 1
           fi
 
@@ -73,7 +73,7 @@ jobs:
             echo "Produção já está com $IMAGEM:$VERSAO."
             exit 0
           fi
-          git commit -m "release(web): $VERSAO" -m "Origem: $GITHUB_REPOSITORY@$GITHUB_SHA"
+          git commit -m "deploy(web): $VERSAO" -m "Origem: $GITHUB_REPOSITORY@$GITHUB_SHA"
 
           for tentativa in 1 2 3 4 5; do
             git push && exit 0
@@ -99,7 +99,7 @@ jobs:
       - name: Resumo
         run: |
           {
-            echo "### Release $VERSAO"
+            echo "### Deploy $VERSAO"
             echo "- Imagem: \`$IMAGEM:$VERSAO\`"
             echo "- O Argo CD aplica a mudança em até 3 minutos (ou clique em *Refresh* na aplicação fab-io-prod)."
           } >> "$GITHUB_STEP_SUMMARY"
