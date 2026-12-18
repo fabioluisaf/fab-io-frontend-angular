@@ -34,8 +34,11 @@
     tabindex="-1"
     autofocus
     appContainScroll
+    [appSheetEdgeDrag]="dialog"
     [class.scrolled]="scrolled()"
     (scroll)="updateScrolled()"
+    (dragged)="resize($event)"
+    (released)="settle($event)"
   >
     <ng-content />
   </div>

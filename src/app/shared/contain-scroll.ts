@@ -32,12 +32,12 @@ function innerScrollerTakes(event: WheelEvent, container: HTMLElement): boolean 
   return false;
 }
 
-function scrollsVertically(element: HTMLElement): boolean {
+export function scrollsVertically(element: HTMLElement): boolean {
   const overflow = element.ownerDocument.defaultView?.getComputedStyle(element).overflowY;
   return overflow === 'auto' || overflow === 'scroll';
 }
 
-function canScroll(element: HTMLElement, deltaY: number): boolean {
+export function canScroll(element: HTMLElement, deltaY: number): boolean {
   if (element.scrollHeight <= element.clientHeight) {
     return false;
   }

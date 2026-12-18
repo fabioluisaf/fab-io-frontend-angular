@@ -169,6 +169,94 @@ describe('BottomSheet', () => {
     expect(fixture.componentInstance.closed).toBe(1);
   });
 
+  function body(): HTMLElement {
+    return element.querySelector('.sheet-body')!;
+  }
+
+  function scrollBody(scrollTop: number): void {
+    Object.defineProperty(body(), 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(body(), 'clientHeight', { configurable: true, value: 500 });
+    body().scrollTop = scrollTop;
+  }
+
+  function touch(type: string, clientY: number, fingers = 1): Event {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    const touches = type === 'touchend' ? [] : Array.from({ length: fingers }, () => ({ clientX: 0, clientY }));
+    Object.assign(event, { touches });
+    body().querySelector('.content')!.dispatchEvent(event);
+    return event;
+  }
+
+  async function swipeBody(from: number, to: number, sheetHeight = 600): Promise<Event> {
+    vi.spyOn(dialog(), 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ y: 1000 - sheetHeight, width: 400, height: sheetHeight }),
+    );
+    touch('touchstart', from);
+    const move = touch('touchmove', (from + to) / 2);
+    touch('touchmove', to);
+    touch('touchend', to);
+    await fixture.whenStable();
+    return move;
+  }
+
+  it('should drag the sheet down from the content when it is scrolled to the top', async () => {
+    scrollBody(0);
+
+    const move = await swipeBody(300, 700);
+
+    expect(move.defaultPrevented).toBe(true);
+    expect(dialog().open).toBe(false);
+  });
+
+  it('should drag the sheet up from the content when it is scrolled to the bottom', async () => {
+    scrollBody(1500);
+
+    await swipeBody(700, 300);
+
+    expect(dialog().classList).toContain('expanded');
+  });
+
+  it('should leave the content scrolling while it has room in that direction', async () => {
+    scrollBody(200);
+
+    const down = await swipeBody(300, 700);
+    const up = await swipeBody(700, 300);
+
+    expect(down.defaultPrevented).toBe(false);
+    expect(up.defaultPrevented).toBe(false);
+    expect(dialog().open).toBe(true);
+    expect(dialog().classList).not.toContain('expanded');
+  });
+
+  it('should keep scrolling when a scroll reaches the top in the middle of the gesture', async () => {
+    scrollBody(20);
+    touch('touchstart', 300);
+    touch('touchmove', 320);
+    body().scrollTop = 0;
+    const pastTop = touch('touchmove', 700);
+    touch('touchend', 700);
+    await fixture.whenStable();
+
+    expect(pastTop.defaultPrevented).toBe(false);
+    expect(dialog().open).toBe(true);
+
+    const nextGesture = await swipeBody(300, 700);
+
+    expect(nextGesture.defaultPrevented).toBe(true);
+    expect(dialog().open).toBe(false);
+  });
+
+  it('should not take over gestures with more than one finger', async () => {
+    scrollBody(0);
+    touch('touchstart', 300, 2);
+    const move = touch('touchmove', 700, 2);
+    touch('touchend', 700);
+    await fixture.whenStable();
+
+    expect(move.defaultPrevented).toBe(false);
+    expect(dialog().open).toBe(true);
+  });
+
   it('should expand to the top when the content is tapped, but not on its controls', async () => {
     element.querySelector<HTMLElement>('.content')?.click();
     await fixture.whenStable();

@@ -13,6 +13,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { ContainScroll } from '../contain-scroll';
 import { SheetHandle } from '../sheet-handle';
+import { SheetEdgeDrag } from '../sheet-edge-drag';
 import { BackdropClick } from '../backdrop-click';
 
 export type CloseReason = 'escape' | 'dismiss';
@@ -25,7 +26,7 @@ const INTERACTIVE =
 
 @Component({
   selector: 'app-bottom-sheet',
-  imports: [BackdropClick, ContainScroll, SheetHandle],
+  imports: [BackdropClick, ContainScroll, SheetEdgeDrag, SheetHandle],
   templateUrl: './bottom-sheet.html',
   styleUrl: './bottom-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
