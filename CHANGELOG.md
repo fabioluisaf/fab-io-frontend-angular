@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.28.0
+- Gavetas (em todos os apps): com o conteúdo já no topo, arrastar para baixo em qualquer ponto da gaveta funciona como puxar a barrinha e fecha ou baixa a gaveta. Com o conteúdo já no fim, arrastar para cima a expande. Só vale se o arrasto começar com a rolagem já no limite: quem rola até o topo e continua puxando precisa soltar e arrastar de novo.
+- Correção: no alongamentos, arrastar o dedo sobre o cronômetro não rola mais a lista de trás.
+
 ## 2.27.0
 - Alongamentos: o tempo total da rotina aparece como "aprox. 12 min", na tela da rotina e na lista de rotinas. Com o back do alongamentos 1.3.0, os exercícios por repetições entram na conta (3 s por repetição).
 
