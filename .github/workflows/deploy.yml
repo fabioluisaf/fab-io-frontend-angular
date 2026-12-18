@@ -1,7 +1,7 @@
 # Deploy: publica em produção a imagem gerada pelo Build na tag escolhida.
 # Execução manual: Actions > Deploy > Run workflow > Use workflow from > Tags > escolher a tag.
 #
-# Atualiza o repositório gerenciador-gastos-deploy (o Argo CD faz o deploy)
+# Atualiza o repositório fab-io-deploy (o Argo CD faz o deploy)
 # e cria a GitHub Release da tag, se ainda não existir.
 # Rodar em uma tag antiga faz rollback de produção para aquela versão.
 # Requer o secret DEPLOY_TOKEN (token com permissão de escrita no repositório de deploy).
@@ -20,7 +20,7 @@ permissions:
 
 env:
   IMAGEM: ghcr.io/${{ github.repository_owner }}/gerenciador-gastos-web
-  REPO_DEPLOY: ${{ github.repository_owner }}/gerenciador-gastos-deploy
+  REPO_DEPLOY: ${{ github.repository_owner }}/fab-io-deploy
   VERSAO: ${{ github.ref_name }}
 
 jobs:
