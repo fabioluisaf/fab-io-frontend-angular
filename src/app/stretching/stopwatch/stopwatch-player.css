@@ -39,6 +39,7 @@
   background-color: color-mix(in srgb, var(--color-floating) 92%, transparent);
   box-shadow: var(--shadow-floating);
   pointer-events: auto;
+  touch-action: none;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
