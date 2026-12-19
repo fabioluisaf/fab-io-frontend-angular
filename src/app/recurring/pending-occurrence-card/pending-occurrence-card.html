@@ -2,6 +2,7 @@
 <app-entry-card
   planned
   noun="recorrente"
+  [uniform]="!attention() && mode() === 'idle' && !failed()"
   [entry]="item"
   [amount]="item.amount"
   [estimated]="item.estimated"

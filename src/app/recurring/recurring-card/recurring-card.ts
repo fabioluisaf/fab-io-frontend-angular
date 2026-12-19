@@ -12,7 +12,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideTrendingUp } from '@lucide/angular';
 import { Observable } from 'rxjs';
 import { DataChanges } from '../../core/data-changes';
-import { EntryCard, EntryTag, paymentTag } from '../../expenses/entry-card/entry-card';
+import { categoryTag, EntryCard, EntryTag, paymentTag } from '../../expenses/entry-card/entry-card';
 import { Expense } from '../../expenses/expense';
 import {
   ActionId,
@@ -47,7 +47,7 @@ export class RecurringCard {
     const recurring = this.recurring();
     return [
       { label: describeSchedule(recurring) },
-      { label: recurring.category },
+      categoryTag(recurring.category),
       paymentTag(recurring),
     ];
   });

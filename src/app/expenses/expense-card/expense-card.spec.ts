@@ -218,6 +218,21 @@ describe('ExpenseCard', () => {
     vi.restoreAllMocks();
   });
 
+  it('should leave the compact size when expanded', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+
+    const fixture = await renderFixture(buildExpense({ description: 'Texto bem comprido' }));
+    const card: HTMLElement = fixture.nativeElement.querySelector('app-entry-card');
+    expect(card.classList).toContain('compact');
+
+    card.querySelector<HTMLButtonElement>('.expand')!.click();
+    await fixture.whenStable();
+
+    expect(card.classList).not.toContain('compact');
+    vi.restoreAllMocks();
+  });
+
   it('should paint the gradient from the institution color to the payment method color', () => {
     const card = render(buildExpense({ paymentType: 'PIX' })).querySelector<HTMLElement>(
       '.expense-card',
@@ -246,5 +261,16 @@ describe('ExpenseCard', () => {
         .style.getPropertyValue('--institution-color'),
     ).toBe('');
     expect(tags(element)).toHaveLength(2);
+  });
+
+  it('should keep the category, institution and payment type in their own block on wide screens', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const element = render(buildExpense());
+    vi.unstubAllGlobals();
+
+    expect(
+      [...element.querySelectorAll('.origin > p')].map((line) => normalized(line.textContent)),
+    ).toEqual(['Casa', 'Nubank', 'Crédito']);
+    expect(tags(element)).toEqual([]);
   });
 });

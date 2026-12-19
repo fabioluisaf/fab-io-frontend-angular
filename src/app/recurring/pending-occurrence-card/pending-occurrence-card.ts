@@ -19,6 +19,7 @@ import { DataChanges } from '../../core/data-changes';
 import { EditRequests } from '../../core/edit-requests';
 import {
   EntryCard,
+  categoryTag,
   EntryTag,
   paymentTag,
   RECURRING_TAG,
@@ -92,7 +93,7 @@ export class PendingOccurrenceCard {
     return [
       ...(status ? [{ label: status, warning: true }] : []),
       ...(this.showDate() ? [{ label: this.dateLabel() }] : []),
-      { label: recurring.category },
+      categoryTag(recurring.category),
       paymentTag(recurring),
       RECURRING_TAG,
     ];

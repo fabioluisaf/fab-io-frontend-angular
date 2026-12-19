@@ -1,6 +1,7 @@
 import { CurrencyPipe, DOCUMENT, NgOptimizedImage } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +25,8 @@ import { ActionSwipe } from '../../shared/action-swipe/action-swipe';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ActionId, ItemAction, StartActions } from '../../shared/actions-menu/item-action';
 import { checkedValue } from '../../shared/input-value';
+import { mediaMatches } from '../../shared/media-matches';
+import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 
 export interface EntryCardItem {
   name: string;
@@ -34,12 +37,18 @@ export interface EntryCardItem {
 
 export interface EntryTag {
   label: string;
+  kind?: 'category' | 'payment';
   icon?: 'recurring';
   imageUrl?: string | null;
   warning?: boolean;
+  shrinkable?: boolean;
 }
 
 export const RECURRING_TAG: EntryTag = { label: 'Recorrente', icon: 'recurring' };
+
+export function categoryTag(category: string): EntryTag {
+  return { label: category, kind: 'category' };
+}
 
 export function paymentTag({
   institution,
@@ -47,12 +56,14 @@ export function paymentTag({
 }: Pick<EntryCardItem, 'institution' | 'paymentType'>): EntryTag {
   return {
     label: `${institution.name} · ${PAYMENT_TYPE_LABELS[paymentType]}`,
+    kind: 'payment',
     imageUrl: institution.iconUrl,
+    shrinkable: true,
   };
 }
 
-function isCut(element: HTMLElement | null): boolean {
-  return !!element && element.scrollWidth > element.clientWidth;
+function isCut(element: HTMLElement): boolean {
+  return element.scrollWidth > element.clientWidth;
 }
 
 @Component({
@@ -70,6 +81,7 @@ function isCut(element: HTMLElement | null): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.planned]': 'planned()',
+    '[class.compact]': 'compact()',
     '[class.attention]': 'attention()',
     '[class.expandable]': 'expandable()',
     '[class.selectable]': 'selectable()',
@@ -93,6 +105,7 @@ export class EntryCard {
   readonly attention = input(false);
   readonly detailsId = input<string | null>(null);
   readonly expanded = model(false);
+  readonly uniform = input(true);
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly busy = input(false);
@@ -109,7 +122,19 @@ export class EntryCard {
     ...this.menuExtras(),
     this.endAction(),
   ]);
+  protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
+  protected readonly category = computed(
+    () => this.tags().find(({ kind }) => kind === 'category')?.label,
+  );
+  protected readonly showsPayment = computed(() =>
+    this.tags().some(({ kind }) => kind === 'payment'),
+  );
+  protected readonly paymentLabel = computed(() => PAYMENT_TYPE_LABELS[this.entry().paymentType]);
+  protected readonly shownTags = computed(() =>
+    this.wide() ? this.tags().filter(({ kind }) => !kind) : this.tags(),
+  );
   private readonly textCut = signal(false);
+  protected readonly compact = computed(() => this.uniform() && !this.expanded());
   protected readonly paymentColor = computed(() => paymentColorOf(this.entry().paymentType));
   protected readonly expandable = computed(
     () => this.expanded() || this.textCut() || this.detailsId() !== null,
@@ -117,8 +142,15 @@ export class EntryCard {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    afterRenderEffect({
+      read: () => {
+        this.entry();
+        this.shownTags();
+        this.compact();
+        this.measureText();
+      },
+    });
     afterNextRender(() => {
-      this.measureText();
       if (!this.view?.ResizeObserver) {
         return;
       }
@@ -140,7 +172,9 @@ export class EntryCard {
     }
     const element = this.host.nativeElement;
     this.textCut.set(
-      isCut(element.querySelector('.name')) || isCut(element.querySelector('.description')),
+      [
+        ...element.querySelectorAll<HTMLElement>('.name, .description, .tag-label, .origin-text'),
+      ].some(isCut),
     );
   }
 }

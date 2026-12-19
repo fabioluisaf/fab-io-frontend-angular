@@ -11,6 +11,20 @@
     [style.--institution-color]="item.institution.color"
     [style.--payment-color]="paymentColor()"
   >
+    @if (wide()) {
+      <div class="origin">
+        <p class="origin-category origin-text">{{ category() }}</p>
+        @if (showsPayment()) {
+          <p class="origin-institution">
+            @if (item.institution.iconUrl; as iconUrl) {
+              <img class="institution-icon" [ngSrc]="iconUrl" width="18" height="18" alt="" />
+            }
+            <span class="origin-text">{{ item.institution.name }}</span>
+          </p>
+          <p class="origin-payment">{{ paymentLabel() }}</p>
+        }
+      </div>
+    }
     @if (selectable()) {
       <input
         type="checkbox"
@@ -22,44 +36,59 @@
       />
     }
     <div class="body">
-      <div class="summary">
-        <div class="heading">
-          <h4 class="name">{{ item.name }}</h4>
-          @if (nameSuffix(); as suffix) {
-            <span class="installment">{{ suffix }}</span>
-          }
+      <div class="overview">
+        <div class="summary">
+          <div class="heading">
+            <h4 class="name">{{ item.name }}</h4>
+            @if (nameSuffix(); as suffix) {
+              <span class="installment">{{ suffix }}</span>
+            }
+          </div>
+          <p class="amount" [class.refund]="amount() < 0">
+            <span class="amount-value">{{ estimated() ? '~' : '' }}{{ amount() | currency }}</span>
+            @if (amountSuffix(); as suffix) {
+              <span class="installment">{{ suffix }}</span>
+            }
+          </p>
         </div>
-        <p class="amount" [class.refund]="amount() < 0">
-          <span class="amount-value">{{ estimated() ? '~' : '' }}{{ amount() | currency }}</span>
-          @if (amountSuffix(); as suffix) {
-            <span class="installment">{{ suffix }}</span>
-          }
-        </p>
-      </div>
 
-      <ul class="details" role="list">
-        @for (tag of tags(); track $index) {
-          <li class="tag" [class.warning]="tag.warning">
-            @if (tag.imageUrl; as imageUrl) {
-              <img class="institution-icon" [ngSrc]="imageUrl" width="16" height="16" alt="" />
+        @if (shownTags().length > 0 || item.description) {
+          <div class="meta">
+            @if (shownTags().length > 0) {
+              <ul class="details" role="list">
+                @for (tag of shownTags(); track $index) {
+                  <li class="tag" [class.warning]="tag.warning" [class.shrinkable]="tag.shrinkable">
+                    @if (tag.imageUrl; as imageUrl) {
+                      <img
+                        class="institution-icon"
+                        [ngSrc]="imageUrl"
+                        width="16"
+                        height="16"
+                        alt=""
+                      />
+                    }
+                    @if (tag.icon === 'recurring') {
+                      <svg lucideRepeat size="14" aria-hidden="true"></svg>
+                    }
+                    <span class="tag-label">{{ tag.label }}</span>
+                  </li>
+                }
+              </ul>
             }
-            @if (tag.icon === 'recurring') {
-              <svg lucideRepeat size="14" aria-hidden="true"></svg>
+
+            @if (item.description; as description) {
+              <p class="description">{{ description }}</p>
             }
-            {{ tag.label }}
-          </li>
+          </div>
         }
-      </ul>
-
-      @if (item.description; as description) {
-        <p class="description">{{ description }}</p>
-      }
+      </div>
 
       <ng-content select="[cardDetails]" />
       <div class="extra" (click)="$event.stopPropagation()">
         <ng-content />
       </div>
-
+    </div>
+    <div class="side">
       @if (expandable()) {
         <button
           type="button"
@@ -71,14 +100,14 @@
           <svg lucideChevronDown aria-hidden="true"></svg>
         </button>
       }
+      @if (!busy()) {
+        <app-actions-menu
+          class="actions-menu"
+          [label]="actionsLabel()"
+          [actions]="menuActions()"
+          (actionRequested)="actionRequested.emit($event)"
+        />
+      }
     </div>
-    @if (!busy()) {
-      <app-actions-menu
-        class="actions-menu"
-        [label]="actionsLabel()"
-        [actions]="menuActions()"
-        (actionRequested)="actionRequested.emit($event)"
-      />
-    }
   </article>
 </app-action-swipe>

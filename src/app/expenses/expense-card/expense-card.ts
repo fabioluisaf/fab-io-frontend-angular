@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCircle, LucideCircleCheck, LucideCircleDot } from '@lucide/angular';
-import { EntryCard, EntryTag, paymentTag } from '../entry-card/entry-card';
+import { categoryTag, EntryCard, EntryTag, paymentTag } from '../entry-card/entry-card';
 import { Expense } from '../expense';
 import { ExpensesApi } from '../expenses-api';
 import {
@@ -95,7 +95,7 @@ export class ExpenseCard {
     const late = this.late();
     return [
       ...(late ? [{ label: late, warning: true }] : []),
-      { label: expense.category },
+      categoryTag(expense.category),
       ...(!this.invoiceView() || this.showPayment() ? [paymentTag(expense)] : []),
     ];
   });
