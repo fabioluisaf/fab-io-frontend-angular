@@ -38,12 +38,16 @@ describe('recurring dto', () => {
   });
 
   it('should map a resolved occurrence, launched or skipped', () => {
-    expect(
-      toResolvedOccurrence({ data: '05/11/2026', gastoId: 'g1', valor: 99.9, automatica: true }),
-    ).toEqual({ date: '2026-11-05', expenseId: 'g1', amount: 99.9, automatic: true });
-    expect(
-      toResolvedOccurrence({ data: '05/10/2026', gastoId: null, valor: null, automatica: false }),
-    ).toEqual({ date: '2026-10-05', expenseId: null, amount: null, automatic: false });
+    expect(toResolvedOccurrence({ data: '05/11/2026', gastoId: 'g1', valor: 99.9 })).toEqual({
+      date: '2026-11-05',
+      expenseId: 'g1',
+      amount: 99.9,
+    });
+    expect(toResolvedOccurrence({ data: '05/10/2026', gastoId: null, valor: null })).toEqual({
+      date: '2026-10-05',
+      expenseId: null,
+      amount: null,
+    });
   });
 
   it('should send a recurring expense with the API field names', () => {

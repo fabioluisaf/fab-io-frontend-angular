@@ -50,7 +50,6 @@ export interface ResolvedOccurrence {
   date: string;
   expenseId: string | null;
   amount: number | null;
-  automatic: boolean;
 }
 
 export interface RecurringSuggestion {

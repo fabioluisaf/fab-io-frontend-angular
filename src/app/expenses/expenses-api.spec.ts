@@ -98,7 +98,6 @@ describe('ExpensesApi', () => {
           },
           installment: { number: 2, count: 3, purchaseId: 'compra', purchaseAmount: 37.5 },
           invoiceDueDate: '2026-12-21',
-          autoLaunched: false,
         },
         {
           id: 'b',
@@ -112,7 +111,6 @@ describe('ExpensesApi', () => {
           institution: { id: 'banco', name: 'Banco', iconUrl: null, color: null },
           installment: null,
           invoiceDueDate: null,
-          autoLaunched: false,
         },
       ],
     });

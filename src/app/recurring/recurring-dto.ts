@@ -51,7 +51,6 @@ export interface ResolvedDto {
   data: string;
   gastoId: string | null;
   valor: number | null;
-  automatica: boolean;
 }
 
 function requiredDate(date: string): string {
@@ -127,6 +126,5 @@ export function toResolvedOccurrence(dto: ResolvedDto): ResolvedOccurrence {
     date: requiredDate(dto.data),
     expenseId: dto.gastoId,
     amount: dto.valor,
-    automatic: dto.automatica,
   };
 }

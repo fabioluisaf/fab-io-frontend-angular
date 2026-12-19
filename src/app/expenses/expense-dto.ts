@@ -30,7 +30,6 @@ export interface ExpenseDto {
     valorTotalCompra: number;
   };
   dataVencimentoFatura?: string;
-  lancadoAutomaticamente?: boolean;
 }
 
 export interface InstallmentPurchaseDto {
@@ -149,7 +148,6 @@ export function toExpense(dto: ExpenseDto): Expense {
         }
       : null,
     invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
-    autoLaunched: dto.lancadoAutomaticamente ?? false,
   };
 }
 

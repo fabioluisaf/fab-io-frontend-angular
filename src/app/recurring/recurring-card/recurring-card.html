@@ -38,7 +38,7 @@
           <li class="history-item">
             <span>{{ occurrence.date | date: 'dd/MM/yyyy' }}</span>
             @if (occurrence.amount !== null) {
-              <span class="history-kind">{{ occurrence.automatic ? 'Automático' : '' }}</span>
+              <span class="history-kind"></span>
               <span>{{ occurrence.amount | currency }}</span>
             } @else {
               <span class="history-kind">Pulado</span>

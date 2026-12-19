@@ -43,13 +43,8 @@
             @if (tag.imageUrl; as imageUrl) {
               <img class="institution-icon" [ngSrc]="imageUrl" width="16" height="16" alt="" />
             }
-            @switch (tag.icon) {
-              @case ('automatic') {
-                <svg lucideZap size="14" aria-hidden="true"></svg>
-              }
-              @case ('recurring') {
-                <svg lucideRepeat size="14" aria-hidden="true"></svg>
-              }
+            @if (tag.icon === 'recurring') {
+              <svg lucideRepeat size="14" aria-hidden="true"></svg>
             }
             {{ tag.label }}
           </li>

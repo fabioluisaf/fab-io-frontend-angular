@@ -13,7 +13,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { LucideChevronDown, LucideRepeat, LucideZap } from '@lucide/angular';
+import { LucideChevronDown, LucideRepeat } from '@lucide/angular';
 import { Institution } from '../../payment-methods/institution';
 import {
   PAYMENT_TYPE_LABELS,
@@ -34,12 +34,11 @@ export interface EntryCardItem {
 
 export interface EntryTag {
   label: string;
-  icon?: 'automatic' | 'recurring';
+  icon?: 'recurring';
   imageUrl?: string | null;
   warning?: boolean;
 }
 
-export const AUTOMATIC_TAG: EntryTag = { label: 'Automático', icon: 'automatic' };
 export const RECURRING_TAG: EntryTag = { label: 'Recorrente', icon: 'recurring' };
 
 export function paymentTag({
@@ -64,7 +63,6 @@ function isCut(element: HTMLElement | null): boolean {
     CurrencyPipe,
     LucideChevronDown,
     LucideRepeat,
-    LucideZap,
     NgOptimizedImage,
   ],
   templateUrl: './entry-card.html',
