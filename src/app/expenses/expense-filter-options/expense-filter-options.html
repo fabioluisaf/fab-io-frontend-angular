@@ -1,5 +1,23 @@
 <section class="section" [attr.aria-labelledby]="id + '-metodos'">
-  <h3 class="section-title" [id]="id + '-metodos'">Métodos de pagamento</h3>
+  <div class="section-header">
+    <h3 class="section-title" [id]="id + '-metodos'">Métodos de pagamento</h3>
+    @if (wide() && pickedMethods(); as count) {
+      <div class="picked">
+        <span class="picked-count"
+          >· {{ count }} {{ count === 1 ? 'selecionado' : 'selecionados' }}</span
+        >
+        <button
+          type="button"
+          class="clear"
+          aria-label="Limpar métodos de pagamento"
+          title="Limpar métodos de pagamento"
+          (click)="clear('payment')"
+        >
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+  </div>
   <label class="search">
     <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
     <span class="visually-hidden">Buscar método de pagamento</span>
@@ -47,7 +65,25 @@
 </section>
 
 <section class="section" [attr.aria-labelledby]="id + '-categorias'">
-  <h3 class="section-title" [id]="id + '-categorias'">Categorias</h3>
+  <div class="section-header">
+    <h3 class="section-title" [id]="id + '-categorias'">Categorias</h3>
+    @if (wide() && pickedCategories(); as count) {
+      <div class="picked">
+        <span class="picked-count"
+          >· {{ count }} {{ count === 1 ? 'selecionada' : 'selecionadas' }}</span
+        >
+        <button
+          type="button"
+          class="clear"
+          aria-label="Limpar categorias"
+          title="Limpar categorias"
+          (click)="clear('category')"
+        >
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+  </div>
   <label class="search">
     <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
     <span class="visually-hidden">Buscar categoria</span>

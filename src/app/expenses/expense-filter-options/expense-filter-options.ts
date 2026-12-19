@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { LucideSearch } from '@lucide/angular';
+import { LucideSearch, LucideX } from '@lucide/angular';
 import { DataChanges } from '../../core/data-changes';
 import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
@@ -17,15 +17,17 @@ import { byPaymentTypeThenUsage } from '../../payment-methods/payment-type';
 import { DragScroll } from '../../shared/drag-scroll';
 import { HorizontalWheelScroll } from '../../shared/horizontal-wheel-scroll';
 import { textValue } from '../../shared/input-value';
+import { mediaMatches } from '../../shared/media-matches';
 import { matchesText } from '../../shared/text-search';
 import { uniqueId } from '../../shared/unique-id';
+import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { ExpenseFilter, filterKey } from '../expense';
 import { ExpenseFilters } from '../expense-filters';
 import { ExpensesApi } from '../expenses-api';
 
 @Component({
   selector: 'app-expense-filter-options',
-  imports: [DragScroll, HorizontalWheelScroll, LucideSearch, NgOptimizedImage],
+  imports: [DragScroll, HorizontalWheelScroll, LucideSearch, LucideX, NgOptimizedImage],
   templateUrl: './expense-filter-options.html',
   styleUrl: './expense-filter-options.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +42,7 @@ export class ExpenseFilterOptions {
   readonly wrap = input(false, { transform: booleanAttribute });
 
   protected readonly id = uniqueId('filtros');
+  protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly textValue = textValue;
   protected readonly methodQuery = signal('');
   protected readonly categoryQuery = signal('');
@@ -56,6 +59,8 @@ export class ExpenseFilterOptions {
   private readonly activeKeys = computed(
     () => new Set(this.expenseFilters.active().map((filter) => filterKey(filter))),
   );
+  protected readonly pickedMethods = computed(() => this.countPicked('payment'));
+  protected readonly pickedCategories = computed(() => this.countPicked('category'));
   protected readonly visibleMethods = computed(() => {
     const methods = this.methods.hasValue() ? this.methods.value() : [];
     const usage = new Map(methods.map((method) => [method.id, method.usageCount]));
@@ -98,5 +103,13 @@ export class ExpenseFilterOptions {
 
   protected toggle(filter: ExpenseFilter): void {
     this.expenseFilters.toggle(filter);
+  }
+
+  protected clear(kind: ExpenseFilter['kind']): void {
+    this.expenseFilters.clearKind(kind);
+  }
+
+  private countPicked(kind: ExpenseFilter['kind']): number {
+    return this.expenseFilters.active().filter((filter) => filter.kind === kind).length;
   }
 }

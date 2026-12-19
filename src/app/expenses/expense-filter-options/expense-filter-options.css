@@ -15,6 +15,50 @@
   font-weight: 600;
 }
 
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+}
+
+.picked {
+  display: flex;
+  align-items: center;
+  margin-inline-end: -0.5rem;
+  color: var(--color-primary);
+  font-size: calc(0.8125rem * var(--font-scale));
+  white-space: nowrap;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block: -0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.clear svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.clear:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .search {
   display: flex;
   align-items: center;

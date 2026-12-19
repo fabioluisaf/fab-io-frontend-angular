@@ -19,6 +19,10 @@ export class ExpenseFilters {
     this.selected.set([]);
   }
 
+  clearKind(kind: ExpenseFilter['kind']): void {
+    this.selected.update((current) => current.filter((filter) => filter.kind !== kind));
+  }
+
   toggle(filter: ExpenseFilter): void {
     const key = filterKey(filter);
     this.selected.update((current) =>
