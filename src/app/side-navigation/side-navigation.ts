@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import {
   LucideCalendarClock,
   LucideChartColumn,
+  LucideChartPie,
   LucideLayoutGrid,
   LucideMenu,
   LucideReceiptText,
@@ -15,7 +16,7 @@ import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planning
 import { PlanningAttention } from '../planning/planning-attention';
 import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
 
-type SectionId = 'home' | 'expenses' | 'planning' | 'invoices' | 'settings';
+type SectionId = 'home' | 'expenses' | 'totals' | 'planning' | 'invoices' | 'settings';
 
 interface Subsection {
   id: string;
@@ -41,6 +42,7 @@ const PLANNED_VIEWS: readonly PlannedView[] = ['date', 'recurring', 'once'];
   imports: [
     LucideCalendarClock,
     LucideChartColumn,
+    LucideChartPie,
     LucideLayoutGrid,
     LucideMenu,
     LucideReceiptText,
@@ -120,6 +122,7 @@ export class SideNavigation {
   protected readonly sections = computed<Section[]>(() => [
     { id: 'home', label: 'Voltar ao Fab.io', path: '/', count: 0, subsections: [] },
     { id: 'expenses', label: 'Gastos', path: '/gastos', count: 0, subsections: [] },
+    { id: 'totals', label: 'Totais', path: '/gastos/totais', count: 0, subsections: [] },
     {
       id: 'planning',
       label: 'Planejamento',

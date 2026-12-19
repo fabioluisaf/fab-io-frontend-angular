@@ -8,8 +8,10 @@ import { ControlBarState } from '../../control-bar/control-bar-state';
 import { RecurringApi } from '../../recurring/recurring-api';
 import { provideAppLocale } from '../../core/locale';
 import { ExpenseList } from '../expense-list/expense-list';
+import { ExpenseListSelection } from '../expense-list-selection';
 import { ExpenseFilters } from '../expense-filters';
 import { ExpensesApi } from '../expenses-api';
+import { buildExpense } from '../testing/expense-builder';
 import { buildMonthTotals } from '../testing/month-totals-builder';
 import { currentPeriodKey } from '../timeline';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
@@ -97,7 +99,9 @@ describe('ExpensesPage', () => {
     expect(page.nativeElement.querySelector('.mini-player-label')?.textContent).toContain(
       'Total de',
     );
-    expect(page.nativeElement.querySelectorAll('aside app-month-strip .month')).toHaveLength(1);
+    expect(
+      page.nativeElement.querySelectorAll('app-bottom-sheet app-month-strip .month'),
+    ).toHaveLength(1);
   });
 
   function sheet(): HTMLDialogElement {
@@ -114,7 +118,7 @@ describe('ExpensesPage', () => {
 
     expect(getMonthTotals).toHaveBeenLastCalledWith('2026-03');
     expect(element.querySelector('.mini-player-label')?.textContent).toBe('Total de mar de 2026');
-    expect(element.querySelector('aside app-month-totals .title')?.textContent).toBe(
+    expect(element.querySelector('app-bottom-sheet app-month-totals .title')?.textContent).toBe(
       'Totais de mar de 2026',
     );
   });
@@ -219,22 +223,19 @@ describe('ExpensesPage', () => {
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);
   });
 
-  it('should gather the invoices, filtered and selected totals in the side panel on wide screens', async () => {
-    expect(element.querySelector('app-totals-breakdown')).toBeNull();
-
+  it('should leave the totals to their own page on wide screens', async () => {
     mediaListeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
-    TestBed.inject(ExpenseFilters).setName('mercado');
     await fixture.whenStable();
 
-    const breakdown = element.querySelector('.side-panel app-month-totals app-totals-breakdown')!;
-    expect(element.querySelectorAll('app-totals-breakdown')).toHaveLength(1);
-    expect(breakdown.querySelector('.invoices')).not.toBeNull();
-    expect(breakdown.querySelector('.filtered')?.textContent).toMatch(/R\$\s12,00/);
-    expect(element.querySelector('app-filtered-total')).toBeNull();
+    expect(element.querySelector('.mini-players, app-month-totals, app-month-strip')).toBeNull();
+    expect(element.querySelector('app-selection-total')).toBeNull();
 
-    breakdown.querySelector<HTMLButtonElement>('.filtered .clear')!.click();
+    fixture.debugElement.injector
+      .get(ExpenseListSelection)
+      .toggle(buildExpense({ id: 'pao', amount: 7.5 }));
     await fixture.whenStable();
-    expect(TestBed.inject(ExpenseFilters).active()).toEqual([]);
+
+    expect(element.querySelector('app-selection-total')?.textContent).toMatch(/R\$\s7,50/);
   });
 
   it('should filter the list from the totals without reloading the totals', async () => {
@@ -242,8 +243,8 @@ describe('ExpensesPage', () => {
       .componentInstance as ExpenseList;
     const totalsRequests = getMonthTotals.mock.calls.length;
     const casa = () =>
-      [...element.querySelectorAll<HTMLButtonElement>('aside .row-button')].find((button) =>
-        button.textContent?.includes('Casa'),
+      [...element.querySelectorAll<HTMLButtonElement>('app-bottom-sheet .row-button')].find(
+        (button) => button.textContent?.includes('Casa'),
       )!;
 
     casa().click();
@@ -266,7 +267,7 @@ describe('ExpensesPage', () => {
       .componentInstance as ExpenseList;
     const jumpTo = vi.spyOn(list, 'jumpTo');
     const current = element.querySelector<HTMLButtonElement>(
-      'aside app-month-strip .month[aria-pressed="true"]',
+      'app-bottom-sheet app-month-strip .month[aria-pressed="true"]',
     );
 
     current!.click();
@@ -293,7 +294,7 @@ describe('ExpensesPage', () => {
       /^Filtrados em/,
     );
     expect(element.querySelector('.mini-player-amount')?.textContent).toMatch(/R\$\s12,00/);
-    expect(element.querySelector('aside app-filtered-total')?.textContent).toMatch(
+    expect(element.querySelector('app-bottom-sheet app-filtered-total')?.textContent).toMatch(
       /R\$\s12,00 de R\$\s30,00 planejados/,
     );
 

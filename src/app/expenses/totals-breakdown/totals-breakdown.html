@@ -26,26 +26,4 @@
       </button>
     }
   </div>
-  <div class="line selected" [class.empty]="selectedCount() === 0">
-    <span class="label">
-      Selecionados
-      @if (selectedCount(); as count) {
-        ({{ count }})
-      }
-    </span>
-    @if (selectedCount() > 0) {
-      <span class="amount">{{ selectedTotal() | currency }}</span>
-      <button
-        type="button"
-        class="clear"
-        aria-label="Limpar seleção"
-        title="Limpar seleção"
-        (click)="selectionCleared.emit()"
-      >
-        <svg lucideX aria-hidden="true"></svg>
-      </button>
-    } @else {
-      <span class="amount">—</span>
-    }
-  </div>
 </div>

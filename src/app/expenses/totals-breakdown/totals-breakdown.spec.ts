@@ -30,8 +30,6 @@ describe('TotalsBreakdown', () => {
     const values = {
       filtering: false,
       filteredTotal: null,
-      selectedCount: 0,
-      selectedTotal: 0,
       ...inputs,
     };
     Object.entries(values).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
@@ -42,36 +40,26 @@ describe('TotalsBreakdown', () => {
     return { fixture, element, text, listInvoices };
   }
 
-  it('should keep the filtered and selected lines while they are empty', async () => {
+  it('should keep the filtered line while it is empty', async () => {
     const { element, text } = await render([]);
 
     expect(text('.filtered')).toBe('Filtrados—');
-    expect(text('.selected')).toBe('Selecionados —');
     expect(element.querySelector('.clear')).toBeNull();
     expect(element.querySelector('.invoices')).toBeNull();
   });
 
-  it('should show the filtered and selected totals and ask to clear each one', async () => {
+  it('should show the filtered total and ask to clear it', async () => {
     const { fixture, element, text } = await render([], {
       filtering: true,
       filteredTotal: 120.5,
-      selectedCount: 2,
-      selectedTotal: 46.2,
     });
     const filtersCleared = vi.fn();
-    const selectionCleared = vi.fn();
     fixture.componentInstance.filtersCleared.subscribe(filtersCleared);
-    fixture.componentInstance.selectionCleared.subscribe(selectionCleared);
 
     expect(text('.filtered')).toBe('FiltradosR$ 120,50');
-    expect(text('.selected')).toBe('Selecionados (2) R$ 46,20');
 
     element.querySelector<HTMLButtonElement>('.filtered .clear')!.click();
     expect(filtersCleared).toHaveBeenCalledOnce();
-    expect(selectionCleared).not.toHaveBeenCalled();
-
-    element.querySelector<HTMLButtonElement>('.selected .clear')!.click();
-    expect(selectionCleared).toHaveBeenCalledOnce();
   });
 
   it('should add up the open invoices of every card and link to them', async () => {

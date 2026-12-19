@@ -1,0 +1,65 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  box-sizing: border-box;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.5rem * var(--font-scale));
+}
+
+.panel {
+  --totals-surface: var(--color-totals);
+
+  padding: 1.25rem;
+  border: 1px solid var(--color-totals-border);
+  border-radius: 1rem;
+  background-color: var(--color-totals);
+}
+
+.month-strip {
+  margin-block-end: 1.25rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--color-totals-border);
+}
+
+.breakdown {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.open-expenses {
+  justify-self: end;
+  color: var(--color-primary);
+  font-size: calc(0.875rem * var(--font-scale));
+  font-weight: 600;
+}
+
+.open-expenses:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.feedback {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.stale {
+  opacity: 0.6;
+}
+
+@media (min-width: 64rem) {
+  :host {
+    padding-inline: 1.5rem;
+  }
+
+  .breakdown {
+    grid-column: 1 / -1;
+  }
+}

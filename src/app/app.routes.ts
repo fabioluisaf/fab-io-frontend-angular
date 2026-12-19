@@ -22,6 +22,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
       },
+      {
+        path: 'totais',
+        title: 'Totais',
+        loadComponent: () => import('./expenses/totals-page/totals-page').then((m) => m.TotalsPage),
+      },
       { path: 'planejados', redirectTo: 'planejamento' },
       {
         path: 'planejamento',

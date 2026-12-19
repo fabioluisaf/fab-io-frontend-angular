@@ -18,10 +18,7 @@ export class TotalsBreakdown {
   readonly filtering = input.required<boolean>();
   readonly filteredTotal = input.required<number | null>();
   readonly filteredLoading = input(false);
-  readonly selectedCount = input.required<number>();
-  readonly selectedTotal = input.required<number>();
   readonly filtersCleared = output<void>();
-  readonly selectionCleared = output<void>();
 
   protected readonly invoiceNote = computed(() => {
     if (this.invoices.failed()) {

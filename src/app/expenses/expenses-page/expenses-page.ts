@@ -1,4 +1,4 @@
-import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,8 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
 import { LucideFunnel, LucidePlus } from '@lucide/angular';
 import { ControlBarState } from '../../control-bar/control-bar-state';
 import { AccountService } from '../../core/account';
@@ -22,7 +20,7 @@ import { ContainScroll } from '../../shared/contain-scroll';
 import { BottomSheet } from '../../shared/bottom-sheet/bottom-sheet';
 import { SwipeUp } from '../../shared/swipe-up';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
-import { ExpenseFilter, FilteredTotals, MonthTotals as MonthTotalsData } from '../expense';
+import { ExpenseFilter } from '../expense';
 import { ExpenseFilterBar } from '../expense-filter-bar/expense-filter-bar';
 import { ExpenseFilterOptions } from '../expense-filter-options/expense-filter-options';
 import { ExpenseFilterSheet } from '../expense-filter-sheet/expense-filter-sheet';
@@ -30,15 +28,13 @@ import { ExpenseFilters } from '../expense-filters';
 import { ExpenseListSelection } from '../expense-list-selection';
 import { ExpenseNameSearch } from '../expense-name-search/expense-name-search';
 import { ExpenseList } from '../expense-list/expense-list';
-import { ExpensesApi } from '../expenses-api';
 import { MonthStrip } from '../../shared/month-strip/month-strip';
 import { OpenInvoice } from '../../invoices/open-invoice';
 import { OpenInvoiceCard } from '../../invoices/open-invoice-card/open-invoice-card';
+import { monthSummary } from '../month-summary';
 import { MonthTotals } from '../month-totals/month-totals';
-import { TotalsBreakdown } from '../totals-breakdown/totals-breakdown';
-import { currentPeriodKey, formatPeriodLabel, monthRange, UNDATED_PERIOD_KEY } from '../timeline';
-import { valueOr } from '../../shared/resource-value';
-import { isoMonth } from '../../shared/iso-date';
+import { SelectionTotal } from '../selection-total/selection-total';
+import { currentPeriodKey, formatPeriodLabel, UNDATED_PERIOD_KEY } from '../timeline';
 import { mediaMatches } from '../../shared/media-matches';
 import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { onChange } from '../../shared/on-change';
@@ -51,7 +47,6 @@ type SheetContent = 'totals' | 'invoice';
   selector: 'app-expenses-page',
   imports: [
     CurrencyPipe,
-    NgTemplateOutlet,
     ContainScroll,
     BottomSheet,
     SwipeUp,
@@ -66,7 +61,7 @@ type SheetContent = 'totals' | 'invoice';
     MonthStrip,
     MonthTotals,
     OpenInvoiceCard,
-    TotalsBreakdown,
+    SelectionTotal,
   ],
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.css',
@@ -74,7 +69,6 @@ type SheetContent = 'totals' | 'invoice';
   providers: [OpenInvoice, ExpenseListSelection],
 })
 export class ExpensesPage {
-  private readonly api = inject(ExpensesApi);
   private readonly locale = inject(LOCALE_ID);
   private readonly controlBar = inject(ControlBarState);
   private readonly expenseFilters = inject(ExpenseFilters);
@@ -112,51 +106,7 @@ export class ExpensesPage {
   protected readonly pickedFilters = computed(
     () => this.filters().filter((filter) => filter.kind !== 'name').length,
   );
-  private readonly knownPeriods = rxResource({
-    stream: () => forkJoin([this.api.listPeriods('realized'), this.api.listPeriods('planned')]),
-  });
-  protected readonly months = computed(() =>
-    monthRange([
-      ...valueOr(this.knownPeriods, [])
-        .flat()
-        .map(({ year, month }) => (year && month ? isoMonth(year, month) : UNDATED_PERIOD_KEY)),
-      currentPeriodKey(),
-      this.period(),
-    ]),
-  );
-
-  protected readonly totals = rxResource({
-    params: () => this.period(),
-    stream: ({ params }) => this.api.getMonthTotals(params),
-  });
-  protected readonly shownTotals = linkedSignal<
-    { value: MonthTotalsData | undefined; failed: boolean },
-    MonthTotalsData | undefined
-  >({
-    source: () => ({
-      value: valueOr(this.totals, undefined),
-      failed: this.totals.status() === 'error',
-    }),
-    computation: ({ value, failed }, previous) => (failed ? undefined : (value ?? previous?.value)),
-  });
-
-  protected readonly filteredTotals = rxResource({
-    params: () => {
-      const filters = this.filters();
-      return filters.length > 0
-        ? { period: this.period(), filters, version: this.dataVersion() }
-        : undefined;
-    },
-    stream: ({ params }) => this.api.getFilteredTotals(params.period, params.filters),
-  });
-  protected readonly shownFilteredTotals = linkedSignal<
-    FilteredTotals | undefined,
-    FilteredTotals | undefined
-  >({
-    source: () => valueOr(this.filteredTotals, undefined),
-    computation: (value, previous) =>
-      value ?? (this.filters().length > 0 ? previous?.value : undefined),
-  });
+  protected readonly summary = monthSummary(this.period, () => !this.wide());
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.controlBar.show());
@@ -165,17 +115,8 @@ export class ExpensesPage {
       this.closeSheet();
       this.filterSheet().close();
     });
-    onChange(this.dataVersion, () => {
-      this.selection.clear();
-      this.refreshSummaries();
-    });
+    onChange(this.dataVersion, () => this.selection.clear());
     onChange(this.filters, () => this.selection.clear());
-  }
-
-  protected refreshSummaries(): void {
-    this.totals.reload();
-    this.knownPeriods.reload();
-    this.filteredTotals.reload();
   }
 
   protected selectMonth(key: string): void {

@@ -129,6 +129,19 @@
   color: var(--color-text-muted);
 }
 
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+
+  .title,
+  .overall {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .row-button {
     transition: none;

@@ -1,0 +1,41 @@
+<h1 class="title">Totais</h1>
+
+<section class="panel" aria-label="Totais do mês" [attr.aria-busy]="summary.totalsLoading()">
+  <app-month-strip
+    class="month-strip"
+    label="Mês dos totais"
+    [months]="summary.months()"
+    [selected]="period()"
+    (monthSelected)="period.set($event)"
+  />
+  @if (summary.totals(); as monthTotals) {
+    <app-month-totals
+      [class.stale]="summary.totalsLoading()"
+      [totals]="monthTotals"
+      [periodLabel]="periodLabel()"
+      [activeFilters]="filters()"
+      (filterToggled)="toggleFilter($event)"
+    >
+      <div class="breakdown">
+        <app-totals-breakdown
+          [filtering]="filters().length > 0"
+          [filteredTotal]="summary.filtered()?.realized ?? null"
+          [filteredLoading]="summary.filteredLoading()"
+          (filtersCleared)="clearFilters()"
+        />
+        @if (filters().length > 0) {
+          <a class="open-expenses" routerLink="/gastos">Ver gastos filtrados</a>
+        }
+      </div>
+    </app-month-totals>
+  } @else if (summary.totalsFailed()) {
+    <p class="feedback" role="alert">
+      Não foi possível carregar os totais.
+      <button type="button" class="inline-retry" (click)="summary.refresh()">
+        Tentar novamente
+      </button>
+    </p>
+  } @else {
+    <p class="feedback">Carregando totais…</p>
+  }
+</section>

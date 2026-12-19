@@ -58,79 +58,78 @@
       [class.below-filter-bar]="showFilterBar()"
       [filters]="filters()"
       [(activePeriod)]="activePeriod"
-      (expenseDeleted)="refreshSummaries()"
+      (expenseDeleted)="summary.refresh()"
     />
-  </div>
-
-  <div class="side-column">
-    <aside
-      class="side-panel"
-      aria-label="Totais do mês"
-      appContainScroll
-      [attr.aria-busy]="totals.isLoading()"
-    >
-      <ng-container [ngTemplateOutlet]="totalsContent" />
-    </aside>
   </div>
 </div>
 
 <app-expense-filter-sheet #filterSheet />
 
-<div class="mini-players">
-  <button
-    type="button"
-    class="mini-player"
-    aria-haspopup="dialog"
-    [attr.aria-expanded]="sheetOpen() && sheetContent() === 'totals'"
-    (click)="openSheet('totals')"
-    (appSwipeUp)="openSheet('totals')"
-  >
-    <span class="mini-player-text">
-      @if (selection.count(); as count) {
-        <span class="mini-player-label">
-          {{ count }} {{ count === 1 ? 'selecionado' : 'selecionados' }}
-        </span>
-        <span class="mini-player-amount">{{ selection.total() | currency }}</span>
-      } @else if (filters().length > 0) {
-        <span class="mini-player-label">Filtrados em {{ periodLabel() }}</span>
-        <span class="mini-player-amount" [class.stale]="filteredTotals.isLoading()">
-          @if (shownFilteredTotals(); as filtered) {
-            {{ filtered.realized | currency }}
-          } @else {
-            Carregando…
-          }
-        </span>
-      } @else {
-        <span class="mini-player-label">Total de {{ periodLabel() }}</span>
-        <span class="mini-player-amount" [class.stale]="totals.isLoading()">
-          @if (shownTotals(); as monthTotals) {
-            {{ monthTotals.realized | currency }}
-          } @else {
-            Carregando…
-          }
-        </span>
-      }
-    </span>
-  </button>
-  @if (openInvoice.invoice(); as invoice) {
+@if (wide()) {
+  @if (selection.count(); as count) {
+    <app-selection-total
+      [count]="count"
+      [total]="selection.total()"
+      (cleared)="selection.clear()"
+    />
+  }
+} @else {
+  <div class="mini-players">
     <button
       type="button"
-      class="mini-player invoice"
+      class="mini-player"
       aria-haspopup="dialog"
-      [attr.aria-expanded]="sheetOpen() && sheetContent() === 'invoice'"
-      (click)="openSheet('invoice')"
-      (appSwipeUp)="openSheet('invoice')"
+      [attr.aria-expanded]="sheetOpen() && sheetContent() === 'totals'"
+      (click)="openSheet('totals')"
+      (appSwipeUp)="openSheet('totals')"
     >
       <span class="mini-player-text">
-        <span class="mini-player-label">
-          Fatura fecha em {{ openInvoice.daysToClose() }}
-          {{ openInvoice.daysToClose() === 1 ? 'dia' : 'dias' }}
-        </span>
-        <span class="mini-player-amount">{{ invoice.total | currency }}</span>
+        @if (selection.count(); as count) {
+          <span class="mini-player-label">
+            {{ count }} {{ count === 1 ? 'selecionado' : 'selecionados' }}
+          </span>
+          <span class="mini-player-amount">{{ selection.total() | currency }}</span>
+        } @else if (filters().length > 0) {
+          <span class="mini-player-label">Filtrados em {{ periodLabel() }}</span>
+          <span class="mini-player-amount" [class.stale]="summary.filteredLoading()">
+            @if (summary.filtered(); as filtered) {
+              {{ filtered.realized | currency }}
+            } @else {
+              Carregando…
+            }
+          </span>
+        } @else {
+          <span class="mini-player-label">Total de {{ periodLabel() }}</span>
+          <span class="mini-player-amount" [class.stale]="summary.totalsLoading()">
+            @if (summary.totals(); as monthTotals) {
+              {{ monthTotals.realized | currency }}
+            } @else {
+              Carregando…
+            }
+          </span>
+        }
       </span>
     </button>
-  }
-</div>
+    @if (openInvoice.invoice(); as invoice) {
+      <button
+        type="button"
+        class="mini-player invoice"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="sheetOpen() && sheetContent() === 'invoice'"
+        (click)="openSheet('invoice')"
+        (appSwipeUp)="openSheet('invoice')"
+      >
+        <span class="mini-player-text">
+          <span class="mini-player-label">
+            Fatura fecha em {{ openInvoice.daysToClose() }}
+            {{ openInvoice.daysToClose() === 1 ? 'dia' : 'dias' }}
+          </span>
+          <span class="mini-player-amount">{{ invoice.total | currency }}</span>
+        </span>
+      </button>
+    }
+  </div>
+}
 
 <app-bottom-sheet
   [class.sheet]="sheetContent() === 'totals'"
@@ -139,66 +138,52 @@
 >
   @if (sheetContent() === 'totals') {
     @if (!wide()) {
-      <ng-container [ngTemplateOutlet]="totalsContent" />
+      <app-month-strip
+        class="month-strip fade-edge"
+        label="Mês dos totais"
+        [months]="summary.months()"
+        [selected]="period()"
+        (monthSelected)="selectMonth($event)"
+      />
+      @if (selection.count(); as count) {
+        <app-filtered-total
+          class="filtered-total"
+          label="Selecionados"
+          [count]="count"
+          [realized]="selection.total()"
+          (cleared)="selection.clear()"
+        />
+      }
+      @if (filters().length > 0) {
+        <app-filtered-total
+          class="filtered-total"
+          [class.stale]="summary.filteredLoading()"
+          [realized]="summary.filtered()?.realized ?? null"
+          [planned]="summary.filtered()?.planned ?? null"
+          (cleared)="clearFilters()"
+        />
+      }
+      @if (summary.totals(); as monthTotals) {
+        <app-month-totals
+          [class.stale]="summary.totalsLoading()"
+          [totals]="monthTotals"
+          [periodLabel]="periodLabel()"
+          [activeFilters]="filters()"
+          (filterToggled)="toggleFilter($event)"
+        />
+      } @else if (summary.totalsFailed()) {
+        <p class="totals-feedback">
+          Não foi possível carregar os totais.
+          <button type="button" class="inline-retry" (click)="summary.refresh()">
+            Tentar novamente
+          </button>
+        </p>
+      } @else {
+        <p class="totals-feedback">Carregando totais…</p>
+      }
     }
   } @else {
     <h2 class="sheet-title">Fatura aberta</h2>
     <app-open-invoice-card detailed />
   }
 </app-bottom-sheet>
-
-<ng-template #totalsContent>
-  <app-month-strip
-    class="month-strip fade-edge"
-    label="Mês dos totais"
-    [months]="months()"
-    [selected]="period()"
-    (monthSelected)="selectMonth($event)"
-  />
-  @if (!wide() && selection.count(); as count) {
-    <app-filtered-total
-      class="filtered-total"
-      label="Selecionados"
-      [count]="count"
-      [realized]="selection.total()"
-      (cleared)="selection.clear()"
-    />
-  }
-  @if (!wide() && filters().length > 0) {
-    <app-filtered-total
-      class="filtered-total"
-      [class.stale]="filteredTotals.isLoading()"
-      [realized]="shownFilteredTotals()?.realized ?? null"
-      [planned]="shownFilteredTotals()?.planned ?? null"
-      (cleared)="clearFilters()"
-    />
-  }
-  @if (shownTotals(); as monthTotals) {
-    <app-month-totals
-      [class.stale]="totals.isLoading()"
-      [totals]="monthTotals"
-      [periodLabel]="periodLabel()"
-      [activeFilters]="filters()"
-      (filterToggled)="toggleFilter($event)"
-    >
-      @if (wide()) {
-        <app-totals-breakdown
-          [filtering]="filters().length > 0"
-          [filteredTotal]="shownFilteredTotals()?.realized ?? null"
-          [filteredLoading]="filteredTotals.isLoading()"
-          [selectedCount]="selection.count()"
-          [selectedTotal]="selection.total()"
-          (filtersCleared)="clearFilters()"
-          (selectionCleared)="selection.clear()"
-        />
-      }
-    </app-month-totals>
-  } @else if (totals.error()) {
-    <p class="totals-feedback">
-      Não foi possível carregar os totais.
-      <button type="button" class="inline-retry" (click)="totals.reload()">Tentar novamente</button>
-    </p>
-  } @else {
-    <p class="totals-feedback">Carregando totais…</p>
-  }
-</ng-template>
