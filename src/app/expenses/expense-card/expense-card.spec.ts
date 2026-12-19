@@ -269,7 +269,7 @@ describe('ExpenseCard', () => {
     vi.unstubAllGlobals();
 
     expect(
-      [...element.querySelectorAll('.origin > p')].map((line) => normalized(line.textContent)),
+      [...element.querySelectorAll('.origin p')].map((line) => normalized(line.textContent)),
     ).toEqual(['Casa', 'Nubank', 'Crédito']);
     expect(tags(element)).toEqual([]);
   });
