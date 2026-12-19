@@ -1,0 +1,344 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background-color: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.views {
+  --selector-shadow: none;
+  --selector-option-height: 2rem;
+
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.5rem * var(--font-scale));
+}
+
+.title::after {
+  display: block;
+  block-size: 0.1875rem;
+  margin-block-start: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  content: '';
+}
+
+.weekdays,
+.month-block,
+.week-block {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  padding-block-end: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: calc(0.8125rem * var(--font-scale));
+  font-weight: 600;
+  text-align: center;
+}
+
+.scroller {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  border-block-start: 1px solid var(--color-border);
+  scrollbar-width: none;
+  container-type: size;
+  font-size: calc(1rem * var(--font-scale));
+}
+
+.scroller.by-month {
+  gap: 3rem;
+}
+
+.scroller.by-day {
+  flex-direction: row;
+  overflow: auto hidden;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.month-block {
+  --week-size: max(8.5em, (100cqb - 8px) / 6);
+
+  flex: none;
+  grid-auto-rows: minmax(var(--week-size), auto);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto calc(var(--weeks) * (var(--week-size) + 1px) - 1px);
+  gap: 1px;
+  padding-block: 1px;
+}
+
+.year-block,
+.week-block {
+  box-sizing: border-box;
+  flex: none;
+  min-block-size: 100cqb;
+}
+
+.week-block {
+  gap: 1px;
+  padding-block: 1px;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 100cqb;
+}
+
+.year-block {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  block-size: max(100cqb, 40rem);
+  padding: 1rem;
+}
+
+.day-block {
+  --day-size: min(46rem, 100cqi);
+  --edge-space: calc((100cqi - var(--day-size)) / 2);
+
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--day-size);
+  block-size: 100cqb;
+  padding: 1rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  transition: opacity 200ms ease;
+}
+
+.day-block:first-child {
+  margin-inline-start: var(--edge-space);
+}
+
+.day-block:last-child {
+  margin-inline-end: var(--edge-space);
+}
+
+.day-block.aside {
+  overflow: hidden;
+  opacity: 0.2;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .day-block.aside:hover {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-block {
+    transition: none;
+  }
+}
+
+@container (max-width: 48rem) {
+  .year-block {
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    block-size: max(100cqb, 48rem);
+  }
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  min-inline-size: 0;
+  padding: 0.375em;
+  outline: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .day:hover {
+    background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+  }
+}
+
+.outside .day > * {
+  opacity: 0.5;
+}
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  min-block-size: 1.625em;
+}
+
+.day-number {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.75em;
+  block-size: 1.75em;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.day-number:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+.today .day-number {
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.day-month {
+  color: var(--color-primary);
+  font-size: 0.8125em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.day-total {
+  margin-inline-start: auto;
+  overflow: hidden;
+  font-size: 0.8125em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-title {
+  margin: 0;
+  padding-inline: 0.25em;
+  color: var(--color-text-muted);
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.entries + .group-title {
+  margin-block-start: 1em;
+}
+
+.entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  --start-color: var(--institution-color, var(--color-border));
+  --end-color: var(--payment-color, var(--color-border));
+  --fill-strength: 32%;
+  --fill-base: var(--color-surface);
+
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  box-sizing: border-box;
+  block-size: 1.375em;
+  padding-inline: 0.4375em;
+  border: 1px solid transparent;
+  border-radius: 0.375em;
+  background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--start-color) var(--fill-strength), var(--fill-base)),
+      color-mix(in srgb, var(--end-color) var(--fill-strength), var(--fill-base))
+    )
+    border-box;
+}
+
+.entry.planned,
+.entry.late {
+  --fill-strength: 12%;
+  --fill-base: transparent;
+
+  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+}
+
+.entry.late {
+  border-color: var(--color-warning);
+}
+
+.entry-name,
+.entry-amount {
+  font-size: 0.75em;
+}
+
+.entry-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planned .entry-name,
+.planned .entry-amount {
+  color: var(--color-text-muted);
+}
+
+.entry-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  align-self: start;
+  block-size: 1.75em;
+  padding: 0 0.5em;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.75em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--color-focus);
+}

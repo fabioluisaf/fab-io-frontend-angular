@@ -4,6 +4,7 @@ export const SECTION_FORWARD = 'section-forward';
 export const SECTION_BACK = 'section-back';
 
 const SECTION_ORDER = [
+  'gastos/calendario',
   'gastos',
   'gastos/totais',
   'gastos/planejamento',
@@ -30,6 +31,8 @@ function sectionIndex(path: string): number {
   const matches = SECTION_ORDER.map((section, index) => ({ section, index })).filter(
     ({ section }) => path === section || path.startsWith(`${section}/`),
   );
+
+  matches.sort((a, b) => a.section.length - b.section.length);
 
   return matches.at(-1)?.index ?? -1;
 }

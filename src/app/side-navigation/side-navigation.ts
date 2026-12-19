@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideCalendarClock,
+  LucideCalendarDays,
   LucideChartColumn,
   LucideChartPie,
   LucideLayoutGrid,
@@ -16,7 +17,7 @@ import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planning
 import { PlanningAttention } from '../planning/planning-attention';
 import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
 
-type SectionId = 'home' | 'expenses' | 'totals' | 'planning' | 'invoices' | 'settings';
+type SectionId = 'home' | 'calendar' | 'expenses' | 'totals' | 'planning' | 'invoices' | 'settings';
 
 interface Subsection {
   id: string;
@@ -41,6 +42,7 @@ const PLANNED_VIEWS: readonly PlannedView[] = ['date', 'recurring', 'once'];
   selector: 'app-side-navigation',
   imports: [
     LucideCalendarClock,
+    LucideCalendarDays,
     LucideChartColumn,
     LucideChartPie,
     LucideLayoutGrid,
@@ -120,6 +122,13 @@ export class SideNavigation {
 
   protected readonly sections = computed<Section[]>(() => [
     { id: 'home', label: 'Voltar ao Fab.io', path: '/', count: 0, subsections: [] },
+    {
+      id: 'calendar',
+      label: 'Calendário',
+      path: '/gastos/calendario',
+      count: 0,
+      subsections: [],
+    },
     { id: 'expenses', label: 'Gastos', path: '/gastos', count: 0, subsections: [] },
     { id: 'totals', label: 'Totais', path: '/gastos/totais', count: 0, subsections: [] },
     {

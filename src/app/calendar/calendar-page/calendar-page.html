@@ -1,0 +1,40 @@
+<h1 class="visually-hidden">Calendário</h1>
+
+<div class="layout">
+  @if (showSummary()) {
+    <aside class="summary" aria-label="Resumo do período">
+      <app-open-invoice-card hideLink />
+      <section class="total" aria-labelledby="total-do-periodo">
+        <h2 class="total-title" id="total-do-periodo">Total de {{ totalTitle() }}</h2>
+        @if (failed()) {
+          <p class="total-detail" role="alert">
+            Não foi possível carregar os gastos.
+            <button type="button" class="inline-retry" (click)="reload()">Tentar de novo</button>
+          </p>
+        } @else if (loaded()) {
+          <p class="total-amount">{{ total().realized | currency }}</p>
+          <p class="total-detail">
+            de {{ total().estimated ? '~' : '' }}{{ total().total | currency }} planejados
+          </p>
+        } @else {
+          <p class="total-detail">Carregando…</p>
+        }
+      </section>
+    </aside>
+  }
+
+  <app-expense-calendar
+    class="calendar"
+    [entries]="entries()"
+    [realized]="realizedExpenses()"
+    [planned]="planned()"
+    [lastMonth]="lastMonth"
+    [(firstMonth)]="firstMonth"
+    [(view)]="view"
+    [(period)]="period"
+  />
+</div>
+
+@if (selection.count(); as count) {
+  <app-selection-total [count]="count" [total]="selection.total()" (cleared)="selection.clear()" />
+}

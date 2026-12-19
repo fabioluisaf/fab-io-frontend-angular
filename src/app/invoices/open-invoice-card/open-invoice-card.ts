@@ -24,4 +24,5 @@ export class OpenInvoiceCard {
   protected readonly selection = this.data.selection;
 
   readonly detailed = input(false, { transform: booleanAttribute });
+  readonly hideLink = input(false, { transform: booleanAttribute });
 }

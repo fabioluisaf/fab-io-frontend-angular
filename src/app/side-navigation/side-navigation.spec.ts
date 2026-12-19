@@ -60,6 +60,7 @@ describe('SideNavigation', () => {
       sections().map((section) => section.querySelector('.control')!.getAttribute('aria-label')),
     ).toEqual([
       'Voltar ao Fab.io',
+      'Calendário',
       'Gastos',
       'Totais',
       'Planejamento, 3 para resolver',
@@ -72,7 +73,7 @@ describe('SideNavigation', () => {
 
   it('should show the title and the subsections of the hovered section', async () => {
     const { element, sections, labels, dispatch } = await render();
-    const [, expenses, , planning] = sections();
+    const [, , expenses, , planning] = sections();
 
     await dispatch(planning, new MouseEvent('mouseenter'));
     expect(planning.querySelector('.submenu-title')?.textContent).toBe('Planejamento');
@@ -89,7 +90,7 @@ describe('SideNavigation', () => {
 
   it('should open the submenu by keyboard focus and close it when the focus leaves', async () => {
     const { element, sections, dispatch } = await render();
-    const invoices = sections()[4];
+    const invoices = sections()[5];
     const control = invoices.querySelector('.control')!;
 
     await dispatch(control, new FocusEvent('focusin', { bubbles: true }));
@@ -109,6 +110,7 @@ describe('SideNavigation', () => {
 
     expect([...element.querySelectorAll('.label')].map(({ textContent }) => textContent)).toEqual([
       'Voltar ao Fab.io',
+      'Calendário',
       'Gastos',
       'Totais',
       'Planejamento',
@@ -116,8 +118,8 @@ describe('SideNavigation', () => {
       'Configurações',
     ]);
     expect(element.querySelector('.submenu-title')).toBeNull();
-    expect(labels(sections()[4])).toEqual(['Cartão Cometa', 'Cartão Girassol']);
-    expect(labels(sections()[5])).toContain('Métodos de pagamento');
+    expect(labels(sections()[5])).toEqual(['Cartão Cometa', 'Cartão Girassol']);
+    expect(labels(sections()[6])).toContain('Métodos de pagamento');
   });
 
   it('should ask to expand from the menu button', async () => {
@@ -134,7 +136,7 @@ describe('SideNavigation', () => {
 
   it('should go to the chosen subsection and mark it', async () => {
     const { fixture, sections } = await render(true);
-    const [, , , planning, invoices] = sections();
+    const [, , , , planning, invoices] = sections();
 
     planning.querySelectorAll<HTMLElement>('.subsection')[1].click();
     await fixture.whenStable();
@@ -151,7 +153,7 @@ describe('SideNavigation', () => {
 
   it('should open the settings as pages and mark the current one', async () => {
     const { fixture, sections } = await render(true);
-    const settings = sections()[5];
+    const settings = sections()[6];
 
     expect(settings.querySelector('.control')?.getAttribute('href')).toBe('/gastos/configuracoes');
 

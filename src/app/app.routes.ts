@@ -23,6 +23,12 @@ export const routes: Routes = [
           import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
       },
       {
+        path: 'calendario',
+        title: 'Calendário',
+        loadComponent: () =>
+          import('./calendar/calendar-page/calendar-page').then((m) => m.CalendarPage),
+      },
+      {
         path: 'totais',
         title: 'Totais',
         loadComponent: () => import('./expenses/totals-page/totals-page').then((m) => m.TotalsPage),

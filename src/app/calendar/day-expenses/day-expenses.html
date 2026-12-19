@@ -1,0 +1,55 @@
+<h2 class="day-label">{{ date() | dayLabel }}</h2>
+<button
+  type="button"
+  class="create"
+  aria-haspopup="dialog"
+  [disabled]="addDisabled()"
+  (click)="add()"
+>
+  <svg lucidePlus aria-hidden="true"></svg>
+  {{ addLabel() }}
+</button>
+@if (dayRealized().length > 0) {
+  <ul class="cards" role="list">
+    @for (expense of dayRealized(); track expense.id) {
+      <li>
+        <app-expense-card
+          [expense]="expense"
+          offerSelection
+          [selectable]="selection.active()"
+          [selected]="selection.has(expense.id)"
+          (selectRequested)="selection.toggle(expense)"
+          (selectedChange)="selection.set(expense, $event)"
+          (editRequested)="editRequests.editExpense(expense)"
+          (copyRequested)="editRequests.copyExpense(expense)"
+          (deleteRequested)="confirm.delete(expense)"
+        />
+      </li>
+    }
+  </ul>
+}
+@if (dayPlanned().length > 0) {
+  <h3 class="group-title">Planejados</h3>
+  <ul class="cards" role="list">
+    @for (entry of dayPlanned(); track entry.key) {
+      <li>
+        @if (entry.kind === 'expense') {
+          <app-expense-card
+            [expense]="entry.expense"
+            (editRequested)="editRequests.editExpense(entry.expense)"
+            (copyRequested)="editRequests.copyExpense(entry.expense)"
+            (realizeRequested)="confirm.realize(entry.expense)"
+            (deleteRequested)="confirm.delete(entry.expense)"
+          />
+        } @else {
+          <app-pending-occurrence-card [occurrence]="entry.occurrence" />
+        }
+      </li>
+    }
+  </ul>
+}
+@if (dayRealized().length + dayPlanned().length === 0) {
+  <p class="empty">Nenhum gasto neste dia.</p>
+}
+
+<app-confirm-dialog />

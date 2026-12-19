@@ -130,6 +130,12 @@ export class ExpensesApi {
     });
   }
 
+  listRealizedSince(date: string): Observable<Expense[]> {
+    const reachedStart = (items: readonly Expense[]) => (items.at(-1)?.date ?? date) < date;
+
+    return this.listAll('realized', new HttpParams(), 0, reachedStart);
+  }
+
   listPlanned(): Observable<Expense[]> {
     return this.listAll('planned', new HttpParams());
   }
@@ -179,7 +185,12 @@ export class ExpensesApi {
       .pipe(map(({ dados }) => ({ realized: dados.realizado, planned: dados.planejado })));
   }
 
-  private listAll(kind: ExpenseKind, params: HttpParams, page = 0): Observable<Expense[]> {
+  private listAll(
+    kind: ExpenseKind,
+    params: HttpParams,
+    page = 0,
+    enough: (items: readonly Expense[]) => boolean = () => false,
+  ): Observable<Expense[]> {
     return this.http
       .get<ApiPage<ExpenseDto>>(LIST_URLS[kind], {
         params: params.set('page', page).set('size', MAX_PAGE_SIZE),
@@ -187,8 +198,8 @@ export class ExpensesApi {
       .pipe(
         map((response) => toPage(response, toExpense)),
         switchMap(({ items, hasNext }) =>
-          hasNext
-            ? this.listAll(kind, params, page + 1).pipe(map((next) => [...items, ...next]))
+          hasNext && !enough(items)
+            ? this.listAll(kind, params, page + 1, enough).pipe(map((next) => [...items, ...next]))
             : of(items),
         ),
       );

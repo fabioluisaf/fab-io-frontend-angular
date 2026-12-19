@@ -1,0 +1,92 @@
+import { buildExpense } from '../expenses/testing/expense-builder';
+import { planEntries } from '../planning/plan';
+import { buildRecurring } from '../recurring/testing/recurring-builder';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import {
+  calendarEntries,
+  calendarMonths,
+  calendarTotal,
+  periodTitle,
+  totalPeriod,
+} from './calendar';
+
+registerLocaleData(localePt);
+
+describe('calendar', () => {
+  const today = '2026-12-19';
+  const entries = calendarEntries(
+    [
+      buildExpense({ id: 'a', date: '2026-12-01', amount: 10, invoiceDueDate: '2027-01-18' }),
+      buildExpense({
+        id: 'b',
+        date: '2026-12-01',
+        amount: 100,
+        installment: { number: 1, count: 3, purchaseId: 'compra', purchaseAmount: 300 },
+      }),
+      buildExpense({ id: 'c', date: '2026-11-30', amount: 7 }),
+    ],
+    planEntries(
+      [
+        buildExpense({ id: 'd', date: '2026-12-31', amount: 50, realized: false }),
+        buildExpense({ id: 'e', date: null, invoiceDueDate: '2026-12-18', realized: false }),
+      ],
+      [{ recurring: buildRecurring({ amount: 20, estimated: true }), date: '2026-12-18' }],
+    ),
+    today,
+  );
+
+  it('should leave undated expenses out and mark what is planned or late', () => {
+    expect(entries.map(({ key, state }) => [key, state])).toEqual([
+      ['a', 'realized'],
+      ['b', 'realized'],
+      ['c', 'realized'],
+      ['internet-2026-12-18', 'late'],
+      ['d', 'planned'],
+    ]);
+  });
+
+  it('should sum the month by the expense date, whatever the invoice is', () => {
+    expect(calendarTotal(entries, '2026-12')).toEqual({
+      realized: 310,
+      total: 380,
+      estimated: true,
+    });
+    expect(calendarTotal(entries, '2026-11')).toEqual({ realized: 7, total: 7, estimated: false });
+  });
+
+  it('should carry the colors of the institution and of the payment method', () => {
+    expect(entries[0]).toMatchObject({
+      institutionColor: '#820AD1',
+      paymentColor: 'var(--payment-credito-border)',
+    });
+  });
+
+  it('should keep the days of each month apart, aligned to the weekdays', () => {
+    const [november, december, ...others] = calendarMonths('2026-11', '2026-12', entries);
+
+    expect(others).toEqual([]);
+    expect(november).toMatchObject({ month: '2026-11', firstColumn: 1 });
+    expect(november.days).toHaveLength(30);
+    expect(december).toMatchObject({ month: '2026-12', firstColumn: 3, weeks: 5 });
+    expect(december.days).toHaveLength(31);
+    expect(december.days[0]).toMatchObject({ date: '2026-12-01', startsMonth: true, total: 310 });
+    expect(december.days[0].entries.map(({ key }) => key)).toEqual(['b', 'a']);
+  });
+
+  it('should name the weeks that cross months and years', () => {
+    expect(periodTitle('week', '2026-12-13', 'pt-BR')).toBe('13 a 19 de dezembro de 2026');
+    expect(periodTitle('week', '2026-11-29', 'pt-BR')).toBe(
+      '29 de novembro a 5 de dezembro de 2026',
+    );
+    expect(periodTitle('week', '2026-12-27', 'pt-BR')).toBe(
+      '27 de dezembro de 2026 a 2 de janeiro de 2027',
+    );
+  });
+
+  it('should total the year in the year view and the month in the others', () => {
+    expect(totalPeriod('year', '2026')).toBe('2026');
+    expect(totalPeriod('week', '2026-11-29')).toBe('2026-12');
+    expect(totalPeriod('day', '2026-12-19')).toBe('2026-12');
+  });
+});
