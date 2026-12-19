@@ -17,6 +17,12 @@
   font-size: calc(1.5rem * var(--font-scale));
 }
 
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
 .status {
   margin: 0;
   color: var(--color-text-muted);
@@ -63,6 +69,26 @@
 
 .search:focus-within {
   border-color: var(--color-primary);
+}
+
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 46rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: 2.5rem;
+    max-inline-size: none;
+    padding-inline: 1.5rem;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  .overview {
+    position: sticky;
+    inset-block-start: calc(1.25rem + var(--safe-area-top));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

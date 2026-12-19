@@ -30,6 +30,14 @@ export interface EntryTotals {
   planned: number;
 }
 
+export const EXPENSE_SECTION_KEYS: readonly string[] = [
+  'installments',
+  'undated',
+  'plannedDays',
+  'recurring',
+  'realizedDays',
+];
+
 export const NO_ENTRY_FILTER: EntryFilter = { name: '', categories: [] };
 
 export function isFiltering(filter: EntryFilter): boolean {

@@ -170,3 +170,9 @@ svg {
     display: none;
   }
 }
+
+@media (min-width: 64rem) {
+  .list {
+    gap: 0.375rem;
+  }
+}

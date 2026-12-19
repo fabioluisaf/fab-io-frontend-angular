@@ -17,6 +17,7 @@ import { CategoryChips } from '../../expenses/category-chips/category-chips';
 import {
   categoriesOf,
   entryTotals,
+  EXPENSE_SECTION_KEYS,
   expenseSections,
   filterEntries,
   filterOccurrences,
@@ -28,15 +29,16 @@ import { expenseSelection } from '../../expenses/expense-selection';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { SelectionTotal } from '../../expenses/selection-total/selection-total';
 import { todayIsoDate } from '../../shared/iso-date';
-import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
+import { mediaMatches } from '../../shared/media-matches';
+import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { occurrenceKey } from '../../recurring/recurring';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { FilteredTotal } from '../../shared/filtered-total/filtered-total';
 import { lastLoadedValue, valueOr } from '../../shared/resource-value';
 import { SegmentedSelector } from '../../shared/segmented-selector/segmented-selector';
 import { MonthBar, MonthStrip } from '../../shared/month-strip/month-strip';
-import { cardSelection } from '../card-selection';
 import { currentInvoice, Invoice } from '../invoice';
+import { InvoiceCards } from '../invoice-cards';
 import { invoiceOccurrences } from '../invoice-occurrences';
 import { InvoiceSummary } from '../invoice-summary/invoice-summary';
 import { InvoicesApi } from '../invoices-api';
@@ -68,7 +70,6 @@ interface CardInvoices {
 })
 export class InvoicesPage {
   protected readonly textValue = textValue;
-  private readonly paymentMethodsApi = inject(PaymentMethodsApi);
   private readonly invoicesApi = inject(InvoicesApi);
   private readonly expensesApi = inject(ExpensesApi);
   private readonly dataChanges = inject(DataChanges);
@@ -81,15 +82,9 @@ export class InvoicesPage {
   protected readonly nameQuery = signal('');
   private readonly chosenCategories = signal<readonly string[]>([]);
 
-  private readonly methods = rxResource({
-    params: () => this.dataChanges.paymentMethods(),
-    stream: () => this.paymentMethodsApi.list(),
-  });
-
-  private readonly shownMethods = lastLoadedValue(this.methods);
-
-  protected readonly methodsLoaded = computed(() => this.shownMethods() !== undefined);
-  private readonly selection = cardSelection(() => this.shownMethods() ?? []);
+  private readonly invoiceCards = inject(InvoiceCards);
+  private readonly selection = this.invoiceCards.selection;
+  protected readonly methodsLoaded = this.invoiceCards.loaded;
   protected readonly cards = this.selection.cards;
   protected readonly cardOptions = this.selection.options;
   protected readonly cardId = this.selection.cardId;
@@ -193,7 +188,9 @@ export class InvoicesPage {
     expenseSections(this.filteredEntries(), this.filteredOccurrences()),
   );
 
-  protected readonly openSections = signal<ReadonlySet<string>>(new Set());
+  protected readonly openSections = signal<ReadonlySet<string>>(
+    new Set(mediaMatches(WIDE_SCREEN_QUERY)() ? EXPENSE_SECTION_KEYS : []),
+  );
   protected readonly selectedExpenses = expenseSelection(
     () => [
       ...this.allEntries(),

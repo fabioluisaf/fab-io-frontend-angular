@@ -29,3 +29,13 @@
   padding: 0;
   list-style: none;
 }
+
+@media (min-width: 64rem) {
+  .day + .day:not(.month-start) {
+    margin-block-start: 1rem;
+  }
+
+  .cards {
+    gap: 0.375rem;
+  }
+}

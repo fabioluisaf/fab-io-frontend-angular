@@ -29,7 +29,7 @@
     scrollable
     [options]="views()"
     [value]="view()"
-    (valueChange)="changeView($event)"
+    (valueChange)="viewChoice.change($event)"
   >
     <ng-template let-option>
       @switch (option.value) {

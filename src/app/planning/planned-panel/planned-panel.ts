@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -45,22 +46,12 @@ import { planEntries, planGroups, totalUntil } from '../plan';
 import { listUpcomingPending, PlanningAttention } from '../planning-attention';
 import { PlannedList } from '../planned-list/planned-list';
 import { PlannedStore } from '../planned-store';
+import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planned-view';
 
 const DISMISSED_KEY = 'sugestoes-recorrentes-dispensadas';
 const UPCOMING_DAYS = 30;
-const VIEW_KEY = 'visao-dos-planejados';
 
-type PlannedView = 'date' | 'recurring' | 'once';
 type RecurringStatus = 'active' | 'finished';
-
-const PREVIOUS_GROUP_VIEW = 'group';
-
-function parseView(text: string | null): PlannedView {
-  if (text === 'recurring' || text === PREVIOUS_GROUP_VIEW) {
-    return 'recurring';
-  }
-  return text === 'once' ? 'once' : 'date';
-}
 
 function parseDismissed(text: string | null): string[] {
   try {
@@ -106,12 +97,20 @@ export class PlannedPanel {
 
   protected readonly describeFrequency = describeFrequency;
   protected readonly views = computed<SelectorOption<PlannedView>[]>(() => [
-    { value: 'date', label: 'Por data', count: this.attention.total() },
-    { value: 'recurring', label: 'Recorrentes', count: this.attention.recurringCount() },
-    { value: 'once', label: 'Uma vez', count: this.attention.onceCount() },
+    { value: 'date', label: PLANNED_VIEW_LABELS.date, count: this.attention.total() },
+    {
+      value: 'recurring',
+      label: PLANNED_VIEW_LABELS.recurring,
+      count: this.attention.recurringCount(),
+    },
+    { value: 'once', label: PLANNED_VIEW_LABELS.once, count: this.attention.onceCount() },
   ]);
-  protected readonly view = signal<PlannedView>(parseView(this.storage.get(VIEW_KEY)));
-  protected readonly openSections = signal<ReadonlySet<string>>(new Set());
+  protected readonly viewChoice = inject(PlannedViewChoice);
+  protected readonly view = this.viewChoice.view;
+  protected readonly openSections = linkedSignal<PlannedView, ReadonlySet<string>>({
+    source: this.view,
+    computation: () => new Set(),
+  });
   protected readonly monthly = computed(() => yearlyCost(this.recurringStore.recurring()) / 12);
 
   private readonly versions = computed(() => ({
@@ -213,12 +212,6 @@ export class PlannedPanel {
   protected readonly suggestions = computed(() =>
     (this.shownSuggestions() ?? []).filter(({ name }) => !this.dismissed().includes(name)),
   );
-
-  protected changeView(view: PlannedView): void {
-    this.view.set(view);
-    this.openSections.set(new Set());
-    this.storage.set(VIEW_KEY, view);
-  }
 
   protected toggleStatus(status: RecurringStatus): void {
     this.selectedStatuses.update((current) => {

@@ -5,112 +5,116 @@
 } @else if (cards().length === 0) {
   <p class="status">Nenhum cartão de crédito cadastrado.</p>
 } @else {
-  @if (cards().length > 1) {
-    <app-segmented-selector
-      class="cards"
-      label="Cartão"
-      [scrollable]="cards().length > 2"
-      [options]="cardOptions()"
-      [value]="cardId() ?? undefined"
-      (valueChange)="cardId.set($event)"
-    >
-      <ng-template let-option>
-        @for (item of cards(); track item.id) {
-          @if (item.id === option.value && item.institution.iconUrl) {
-            <img
-              class="card-icon"
-              [ngSrc]="item.institution.iconUrl"
-              width="20"
-              height="20"
-              alt=""
-            />
-          }
-        }
-      </ng-template>
-    </app-segmented-selector>
-  }
-
-  @if (invoicesLoaded() && invoiceList().length === 0) {
-    <p class="status">Este cartão ainda não tem faturas.</p>
-  } @else if (invoiceList().length > 0) {
-    <app-month-strip
-      class="months"
-      label="Faturas por mês de vencimento"
-      [months]="invoiceMonths()"
-      [bars]="monthBars()"
-      [selected]="selectedMonth()"
-      (monthSelected)="selectMonth($event)"
-    />
-
-    @if (invoice(); as selectedInvoice) {
-      @for (current of [selectedInvoice]; track current.id) {
-        <app-invoice-summary
-          [invoice]="current"
-          [color]="card()?.institution?.color ?? null"
-          [plan]="occurrences.planOf(current)"
-          [direction]="direction()"
-        />
-      }
-
-      <div class="entries-area" [class.stale]="entriesStale()" [attr.aria-busy]="entriesStale()">
-        @if (occurrences.failed()) {
-          <p class="status" role="alert">
-            Não foi possível carregar os recorrentes da fatura.
-            <button type="button" class="inline-retry" (click)="occurrences.reload()">
-              Tentar de novo
-            </button>
-          </p>
-        }
-        @if (!entriesLoaded()) {
-          <p class="status" aria-live="polite">Carregando gastos…</p>
-        } @else if (isEmpty()) {
-          <p class="status">Nenhum gasto nesta fatura.</p>
-        } @else {
-          <section class="filters" aria-label="Filtrar gastos da fatura">
-            <label class="search">
-              <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
-              <span class="visually-hidden">Buscar por nome</span>
-              <input
-                type="search"
-                class="search-input"
-                placeholder="Buscar por nome"
-                autocomplete="off"
-                [value]="nameQuery()"
-                (input)="nameQuery.set(textValue($event))"
-              />
-            </label>
-            @if (categories().length > 1) {
-              <app-category-chips
-                [categories]="categories()"
-                [selected]="selectedCategories()"
-                (toggled)="toggleCategory($event)"
+  <div class="overview">
+    @if (cards().length > 1) {
+      <app-segmented-selector
+        class="cards"
+        label="Cartão"
+        [scrollable]="cards().length > 2"
+        [options]="cardOptions()"
+        [value]="cardId() ?? undefined"
+        (valueChange)="cardId.set($event)"
+      >
+        <ng-template let-option>
+          @for (item of cards(); track item.id) {
+            @if (item.id === option.value && item.institution.iconUrl) {
+              <img
+                class="card-icon"
+                [ngSrc]="item.institution.iconUrl"
+                width="20"
+                height="20"
+                alt=""
               />
             }
-            @if (filtering()) {
-              <app-filtered-total
-                [count]="filteredTotals().count"
-                [realized]="filteredTotals().realized"
-                [planned]="filteredTotals().planned"
-                (cleared)="clearFilters()"
-              />
-            }
-          </section>
-
-          @if (sections().length === 0) {
-            <p class="status">Nenhum gasto encontrado.</p>
           }
-          <app-expense-sections
-            [sections]="sections()"
-            [(openSections)]="openSections"
-            [(selectedIds)]="selectedExpenses.ids"
-            (editRequested)="editRequests.editExpense($event)"
-            (copyRequested)="editRequests.copyExpense($event)"
-            (realizeRequested)="confirmations.realize($event)"
-            (deleteRequested)="confirmations.delete($event)"
+        </ng-template>
+      </app-segmented-selector>
+    }
+
+    @if (invoicesLoaded() && invoiceList().length === 0) {
+      <p class="status">Este cartão ainda não tem faturas.</p>
+    } @else if (invoiceList().length > 0) {
+      <app-month-strip
+        class="months"
+        label="Faturas por mês de vencimento"
+        [months]="invoiceMonths()"
+        [bars]="monthBars()"
+        [selected]="selectedMonth()"
+        (monthSelected)="selectMonth($event)"
+      />
+
+      @if (invoice(); as selectedInvoice) {
+        @for (current of [selectedInvoice]; track current.id) {
+          <app-invoice-summary
+            [invoice]="current"
+            [color]="card()?.institution?.color ?? null"
+            [plan]="occurrences.planOf(current)"
+            [direction]="direction()"
           />
         }
-      </div>
+      }
     }
+  </div>
+
+  @if (invoice()) {
+    <div class="entries-area" [class.stale]="entriesStale()" [attr.aria-busy]="entriesStale()">
+      @if (occurrences.failed()) {
+        <p class="status" role="alert">
+          Não foi possível carregar os recorrentes da fatura.
+          <button type="button" class="inline-retry" (click)="occurrences.reload()">
+            Tentar de novo
+          </button>
+        </p>
+      }
+      @if (!entriesLoaded()) {
+        <p class="status" aria-live="polite">Carregando gastos…</p>
+      } @else if (isEmpty()) {
+        <p class="status">Nenhum gasto nesta fatura.</p>
+      } @else {
+        <section class="filters" aria-label="Filtrar gastos da fatura">
+          <label class="search">
+            <svg lucideSearch class="search-icon" aria-hidden="true"></svg>
+            <span class="visually-hidden">Buscar por nome</span>
+            <input
+              type="search"
+              class="search-input"
+              placeholder="Buscar por nome"
+              autocomplete="off"
+              [value]="nameQuery()"
+              (input)="nameQuery.set(textValue($event))"
+            />
+          </label>
+          @if (categories().length > 1) {
+            <app-category-chips
+              [categories]="categories()"
+              [selected]="selectedCategories()"
+              (toggled)="toggleCategory($event)"
+            />
+          }
+          @if (filtering()) {
+            <app-filtered-total
+              [count]="filteredTotals().count"
+              [realized]="filteredTotals().realized"
+              [planned]="filteredTotals().planned"
+              (cleared)="clearFilters()"
+            />
+          }
+        </section>
+
+        @if (sections().length === 0) {
+          <p class="status">Nenhum gasto encontrado.</p>
+        }
+        <app-expense-sections
+          [sections]="sections()"
+          [(openSections)]="openSections"
+          [(selectedIds)]="selectedExpenses.ids"
+          (editRequested)="editRequests.editExpense($event)"
+          (copyRequested)="editRequests.copyExpense($event)"
+          (realizeRequested)="confirmations.realize($event)"
+          (deleteRequested)="confirmations.delete($event)"
+        />
+      }
+    </div>
   }
 }
 

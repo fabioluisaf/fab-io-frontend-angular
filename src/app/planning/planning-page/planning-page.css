@@ -24,6 +24,30 @@ svg {
   font-size: calc(1rem * var(--font-scale));
 }
 
+.forecast {
+  min-inline-size: 0;
+}
+
+.forecast-title {
+  margin: 0 0 1rem;
+  font-size: calc(1.25rem * var(--font-scale));
+}
+
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: minmax(0, 46rem) minmax(0, 30rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: 2.5rem;
+    max-inline-size: none;
+    padding-inline: 1.5rem 3rem;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+}
+
 @container planning-views (inline-size < 18em) {
   svg {
     display: none;
