@@ -81,7 +81,7 @@ export class ExpensesPage {
   private readonly filterSheet = viewChild.required(ExpenseFilterSheet);
   private readonly dataVersion = inject(DataChanges).expenses;
   private readonly accounts = inject(AccountService);
-  private readonly connectivity = inject(Connectivity);
+  private readonly connectivity = inject(Connectivity).expenses;
 
   protected readonly editRequests = inject(EditRequests);
   protected readonly selection = inject(ExpenseListSelection);

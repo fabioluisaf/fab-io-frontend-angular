@@ -22,7 +22,7 @@ class MemoryCache {
 describe('apiInterceptor', () => {
   let client: HttpClient;
   let http: HttpTestingController;
-  let connectivity: Connectivity;
+  let connectivity: Connectivity['expenses'];
   let cache: MemoryCache;
 
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe('apiInterceptor', () => {
     });
     client = TestBed.inject(HttpClient);
     http = TestBed.inject(HttpTestingController);
-    connectivity = TestBed.inject(Connectivity);
+    connectivity = TestBed.inject(Connectivity).expenses;
   });
 
   afterEach(() => {
@@ -94,6 +94,23 @@ describe('apiInterceptor', () => {
 
     await expect(other).rejects.toMatchObject({ status: 503 });
     expect(connectivity.offline()).toBe(true);
+  });
+
+  it('should keep the expenses online when only the stretching server is down', async () => {
+    const { expenses, stretching } = TestBed.inject(Connectivity);
+    const request = firstValueFrom(client.get('/api/alongamentos/rotinas'));
+    http
+      .expectOne('/api/alongamentos/rotinas')
+      .flush(null, { status: 503, statusText: 'Indisponível' });
+
+    await expect(request).rejects.toMatchObject({ status: 503 });
+    expect(stretching.offline()).toBe(true);
+    expect(expenses.offline()).toBe(false);
+
+    const expensesRequest = firstValueFrom(client.get('/api/gastos'));
+    http.expectOne('/api/gastos').flush({ dados: [] });
+    await expensesRequest;
+    expect(stretching.offline()).toBe(true);
   });
 
   it('should pass business errors through without going offline', async () => {

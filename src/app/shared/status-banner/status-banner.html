@@ -1,4 +1,4 @@
-@if (connectivity.offline()) {
+@if (connection().offline()) {
   <p class="banner offline" role="status">
     <svg lucideCloudOff aria-hidden="true"></svg>
     <span class="text"><strong>Sem conexão com o servidor.</strong> {{ lastSyncText() }}</span>

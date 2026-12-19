@@ -1,6 +1,6 @@
-import { API_URL } from '../core/api';
+import { STRETCHING_API_URL } from '../core/api';
 
-export const STRETCHING_URL = `${API_URL}/alongamentos`;
+export const STRETCHING_URL = STRETCHING_API_URL;
 
 export function stretchUrl(code: string): string {
   return `${STRETCHING_URL}/catalogo/${encodeURIComponent(code)}`;

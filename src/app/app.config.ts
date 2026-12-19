@@ -33,7 +33,7 @@ export const appConfig: ApplicationConfig = {
         .load()
         .subscribe({
           next: () => {
-            if (!connectivity.offline()) {
+            if (!connectivity.expenses.offline()) {
               offlinePrefetch.run();
             }
           },

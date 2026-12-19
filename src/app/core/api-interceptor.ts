@@ -25,7 +25,7 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
   const accountId = inject(ActiveAccount).id();
-  const connectivity = inject(Connectivity);
+  const connection = inject(Connectivity).forRequest(request.url);
   const origin = inject(DOCUMENT).location.origin;
   const withAccount = accountId
     ? request.clone({ setHeaders: { [ACCOUNT_HEADER]: accountId } })
@@ -35,12 +35,12 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
     return next(withAccount).pipe(
       tap((event) => {
         if (event instanceof HttpResponse) {
-          connectivity.markOnline();
+          connection.markOnline();
         }
       }),
       catchError((error: unknown) => {
         if (isUnreachable(error)) {
-          connectivity.markOffline();
+          connection.markOffline();
         }
         return throwError(() => error);
       }),
@@ -62,7 +62,7 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
     }),
     tap((event) => {
       if (event instanceof HttpResponse) {
-        connectivity.markOnline();
+        connection.markOnline();
         void storeOffline(cacheKey, event.body);
       }
     }),
@@ -70,7 +70,7 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
       if (!isUnreachable(error)) {
         return throwError(() => error);
       }
-      connectivity.markOffline();
+      connection.markOffline();
       return fromOfflineCache(
         cacheKey,
         request,
@@ -79,7 +79,7 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
     }),
   );
 
-  return connectivity.offline() ? fromOfflineCache(cacheKey, request, fromNetwork) : fromNetwork;
+  return connection.offline() ? fromOfflineCache(cacheKey, request, fromNetwork) : fromNetwork;
 };
 
 function isCacheable(request: HttpRequest<unknown>): boolean {

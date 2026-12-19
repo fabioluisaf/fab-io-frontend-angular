@@ -1,5 +1,6 @@
 import { formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, LOCALE_ID } from '@angular/core';
+import { Router } from '@angular/router';
 import { LucideCloudOff, LucideUsers } from '@lucide/angular';
 import { AccountService } from '../../core/account';
 import { Connectivity } from '../../core/connectivity';
@@ -12,12 +13,20 @@ import { Connectivity } from '../../core/connectivity';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusBanner {
-  protected readonly connectivity = inject(Connectivity);
+  private readonly connectivity = inject(Connectivity);
+  private readonly router = inject(Router);
   protected readonly accounts = inject(AccountService);
   private readonly locale = inject(LOCALE_ID);
 
+  protected readonly connection = computed(() => {
+    const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '';
+    return url.startsWith('/alongamentos')
+      ? this.connectivity.stretching
+      : this.connectivity.expenses;
+  });
+
   protected readonly lastSyncText = computed(() => {
-    const lastSync = this.connectivity.lastSync();
+    const lastSync = this.connection().lastSync();
     if (!lastSync) {
       return 'Nenhum dado salvo neste aparelho ainda.';
     }

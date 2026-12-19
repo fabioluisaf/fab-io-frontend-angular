@@ -1,77 +1,45 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { API_URL } from './api';
+import { DestroyRef, inject, Injectable } from '@angular/core';
+import { API_URL, STRETCHING_API_URL } from './api';
 import { BrowserStorage } from './browser-storage';
 import { DataChanges } from './data-changes';
-
-const STORAGE_KEY = 'ultima-sincronizacao';
-const RETRY_INTERVAL_MS = 20_000;
-const RETRY_TIMEOUT_MS = 5_000;
+import { ServerConnection } from './server-connection';
 
 @Injectable({ providedIn: 'root' })
 export class Connectivity {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly dataChanges = inject(DataChanges);
   private readonly storage = inject(BrowserStorage);
-  private readonly offlineState = signal(false);
-  private readonly lastSyncState = signal<Date | null>(this.readLastSync());
-  private retryTimer: ReturnType<typeof setInterval> | undefined;
 
-  readonly offline = this.offlineState.asReadonly();
-  readonly lastSync = this.lastSyncState.asReadonly();
+  readonly expenses = new ServerConnection({
+    window: this.window,
+    storage: this.storage,
+    storageKey: 'ultima-sincronizacao',
+    healthUrl: `${API_URL}/me`,
+    onReconnected: () => this.dataChanges.refreshAll(),
+  });
+  readonly stretching = new ServerConnection({
+    window: this.window,
+    storage: this.storage,
+    storageKey: 'ultima-sincronizacao-alongamentos',
+    healthUrl: `${STRETCHING_API_URL}/me`,
+  });
 
   constructor() {
-    const retry = () => this.retryNow();
+    const connections = [this.expenses, this.stretching];
+    const retry = () => connections.forEach((connection) => connection.retryNow());
     this.window?.addEventListener('online', retry);
     this.window?.document.addEventListener('visibilitychange', retry);
     inject(DestroyRef).onDestroy(() => {
       this.window?.removeEventListener('online', retry);
       this.window?.document.removeEventListener('visibilitychange', retry);
-      this.stopRetrying();
+      connections.forEach((connection) => connection.stopRetrying());
     });
   }
 
-  markOnline(): void {
-    const now = new Date();
-    this.lastSyncState.set(now);
-    this.storage.set(STORAGE_KEY, now.toISOString());
-    if (this.offlineState()) {
-      this.offlineState.set(false);
-      this.stopRetrying();
-      this.dataChanges.refreshAll();
-    }
-  }
-
-  markOffline(): void {
-    if (this.offlineState()) {
-      return;
-    }
-    this.offlineState.set(true);
-    this.retryTimer = setInterval(() => this.retryNow(), RETRY_INTERVAL_MS);
-  }
-
-  private retryNow(): void {
-    if (!this.offlineState() || this.window?.document.visibilityState === 'hidden') {
-      return;
-    }
-    this.window
-      ?.fetch(`${API_URL}/me`, { cache: 'no-store', signal: AbortSignal.timeout(RETRY_TIMEOUT_MS) })
-      .then((response) => {
-        if (response.ok) {
-          this.markOnline();
-        }
-      })
-      .catch(() => undefined);
-  }
-
-  private stopRetrying(): void {
-    clearInterval(this.retryTimer);
-    this.retryTimer = undefined;
-  }
-
-  private readLastSync(): Date | null {
-    const stored = this.storage.get(STORAGE_KEY);
-    const date = stored ? new Date(stored) : null;
-    return date && !Number.isNaN(date.getTime()) ? date : null;
+  forRequest(url: string): ServerConnection {
+    return url === STRETCHING_API_URL || url.startsWith(`${STRETCHING_API_URL}/`)
+      ? this.stretching
+      : this.expenses;
   }
 }
