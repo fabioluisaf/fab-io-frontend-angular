@@ -35,6 +35,20 @@
   text-align: center;
 }
 
+@media (min-width: 64rem) {
+  :host {
+    max-inline-size: none;
+  }
+
+  .day + .day:not(.month-start) {
+    margin-block-start: 1rem;
+  }
+
+  .cards {
+    gap: 0.375rem;
+  }
+}
+
 .retry {
   padding: 0.5rem 1rem;
   border: 1px solid var(--color-border);
