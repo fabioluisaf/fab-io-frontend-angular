@@ -122,4 +122,65 @@ describe('MonthStrip', () => {
     expect(animate).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+  describe('scrolling to the selected month', () => {
+    const keys = Array.from(
+      { length: 12 },
+      (_, index) => `2026-${`${index + 1}`.padStart(2, '0')}`,
+    );
+    let scrollTo: ReturnType<typeof vi.fn>;
+
+    async function renderStrip(wide: boolean): Promise<ComponentFixture<MonthStrip>> {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: wide && query.includes('min-width'),
+      }));
+      const position = (element: HTMLElement) => keys.indexOf(element.dataset['period'] ?? '');
+      vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return position(this) * 50;
+      });
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(50);
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+      scrollTo = vi.fn(function (this: Element, { left }: ScrollToOptions) {
+        this.scrollLeft = left ?? 0;
+      });
+      Element.prototype.scrollTo = scrollTo as unknown as Element['scrollTo'];
+      const strip = TestBed.createComponent(MonthStrip);
+      strip.componentRef.setInput('months', keys);
+      strip.componentRef.setInput('selected', '2026-06');
+      await strip.whenStable();
+      return strip;
+    }
+
+    async function lefts(strip: ComponentFixture<MonthStrip>, selected: readonly string[]) {
+      const positions: number[] = [];
+      for (const key of selected) {
+        strip.componentRef.setInput('selected', key);
+        await strip.whenStable();
+        positions.push(scrollTo.mock.lastCall![0].left);
+      }
+      return positions;
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it('should only scroll on wide screens when a neighbor month would be hidden', async () => {
+      const strip = await renderStrip(true);
+      expect(scrollTo.mock.lastCall![0].left).toBe(125);
+
+      expect(await lefts(strip, ['2026-07', '2026-08', '2026-07', '2026-04'])).toEqual([
+        125, 174, 174, 76,
+      ]);
+    });
+
+    it('should keep centering on narrow screens', async () => {
+      const strip = await renderStrip(false);
+
+      expect(await lefts(strip, ['2026-07', '2026-08'])).toEqual([175, 225]);
+    });
+  });
 });

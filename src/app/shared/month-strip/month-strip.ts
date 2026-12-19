@@ -17,7 +17,9 @@ import {
 import { DragScroll } from '../drag-scroll';
 import { HorizontalWheelScroll } from '../horizontal-wheel-scroll';
 import { parseIsoDate } from '../iso-date';
+import { mediaMatches } from '../media-matches';
 import { prefersReducedMotion } from '../reduced-motion';
+import { WIDE_SCREEN_QUERY } from '../wide-screen';
 
 export interface MonthBar {
   amount: number;
@@ -35,6 +37,7 @@ interface YearGroup {
   months: MonthOption[];
 }
 
+const NEIGHBOR_MARGIN_PX = 24;
 const LIQUID_DURATION_MS = 420;
 const LIQUID_KEYFRAMES: Keyframe[] = [
   { scale: '1 1' },
@@ -54,7 +57,8 @@ export class MonthStrip {
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly indicator = viewChild.required<ElementRef<HTMLElement>>('indicator');
   private readonly view = inject(DOCUMENT).defaultView;
-  private centered = false;
+  private readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
+  private centeredRange: string | null = null;
   private indicatedKey: string | null = null;
 
   protected readonly canScrollBack = signal(false);
@@ -91,10 +95,8 @@ export class MonthStrip {
 
   constructor() {
     afterRenderEffect(() => {
-      this.months();
       const selected = this.selected();
-      this.centerSelected(this.centered ? 'smooth' : 'instant');
-      this.centered = true;
+      this.showSelected(this.centeredRange === null ? 'instant' : 'smooth');
       this.placeIndicator(this.indicatedKey !== null && this.indicatedKey !== selected);
       this.indicatedKey = selected;
     });
@@ -107,7 +109,7 @@ export class MonthStrip {
         return;
       }
       const observer = new view.ResizeObserver(() => {
-        this.centerSelected('instant');
+        this.showSelected('instant');
         this.placeIndicator(false);
         this.updateScrollEdges();
       });
@@ -149,15 +151,30 @@ export class MonthStrip {
     }
   }
 
-  private centerSelected(behavior: ScrollBehavior): void {
+  private showSelected(behavior: ScrollBehavior): void {
+    const range = this.months().join();
     const container = this.scroller().nativeElement;
-    const button = container.querySelector<HTMLElement>(`[data-period="${this.selected()}"]`);
-    if (!button || container.clientWidth === 0) {
+    const buttons = [...container.querySelectorAll<HTMLElement>('.month')];
+    const index = buttons.findIndex(({ dataset }) => dataset['period'] === this.selected());
+    if (index === -1 || container.clientWidth === 0) {
       return;
     }
+    const button = buttons[index];
+    const centered = button.offsetLeft - (container.clientWidth - button.offsetWidth) / 2;
+    const keepsScroll = this.wide() && this.centeredRange === range;
+    this.centeredRange = range;
     container.scrollTo({
-      left: button.offsetLeft - (container.clientWidth - button.offsetWidth) / 2,
+      left: keepsScroll
+        ? this.nearestScroll(buttons[index - 1] ?? button, buttons[index + 1] ?? button, centered)
+        : centered,
       behavior,
     });
+  }
+
+  private nearestScroll(first: HTMLElement, last: HTMLElement, centered: number): number {
+    const { scrollLeft, clientWidth } = this.scroller().nativeElement;
+    const furthest = first.offsetLeft - NEIGHBOR_MARGIN_PX;
+    const closest = last.offsetLeft + last.offsetWidth + NEIGHBOR_MARGIN_PX - clientWidth;
+    return closest > furthest ? centered : Math.min(Math.max(scrollLeft, closest), furthest);
   }
 }
