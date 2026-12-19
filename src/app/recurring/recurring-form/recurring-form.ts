@@ -200,10 +200,7 @@ export class RecurringForm {
     method: this.methodId() ? null : 'Escolha o método de pagamento.',
     category: this.category().trim() ? null : 'Informe a categoria.',
     start: this.startError(),
-    end:
-      !this.once() && this.end() && this.end() < this.savedStart()
-        ? 'O fim precisa ser depois do início.'
-        : null,
+    end: !this.once() && this.end() && this.end() < this.savedStart() ? 'Antes do início.' : null,
   }));
 
   protected errorFor(field: Field): string | null {
@@ -270,10 +267,10 @@ export class RecurringForm {
       if (!this.dateOptional()) {
         return 'Informe a data.';
       }
-      return this.invoiceMonth() ? null : 'Informe a data ou o mês da fatura.';
+      return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
     }
     return this.editing() && this.scheduleChanged() && this.start() < this.today
-      ? 'A próxima data não pode estar no passado.'
+      ? 'Já passou.'
       : null;
   }
 }

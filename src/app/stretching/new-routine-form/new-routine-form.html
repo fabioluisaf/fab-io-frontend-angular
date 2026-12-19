@@ -1,6 +1,11 @@
 <form class="new-form" novalidate (submit)="create($event)">
   <label class="field">
-    <span class="field-label">Nome da rotina</span>
+    <span class="label-line">
+      <span class="field-label">Nome da rotina</span>
+      @if (nameError(); as error) {
+        <span class="field-error">{{ error }}</span>
+      }
+    </span>
     <input
       class="field-input"
       placeholder="Ex.: Antes de dormir"
@@ -9,9 +14,6 @@
       [attr.aria-invalid]="nameError() !== null"
       (input)="name.set(textValue($event))"
     />
-    @if (nameError(); as error) {
-      <p class="field-error">{{ error }}</p>
-    }
   </label>
   @if (submission.failed()) {
     <p class="form-error" role="alert">Não foi possível criar a rotina. Tente novamente.</p>

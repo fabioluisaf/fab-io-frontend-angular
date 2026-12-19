@@ -45,7 +45,12 @@
 
 <form class="form share-form" novalidate (submit)="share($event)">
   <div class="field">
-    <label class="field-label" [for]="id + '-novo'">ID da pessoa</label>
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-novo'">ID da pessoa</label>
+      @if (formError(); as message) {
+        <p class="field-error" [id]="id + '-novo-erro'">{{ message }}</p>
+      }
+    </div>
     <input
       class="field-input"
       autocomplete="off"
@@ -57,9 +62,6 @@
       [attr.aria-describedby]="formError() ? id + '-novo-erro' : null"
       (input)="newUserId.set(textValue($event))"
     />
-    @if (formError(); as message) {
-      <p class="field-error" [id]="id + '-novo-erro'">{{ message }}</p>
-    }
   </div>
   <div class="chip-row" role="group" aria-label="Permissão">
     @for (option of permissionOptions; track option.value) {

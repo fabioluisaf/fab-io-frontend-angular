@@ -131,9 +131,8 @@ export class PaymentMethodForm {
   protected readonly errors = computed<Record<Field, string | null>>(() => ({
     institution: this.institutionId() ? null : 'Escolha a instituição.',
     name: this.name().trim() ? null : 'Informe o nome do método.',
-    closingDay:
-      this.isCredit() && parseDay(this.closingDay()) === null ? 'Dia entre 1 e 31.' : null,
-    dueDay: this.isCredit() && parseDay(this.dueDay()) === null ? 'Dia entre 1 e 31.' : null,
+    closingDay: this.isCredit() && parseDay(this.closingDay()) === null ? 'De 1 a 31.' : null,
+    dueDay: this.isCredit() && parseDay(this.dueDay()) === null ? 'De 1 a 31.' : null,
   }));
 
   protected errorFor(field: Field): string | null {

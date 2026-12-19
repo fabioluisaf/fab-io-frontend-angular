@@ -48,7 +48,12 @@
     </div>
 
     <label class="field">
-      <span class="field-label">Nome</span>
+      <span class="label-line">
+        <span class="field-label">Nome</span>
+        @if (submission.submitted() && errors().name; as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </span>
       <input
         class="field-input"
         [maxLength]="nameMax"
@@ -56,13 +61,15 @@
         [attr.aria-invalid]="submission.submitted() && errors().name !== null"
         (input)="name.set(textValue($event))"
       />
-      @if (submission.submitted() && errors().name; as error) {
-        <p class="field-error">{{ error }}</p>
-      }
     </label>
 
     <label class="field">
-      <span class="field-label">Descrição</span>
+      <span class="label-line">
+        <span class="field-label">Descrição</span>
+        @if (submission.submitted() && errors().description; as error) {
+          <span class="field-error">{{ error }}</span>
+        }
+      </span>
       <textarea
         class="field-input"
         rows="5"
@@ -71,9 +78,6 @@
         [attr.aria-invalid]="submission.submitted() && errors().description !== null"
         (input)="description.set(textValue($event))"
       ></textarea>
-      @if (submission.submitted() && errors().description; as error) {
-        <p class="field-error">{{ error }}</p>
-      }
     </label>
 
     <p class="field-hint">Foto, nome e descrição mudam só para você, em todas as rotinas.</p>

@@ -1,10 +1,12 @@
 <div class="head">
-  <span class="label-line" [id]="id + '-rotulo'">
-    <span class="field-label">{{ label() }}</span>
-    @if (labelNote(); as note) {
-      <span class="field-hint">{{ note }}</span>
+  <div class="label-line">
+    <span class="field-label" [id]="id + '-rotulo'">{{ label() }}</span>
+    @if (error(); as message) {
+      <p class="field-error" [id]="id + '-aviso'">{{ message }}</p>
+    } @else if (labelNote()) {
+      <p class="field-hint" [id]="id + '-aviso'">{{ labelNote() }}</p>
     }
-  </span>
+  </div>
   <button
     #trigger
     type="button"
@@ -14,7 +16,7 @@
     [attr.aria-expanded]="open()"
     [attr.aria-controls]="id + '-painel'"
     [attr.aria-invalid]="error() ? true : null"
-    [attr.aria-describedby]="error() || hint() ? id + '-detalhe' : null"
+    [attr.aria-describedby]="description()"
     (click)="toggle()"
   >
     <span class="trigger-text" [id]="id + '-valor'" [class.empty]="!value()">
@@ -111,8 +113,6 @@
   </div>
 }
 
-@if (error(); as message) {
-  <p class="field-error note" [id]="id + '-detalhe'">{{ message }}</p>
-} @else if (hint()) {
+@if (hint()) {
   <p class="field-hint note" [id]="id + '-detalhe'">{{ hint() }}</p>
 }

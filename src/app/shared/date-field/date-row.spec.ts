@@ -71,7 +71,7 @@ describe('DateRow', () => {
   it('should describe each field with its own message', () => {
     const messages = fields().map((field) => {
       const trigger = field.querySelector('.trigger')!;
-      const note = field.querySelector('.note')!;
+      const note = field.querySelector('.field-error, .field-hint')!;
       expect(trigger.getAttribute('aria-describedby')).toBe(note.id);
       return [trigger.getAttribute('aria-invalid'), note.textContent];
     });

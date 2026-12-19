@@ -111,6 +111,13 @@ export class DateField {
 
   protected readonly id = uniqueId('data');
   protected readonly weekdays = WEEKDAYS;
+  protected readonly description = computed(() => {
+    const ids = [
+      ...(this.error() || this.labelNote() ? [`${this.id}-aviso`] : []),
+      ...(this.hint() ? [`${this.id}-detalhe`] : []),
+    ];
+    return ids.join(' ') || null;
+  });
   private readonly expanded = linkedSignal(() => this.startOpen());
   protected readonly open = computed(
     () => this.expanded() && (this.row?.lastOpened() ?? this.id) === this.id,

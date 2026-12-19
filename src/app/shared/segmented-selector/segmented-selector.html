@@ -1,5 +1,10 @@
 @if (labelVisible()) {
-  <span class="label" [id]="id + '-label'">{{ label() }}</span>
+  <div class="label-line">
+    <span class="field-label" [id]="id + '-label'">{{ label() }}</span>
+    @if (error(); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
+  </div>
 }
 
 @if (navigates()) {

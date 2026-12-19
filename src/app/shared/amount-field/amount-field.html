@@ -1,5 +1,8 @@
 <label class="visually-hidden" [for]="id">Valor</label>
 <div class="amount-row">
+  @if (error(); as message) {
+    <p class="field-error" [id]="id + '-erro'">{{ message }}</p>
+  }
   <input
     class="amount-input"
     inputmode="numeric"
@@ -8,7 +11,7 @@
     [value]="text()"
     [style.inline-size.ch]="width()"
     [attr.aria-invalid]="error() ? true : null"
-    [attr.aria-describedby]="id + '-detalhe'"
+    [attr.aria-describedby]="(error() ? id + '-erro ' : '') + id + '-detalhe'"
     (input)="onInput($event)"
     (pointerdown)="onPointerDown($event)"
     (focus)="onFocus($event)"
@@ -17,9 +20,5 @@
   <ng-content select="[amountSuffix]" />
 </div>
 <p class="amount-detail" [id]="id + '-detalhe'">
-  @if (error(); as message) {
-    <span class="field-error">{{ message }}</span>
-  } @else {
-    <ng-content />
-  }
+  <ng-content />
 </p>

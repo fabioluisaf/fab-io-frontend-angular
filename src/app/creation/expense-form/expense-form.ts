@@ -166,9 +166,9 @@ export class ExpenseForm {
       return null;
     }
     if (!this.dateOptional()) {
-      return 'Informe a data do gasto.';
+      return 'Informe a data.';
     }
-    return this.invoiceMonth() ? null : 'Informe a data ou o mês da fatura.';
+    return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
   }
 
   protected errorFor(field: Field): string | null {

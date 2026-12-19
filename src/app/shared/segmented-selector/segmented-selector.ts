@@ -43,6 +43,7 @@ export interface SelectorOptionContext<T extends string = string> {
 })
 export class SegmentedSelector<T extends string = string> {
   readonly label = input.required<string>();
+  readonly error = input<string | null>(null);
   readonly labelVisible = input(false, { transform: booleanAttribute });
   readonly options = input.required<readonly SelectorOption<T>[]>();
   readonly value = input<T>();

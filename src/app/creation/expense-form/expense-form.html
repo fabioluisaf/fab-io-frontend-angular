@@ -10,7 +10,7 @@
         emptyLabel="Sem data"
         [value]="date()"
         [clearLabel]="dateOptional() ? 'Sem data' : null"
-        [labelNote]="dateOptional() ? 'opcional com mês da fatura' : null"
+        [labelNote]="dateOptional() ? 'opcional com a fatura' : null"
         [error]="errorFor('date')"
         [startOpen]="copying()"
         (valueChange)="date.set($event)"
@@ -21,7 +21,12 @@
     </app-date-row>
 
     <div class="field">
-      <label class="field-label" [for]="id + '-nome'">Nome</label>
+      <div class="label-line">
+        <label class="field-label" [for]="id + '-nome'">Nome</label>
+        @if (errorFor('name'); as message) {
+          <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+        }
+      </div>
       <input
         #nameInput
         class="field-input name-input"
@@ -34,9 +39,6 @@
         [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
         (input)="name.set(textValue($event))"
       />
-      @if (errorFor('name'); as message) {
-        <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
-      }
     </div>
 
     <app-switch-field
@@ -69,7 +71,12 @@
     }
 
     <div class="field">
-      <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
+      <div class="label-line">
+        <span class="field-label" [id]="id + '-metodo'">Método de pagamento</span>
+        @if (errorFor('method'); as message) {
+          <p class="field-error">{{ message }}</p>
+        }
+      </div>
       @if (methodsFailed()) {
         <p class="field-hint">Não foi possível carregar os métodos de pagamento.</p>
       } @else {
@@ -81,9 +88,7 @@
           (valueChange)="methodId.set($event)"
         />
       }
-      @if (errorFor('method'); as message) {
-        <p class="field-error">{{ message }}</p>
-      } @else if (plan.count() > 1) {
+      @if (plan.count() > 1) {
         <p class="field-hint">Compras parceladas só podem ser feitas no crédito.</p>
       }
     </div>

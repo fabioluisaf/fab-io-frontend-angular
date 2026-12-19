@@ -177,7 +177,7 @@ describe('RecurringForm', () => {
       .find((chip) => chip.textContent?.trim() === 'Sem data')!
       .click();
     await submit();
-    expect(element.textContent).toContain('Informe a data ou o mês da fatura.');
+    expect(element.textContent).toContain('Escolha data ou fatura.');
     expect(createExpense).not.toHaveBeenCalled();
 
     const invoice = await openDateField('Mês da fatura');

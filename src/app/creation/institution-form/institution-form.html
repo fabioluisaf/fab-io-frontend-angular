@@ -17,7 +17,12 @@
   </div>
 
   <div class="field">
-    <label class="field-label" [for]="id + '-nome'">Nome</label>
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-nome'">Nome</label>
+      @if (errorFor('name'); as message) {
+        <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+      }
+    </div>
     <input
       class="field-input"
       autocomplete="off"
@@ -29,9 +34,6 @@
       [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
       (input)="name.set(textValue($event))"
     />
-    @if (errorFor('name'); as message) {
-      <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
-    }
   </div>
 
   <fieldset class="field">
@@ -87,7 +89,12 @@
   </fieldset>
 
   <div class="field">
-    <span class="field-label" [id]="id + '-icone'">Ícone (opcional)</span>
+    <div class="label-line">
+      <span class="field-label" [id]="id + '-icone'">Ícone (opcional)</span>
+      @if (errorFor('icon'); as message) {
+        <p class="field-error" role="alert">{{ message }}</p>
+      }
+    </div>
     <div class="icon-actions">
       <label class="chip upload">
         <input
@@ -108,9 +115,7 @@
       }
     </div>
     <p class="field-hint" [id]="id + '-icone-detalhe'">
-      @if (errorFor('icon'); as message) {
-        <span class="field-error" role="alert">{{ message }}</span>
-      } @else if (icon(); as file) {
+      @if (icon(); as file) {
         {{ file.name }}
       } @else {
         PNG, JPG, WEBP ou GIF de até 1 MB.

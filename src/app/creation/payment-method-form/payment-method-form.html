@@ -49,6 +49,7 @@
     <app-segmented-selector
       class="choices"
       label="Instituição"
+      [error]="errorFor('institution')"
       labelVisible
       [columns]="institutionOptions().length > 2 ? 3 : 2"
       [options]="institutionOptions()"
@@ -63,13 +64,19 @@
         }
       </ng-template>
     </app-segmented-selector>
-    @if (errorFor('institution'); as message) {
-      <p class="field-error">{{ message }}</p>
-    }
   }
 
   <div class="field">
-    <label class="field-label" [for]="id + '-nome'">Nome</label>
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-nome'">Nome</label>
+      <p class="field-hint" [id]="id + '-nome-detalhe'">
+        @if (errorFor('name'); as message) {
+          <span class="field-error">{{ message }}</span>
+        } @else if (typedName() === null && !editing()) {
+          Sugerido pelo tipo e pela instituição.
+        }
+      </p>
+    </div>
     <input
       class="field-input"
       autocomplete="off"
@@ -80,19 +87,17 @@
       [attr.aria-describedby]="id + '-nome-detalhe'"
       (input)="typedName.set(textValue($event))"
     />
-    <p class="field-hint" [id]="id + '-nome-detalhe'">
-      @if (errorFor('name'); as message) {
-        <span class="field-error">{{ message }}</span>
-      } @else if (typedName() === null && !editing()) {
-        Sugerido pelo tipo e pela instituição.
-      }
-    </p>
   </div>
 
   @if (isCredit()) {
     <div class="field-row">
       <div class="field">
-        <label class="field-label" [for]="id + '-fechamento'">Fecha dia</label>
+        <div class="label-line">
+          <label class="field-label" [for]="id + '-fechamento'">Fecha dia</label>
+          @if (errorFor('closingDay'); as message) {
+            <p class="field-error" [id]="id + '-fechamento-erro'">{{ message }}</p>
+          }
+        </div>
         <input
           type="number"
           class="field-input"
@@ -106,12 +111,14 @@
           [attr.aria-describedby]="errorFor('closingDay') ? id + '-fechamento-erro' : null"
           (input)="closingDay.set(textValue($event))"
         />
-        @if (errorFor('closingDay'); as message) {
-          <p class="field-error" [id]="id + '-fechamento-erro'">{{ message }}</p>
-        }
       </div>
       <div class="field">
-        <label class="field-label" [for]="id + '-vencimento'">Vence dia</label>
+        <div class="label-line">
+          <label class="field-label" [for]="id + '-vencimento'">Vence dia</label>
+          @if (errorFor('dueDay'); as message) {
+            <p class="field-error" [id]="id + '-vencimento-erro'">{{ message }}</p>
+          }
+        </div>
         <input
           type="number"
           class="field-input"
@@ -125,9 +132,6 @@
           [attr.aria-describedby]="errorFor('dueDay') ? id + '-vencimento-erro' : null"
           (input)="dueDay.set(textValue($event))"
         />
-        @if (errorFor('dueDay'); as message) {
-          <p class="field-error" [id]="id + '-vencimento-erro'">{{ message }}</p>
-        }
       </div>
     </div>
   }

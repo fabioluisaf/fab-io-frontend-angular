@@ -63,7 +63,7 @@ export class SharingSection {
     event.preventDefault();
     const userId = this.newUserId().trim();
     if (!UUID_PATTERN.test(userId)) {
-      this.formError.set('Cole o ID completo que a pessoa copiou nas configurações dela.');
+      this.formError.set('Cole o ID completo da pessoa.');
       return;
     }
     if (userId === this.accounts.user()?.id) {
@@ -131,7 +131,7 @@ export class SharingSection {
 
 function shareErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 404) {
-    return 'Nenhuma pessoa com esse ID. Ela precisa abrir o app uma vez antes.';
+    return 'A pessoa precisa abrir o app uma vez.';
   }
-  return 'Não foi possível compartilhar. Tente de novo.';
+  return 'Falha ao compartilhar. Tente de novo.';
 }

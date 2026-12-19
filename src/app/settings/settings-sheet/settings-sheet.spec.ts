@@ -86,7 +86,7 @@ describe('SettingsSheet', () => {
   }
 
   function group(element: Element, label: string): HTMLElement {
-    const labelElement = [...element.querySelectorAll('.label')].find(
+    const labelElement = [...element.querySelectorAll('.field-label')].find(
       (candidate) => candidate.textContent === label,
     );
     return element.querySelector(`[aria-labelledby="${labelElement?.id}"]`)!;

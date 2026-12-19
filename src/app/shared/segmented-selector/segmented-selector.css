@@ -8,12 +8,8 @@
   display: block;
 }
 
-.label {
-  display: block;
+.label-line {
   margin-block-end: 0.75rem;
-  color: var(--color-text-muted);
-  font-size: calc(0.875rem * var(--font-scale));
-  font-weight: 600;
 }
 
 .options {

@@ -1,5 +1,10 @@
 <div class="field">
-  <label class="field-label" [for]="id">Categoria</label>
+  <div class="label-line">
+    <label class="field-label" [for]="id">Categoria</label>
+    @if (error(); as message) {
+      <p class="field-error" [id]="id + '-erro'">{{ message }}</p>
+    }
+  </div>
   <input
     class="field-input"
     autocomplete="off"
@@ -11,9 +16,6 @@
     [attr.aria-describedby]="error() ? id + '-erro' : null"
     (input)="valueChange.emit(textValue($event))"
   />
-  @if (error(); as message) {
-    <p class="field-error" [id]="id + '-erro'">{{ message }}</p>
-  }
   @if (suggestions().length > 0) {
     <div
       class="categories"

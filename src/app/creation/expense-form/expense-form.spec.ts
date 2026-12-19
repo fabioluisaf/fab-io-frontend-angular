@@ -125,12 +125,12 @@ describe('ExpenseForm', () => {
   it('should start as realized and offer the optional date after switching to planned', () => {
     const realized = element.querySelector<HTMLInputElement>('[role="switch"]')!;
     expect(realized.checked).toBe(true);
-    expect(element.textContent).not.toContain('opcional com mês da fatura');
+    expect(element.textContent).not.toContain('opcional com a fatura');
 
     realized.click();
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('opcional com mês da fatura');
+    expect(element.textContent).toContain('opcional com a fatura');
     expect(element.querySelector('app-group-field')).toBeNull();
   });
 
@@ -328,7 +328,7 @@ describe('ExpenseForm', () => {
     submit();
     expect(created).toEqual([]);
     expect(element.querySelector('app-date-field .field-error')?.textContent).toBe(
-      'Informe a data do gasto.',
+      'Informe a data.',
     );
   });
 

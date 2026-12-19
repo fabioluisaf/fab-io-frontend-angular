@@ -576,6 +576,21 @@ html {
   font-weight: 600;
 }
 
+.label-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.label-line > :not(:first-child) {
+  min-inline-size: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
 .field-input {
   box-sizing: border-box;
   inline-size: 100%;
