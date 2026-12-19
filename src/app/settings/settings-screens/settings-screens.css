@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 .title {
   margin: 0.5rem 0 1.25rem;
   font-size: calc(1.25rem * var(--font-scale));
@@ -7,53 +11,6 @@ svg {
   flex-shrink: 0;
   inline-size: 1.25rem;
   block-size: 1.25rem;
-}
-
-.menu {
-  margin: 0 0 1rem;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background-color: var(--color-surface-alt);
-  list-style: none;
-}
-
-.menu li + li {
-  border-block-start: 1px solid var(--color-border);
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  inline-size: 100%;
-  min-block-size: 3.25rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  background-color: transparent;
-  color: var(--color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-a.menu-item {
-  box-sizing: border-box;
-  text-decoration: none;
-}
-
-.menu-label {
-  flex: 1;
-  font-weight: 600;
-}
-
-.menu-detail {
-  min-inline-size: 0;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .add-button {
@@ -82,11 +39,6 @@ a.menu-item {
   margin-block-end: 0.5rem;
 }
 
-.menu-item:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
 .add-button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -110,7 +62,6 @@ a.menu-item {
 }
 
 @media (hover: hover) {
-  .menu-item:hover,
   .add-button:not(:disabled):hover {
     background-color: var(--color-hover);
   }

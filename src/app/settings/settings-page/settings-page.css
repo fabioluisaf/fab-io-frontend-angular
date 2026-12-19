@@ -1,0 +1,48 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem 0;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(1.5rem * var(--font-scale));
+}
+
+.menu {
+  display: none;
+}
+
+.content {
+  min-inline-size: 0;
+  outline: none;
+}
+
+@media (min-width: 64rem) {
+  :host {
+    grid-template-columns: 20rem minmax(0, 40rem);
+    justify-content: center;
+    align-items: start;
+    column-gap: 2.5rem;
+    max-inline-size: none;
+    padding-inline: 1.5rem;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  .content {
+    margin-block-start: -0.5rem;
+  }
+
+  .menu {
+    position: sticky;
+    inset-block-start: calc(1.25rem + var(--safe-area-top));
+    display: block;
+  }
+}

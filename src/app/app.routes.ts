@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import type { SettingsPage } from './settings/settings-page/settings-page';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,17 @@ export const routes: Routes = [
         title: 'Faturas',
         loadComponent: () =>
           import('./invoices/invoices-page/invoices-page').then((m) => m.InvoicesPage),
+      },
+      { path: 'configuracoes', pathMatch: 'full', redirectTo: 'configuracoes/conta' },
+      {
+        path: 'configuracoes/:tela',
+        title: 'Configurações',
+        canDeactivate: [
+          (page: SettingsPage, _route: unknown, _state: unknown, next: { url: string }) =>
+            page.canLeave(next.url),
+        ],
+        loadComponent: () =>
+          import('./settings/settings-page/settings-page').then((m) => m.SettingsPage),
       },
     ],
   },

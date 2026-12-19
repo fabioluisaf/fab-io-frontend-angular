@@ -1,0 +1,52 @@
+@if (home()) {
+  <ul class="menu" role="list">
+    <li>
+      <a class="menu-item" routerLink="/">
+        <svg lucideLayoutGrid aria-hidden="true"></svg>
+        <span class="menu-label">Voltar ao Fab.io</span>
+        <svg lucideChevronRight aria-hidden="true"></svg>
+      </a>
+    </li>
+  </ul>
+}
+@for (group of menu(); track $index) {
+  <ul class="menu" role="list">
+    @for (item of group; track item) {
+      <li>
+        <button
+          type="button"
+          class="menu-item"
+          [attr.aria-current]="current() === item ? 'page' : null"
+          (click)="chosen.emit(item)"
+        >
+          @switch (item) {
+            @case ('account') {
+              <svg lucideUser aria-hidden="true"></svg>
+            }
+            @case ('sharing') {
+              <svg lucideShare2 aria-hidden="true"></svg>
+            }
+            @case ('methods') {
+              <svg lucideWalletCards aria-hidden="true"></svg>
+            }
+            @case ('institutions') {
+              <svg lucideLandmark aria-hidden="true"></svg>
+            }
+            @case ('appearance') {
+              <svg lucidePalette aria-hidden="true"></svg>
+            }
+            @case ('data') {
+              <svg lucideDatabase aria-hidden="true"></svg>
+            }
+            @case ('about') {
+              <svg lucideInfo aria-hidden="true"></svg>
+            }
+          }
+          <span class="menu-label">{{ titles[item] }}</span>
+          <span class="menu-detail">{{ details()[item] }}</span>
+          <svg lucideChevronRight aria-hidden="true"></svg>
+        </button>
+      </li>
+    }
+  </ul>
+}

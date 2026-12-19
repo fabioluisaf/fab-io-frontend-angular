@@ -1,0 +1,15 @@
+<h1 class="title">Configurações</h1>
+<app-settings-menu class="menu" [current]="screen()" (chosen)="choose($event)" />
+<section #content class="content" tabindex="-1" [attr.aria-label]="titles[screen()]">
+  @for (start of [screen()]; track start) {
+    <app-settings-screens
+      pinned
+      [start]="start"
+      [apiVersion]="accounts.apiVersion()"
+      [scroller]="scroller"
+      (discardRequested)="confirmDiscard($event)"
+    />
+  }
+</section>
+
+<app-confirm-dialog />
