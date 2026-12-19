@@ -9,10 +9,13 @@ import {
 } from '@lucide/angular';
 import { FontSize, FontSizeService } from '../../core/font-size';
 import { ThemePreference, ThemeService } from '../../core/theme';
+import { mediaMatches } from '../../shared/media-matches';
+import { RadioList } from '../../shared/radio-list/radio-list';
 import {
   SegmentedSelector,
   SelectorOption,
 } from '../../shared/segmented-selector/segmented-selector';
+import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 
 export const THEME_OPTIONS: readonly SelectorOption<ThemePreference>[] = [
   { value: 'system', label: 'Sistema' },
@@ -35,6 +38,7 @@ const FONT_SIZE_OPTIONS: readonly SelectorOption<FontSize>[] = [
     LucideMoon,
     LucideSun,
     LucideSunMoon,
+    RadioList,
     SegmentedSelector,
   ],
   templateUrl: './appearance-section.html',
@@ -42,6 +46,7 @@ const FONT_SIZE_OPTIONS: readonly SelectorOption<FontSize>[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppearanceSection {
+  protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly themes = inject(ThemeService);
   protected readonly fontSizes = inject(FontSizeService);
   protected readonly themeOptions = THEME_OPTIONS;

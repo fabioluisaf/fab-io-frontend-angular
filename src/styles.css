@@ -83,6 +83,10 @@
   --color-disabled: #746c7d;
 }
 
+[data-font-size='small'] {
+  --font-scale: 1;
+}
+
 [data-font-size='medium'] {
   --font-scale: 1.125;
 }
