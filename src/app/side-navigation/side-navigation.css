@@ -12,7 +12,7 @@
 }
 
 :host(.expanded) {
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
@@ -21,6 +21,11 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem 0.5rem;
+}
+
+:host(.expanded) .navigation {
+  box-sizing: border-box;
+  inline-size: calc(var(--navigation-size) - 1px);
 }
 
 .sections,
@@ -132,7 +137,6 @@
 
 .submenu:not(.flyout) {
   display: grid;
-  grid-template-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   padding-block: 0.125rem 0.5rem;
 }
@@ -142,8 +146,6 @@
 }
 
 .submenu:not(.flyout) .subsections {
-  min-block-size: 0;
-  overflow: hidden;
   margin-inline-start: 1.4375rem;
   padding-inline-start: 0.5rem;
   border-inline-start: 1px solid var(--color-border);
@@ -195,39 +197,6 @@
   .control:not(.active):hover,
   .subsection:hover {
     background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
-  }
-}
-
-@keyframes unfold {
-  from {
-    grid-template-rows: 0fr;
-    padding-block: 0;
-    opacity: 0;
-  }
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    translate: -0.5rem 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .unfolding:not(.flyout) {
-    animation: unfold var(--navigation-duration) var(--navigation-easing);
-  }
-
-  .folding:not(.flyout) {
-    animation: unfold var(--navigation-duration) var(--navigation-easing) reverse forwards;
-  }
-
-  .appearing {
-    animation: appear var(--navigation-duration) var(--navigation-easing);
-  }
-
-  .vanishing {
-    animation: appear var(--navigation-duration) var(--navigation-easing) reverse forwards;
   }
 }
 

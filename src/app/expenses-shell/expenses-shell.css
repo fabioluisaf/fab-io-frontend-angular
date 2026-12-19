@@ -10,7 +10,7 @@
 @media (min-width: 64rem) {
   :host {
     --navigation-size: 4rem;
-    --navigation-duration: 280ms;
+    --navigation-duration: 200ms;
     --navigation-easing: cubic-bezier(0.32, 0.72, 0, 1);
     --control-bar-height: 0px;
     --control-bar-clearance: calc(var(--floating-bottom) + 0.5rem);

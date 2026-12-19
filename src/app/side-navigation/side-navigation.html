@@ -54,24 +54,14 @@
             }
           }
           @if (expanded()) {
-            <span
-              class="label"
-              [animate.enter]="toggled() ? 'appearing' : ''"
-              animate.leave="vanishing"
-              >{{ section.label }}</span
-            >
+            <span class="label">{{ section.label }}</span>
           }
           @if (section.count > 0) {
             <span class="badge" aria-hidden="true">{{ section.count }}</span>
           }
         </a>
         @if (expanded() || openSection() === section.id) {
-          <div
-            class="submenu"
-            [class.flyout]="!expanded()"
-            [animate.enter]="toggled() ? 'unfolding' : ''"
-            animate.leave="folding"
-          >
+          <div class="submenu" [class.flyout]="!expanded()">
             @if (!expanded()) {
               <p class="submenu-title">{{ section.label }}</p>
             }

@@ -75,7 +75,6 @@ export class SideNavigation {
   readonly expanded = model(false);
 
   protected readonly openSection = signal<SectionId | null>(null);
-  protected readonly toggled = signal(false);
   protected readonly exactMatch = { exact: true };
   protected readonly prefixMatch = { exact: false };
 
@@ -147,7 +146,6 @@ export class SideNavigation {
   ]);
 
   protected toggle(): void {
-    this.toggled.set(true);
     this.openSection.set(null);
     this.expanded.update((expanded) => !expanded);
   }
