@@ -99,6 +99,7 @@ export class DateField {
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   readonly label = input.required<string>();
+  readonly labelNote = input<string | null>(null);
   readonly value = input('');
   readonly mode = input<DateFieldMode>('date');
   readonly emptyLabel = input('Selecione');

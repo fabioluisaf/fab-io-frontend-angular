@@ -182,7 +182,7 @@ export class RecurringForm {
   });
   protected readonly startHint = computed(() => {
     if (this.once()) {
-      return this.dateOptional() ? 'Data opcional se o mês da fatura for escolhido.' : '';
+      return '';
     }
     if (this.editing()) {
       return this.scheduleChanged()

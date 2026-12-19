@@ -1,5 +1,10 @@
 <div class="head">
-  <span class="field-label" [id]="id + '-rotulo'">{{ label() }}</span>
+  <span class="label-line" [id]="id + '-rotulo'">
+    <span class="field-label">{{ label() }}</span>
+    @if (labelNote(); as note) {
+      <span class="field-hint">{{ note }}</span>
+    }
+  </span>
   <button
     #trigger
     type="button"

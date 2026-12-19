@@ -8,8 +8,16 @@
 
 .head {
   display: grid;
+  align-content: end;
   gap: 0.5rem;
   min-inline-size: 0;
+}
+
+.label-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
 }
 
 .note {

@@ -63,6 +63,7 @@
       [label]="startLabel()"
       [clearLabel]="dateOptional() ? 'Sem data' : null"
       [value]="start()"
+      [labelNote]="dateOptional() ? 'opcional com mês da fatura' : null"
       [hint]="startHint()"
       [error]="errorFor('start')"
       [startOpen]="copying()"
