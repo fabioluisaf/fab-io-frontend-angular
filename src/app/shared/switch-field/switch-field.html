@@ -1,0 +1,14 @@
+<label class="switch">
+  <input
+    type="checkbox"
+    role="switch"
+    class="visually-hidden"
+    [attr.aria-label]="label()"
+    [checked]="checked()"
+    (change)="onToggle($event)"
+  />
+  <span class="track" aria-hidden="true">
+    <span class="thumb"><ng-content /></span>
+  </span>
+  <span class="state" aria-hidden="true">{{ checked() ? onLabel() : offLabel() }}</span>
+</label>

@@ -122,8 +122,15 @@ describe('ExpenseForm', () => {
     expect(element.querySelector('app-installment-count')).toBeNull();
   });
 
-  it('should create only realized expenses, leaving the planned ones to the planning form', () => {
-    expect(element.querySelector('input[value="planned"]')).toBeNull();
+  it('should start as realized and offer the optional date after switching to planned', () => {
+    const realized = element.querySelector<HTMLInputElement>('[role="switch"]')!;
+    expect(realized.checked).toBe(true);
+    expect(element.textContent).not.toContain('opcional com mês da fatura');
+
+    realized.click();
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('opcional com mês da fatura');
     expect(element.querySelector('app-group-field')).toBeNull();
   });
 
@@ -343,7 +350,7 @@ describe('ExpenseForm', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(element.querySelector<HTMLInputElement>('input[value="planned"]')!.checked).toBe(true);
+    expect(element.querySelector<HTMLInputElement>('[role="switch"]')!.checked).toBe(false);
     expect(element.querySelector('app-group-field')).toBeNull();
 
     openDateField('Mês da fatura').querySelectorAll<HTMLButtonElement>('.month')[5].click();

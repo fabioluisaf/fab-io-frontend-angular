@@ -7,15 +7,8 @@
   color: var(--color-text-muted);
 }
 
-.choices {
-  --selector-background: var(--color-surface-alt);
-  --selector-border: var(--color-border);
-  --selector-shadow: none;
-  --selector-option-height: 2.75rem;
-}
-
-.kind-icon {
-  flex-shrink: 0;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
+.state-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  stroke-width: 2.5;
 }

@@ -10,7 +10,7 @@
         emptyLabel="Sem data"
         [value]="date()"
         [clearLabel]="dateOptional() ? 'Sem data' : null"
-        [hint]="dateOptional() ? 'Data opcional se o mês da fatura for escolhido.' : null"
+        [labelNote]="dateOptional() ? 'opcional com mês da fatura' : null"
         [error]="errorFor('date')"
         [startOpen]="copying()"
         (valueChange)="date.set($event)"
@@ -39,6 +39,19 @@
       }
     </div>
 
+    <app-switch-field
+      label="Gasto realizado"
+      offLabel="Planejado"
+      onLabel="Realizado"
+      [(checked)]="realized"
+    >
+      @if (realized()) {
+        <svg lucideCheck class="state-icon"></svg>
+      } @else {
+        <svg lucideClock class="state-icon"></svg>
+      }
+    </app-switch-field>
+
     <app-amount-field
       [cents]="amountCents()"
       [error]="errorFor('amount')"
@@ -53,24 +66,6 @@
 
     @if (installmentsAvailable()) {
       <app-installment-count [plan]="plan" />
-    }
-
-    @if (editing() || copying()) {
-      <app-segmented-selector
-        class="choices"
-        label="Situação do gasto"
-        [options]="kindOptions"
-        [value]="kind()"
-        (valueChange)="kind.set($event)"
-      >
-        <ng-template let-option>
-          @if (option.value === 'realized') {
-            <svg lucideCheck class="kind-icon" aria-hidden="true"></svg>
-          } @else {
-            <svg lucideClock class="kind-icon" aria-hidden="true"></svg>
-          }
-        </ng-template>
-      </app-segmented-selector>
     }
 
     <div class="field">

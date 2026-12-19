@@ -16,7 +16,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCheck, LucideClock } from '@lucide/angular';
 import { CategoryField } from '../../expenses/category-field/category-field';
-import { Expense, ExpenseKind, NewExpense } from '../../expenses/expense';
+import { Expense, NewExpense } from '../../expenses/expense';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { installmentPlan } from '../../expenses/installments-field/installment-plan';
 import { InstallmentCount } from '../../expenses/installments-field/installment-count';
@@ -28,10 +28,7 @@ import { PaymentMethodsApi } from '../../payment-methods/payment-methods-api';
 import { AmountField } from '../../shared/amount-field/amount-field';
 import { DateField } from '../../shared/date-field/date-field';
 import { DateRow } from '../../shared/date-field/date-row';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
+import { SwitchField } from '../../shared/switch-field/switch-field';
 import { valueOr } from '../../shared/resource-value';
 import { uniqueId } from '../../shared/unique-id';
 import { textValue } from '../../shared/input-value';
@@ -55,7 +52,7 @@ type Field = 'amount' | 'name' | 'method' | 'date' | 'category';
     LucideCheck,
     LucideClock,
     PaymentMethodPicker,
-    SegmentedSelector,
+    SwitchField,
   ],
   templateUrl: './expense-form.html',
   styleUrl: './expense-form.css',
@@ -73,10 +70,6 @@ export class ExpenseForm {
   readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   protected readonly id = uniqueId('gasto');
-  protected readonly kindOptions: SelectorOption<ExpenseKind>[] = [
-    { value: 'realized', label: 'Realizado' },
-    { value: 'planned', label: 'Planejado' },
-  ];
 
   private readonly methods = rxResource({ stream: () => this.paymentMethodsApi.list() });
   private readonly original = rxResource({
@@ -94,7 +87,7 @@ export class ExpenseForm {
 
   protected readonly amountCents = signal(0);
   protected readonly name = signal('');
-  protected readonly kind = signal<ExpenseKind>('realized');
+  protected readonly realized = signal(true);
   protected readonly date = linkedSignal(() => this.initialDate() ?? todayIsoDate());
   protected readonly invoiceMonth = signal('');
   protected readonly category = signal('');
@@ -142,7 +135,7 @@ export class ExpenseForm {
       : this.methodsByUsage(),
   );
   protected readonly dateOptional = computed(
-    () => this.kind() === 'planned' && this.plan.count() === 1 && this.isCredit(),
+    () => !this.realized() && this.plan.count() === 1 && this.isCredit(),
   );
 
   protected readonly errors = computed<Record<Field, string | null>>(() => {
@@ -198,11 +191,11 @@ export class ExpenseForm {
       paymentMethodId: method,
       date: this.date() || null,
       description: description || null,
-      realized: this.kind() === 'realized',
+      realized: this.realized(),
       installments: this.plan.count(),
       invoicePeriod: this.isCredit() ? this.invoiceMonth() || null : null,
       installmentAmounts: this.plan.customAmounts(),
-      group: this.kind() === 'realized' ? this.group() : null,
+      group: this.realized() ? this.group() : null,
     };
     this.submission.send(
       editing ? this.expensesApi.update(editing, changes) : this.expensesApi.create(changes),
@@ -213,7 +206,7 @@ export class ExpenseForm {
   private apply(draft: NewExpense): void {
     this.amountCents.set(toCents(draft.amount));
     this.name.set(draft.name);
-    this.kind.set(draft.realized ? 'realized' : 'planned');
+    this.realized.set(draft.realized);
     this.date.set(this.copying() ? '' : (draft.date ?? ''));
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
     this.category.set(draft.category);
