@@ -44,7 +44,16 @@ export class CreationSheet {
   private readonly editRequests = inject(EditRequests);
   private readonly sheet = viewChild.required(BottomSheet);
   private readonly expenseForm = viewChild(ExpenseForm);
+  private readonly recurringForm = viewChild(RecurringForm);
   private readonly request = signal<EditRequest | null>(null);
+  protected readonly sheetOpened = signal(false);
+  private readonly newEntryName = computed(() => {
+    const kind = this.request()?.kind;
+    if (kind === 'new-expense') {
+      return this.expenseForm()?.nameInput();
+    }
+    return kind === 'new-recurring' ? this.recurringForm()?.nameInput() : undefined;
+  });
 
   protected readonly title = computed(() => {
     const request = this.request();
@@ -63,6 +72,12 @@ export class CreationSheet {
     inject(DestroyRef).onDestroy(() => {
       if (this.request()) {
         this.controlBar.show();
+      }
+    });
+    effect(() => {
+      const name = this.newEntryName();
+      if (this.sheetOpened() && name && untracked(() => this.sheet().windowed())) {
+        name.nativeElement.focus();
       }
     });
     effect(() => {
@@ -86,6 +101,7 @@ export class CreationSheet {
   }
 
   protected onClosed(): void {
+    this.sheetOpened.set(false);
     this.request.set(null);
     this.controlBar.show();
   }

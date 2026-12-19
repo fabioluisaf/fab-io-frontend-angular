@@ -53,3 +53,10 @@
     transition: none;
   }
 }
+
+@media (min-width: 64rem) {
+  .category-chips {
+    flex-wrap: wrap;
+    cursor: auto;
+  }
+}

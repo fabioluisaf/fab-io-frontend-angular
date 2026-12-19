@@ -20,3 +20,10 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+@media (min-width: 64rem) {
+  .categories {
+    flex-wrap: wrap;
+    cursor: auto;
+  }
+}

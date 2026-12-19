@@ -71,3 +71,10 @@
     transition: none;
   }
 }
+
+@media (min-width: 64rem) {
+  .methods {
+    flex-wrap: wrap;
+    cursor: auto;
+  }
+}

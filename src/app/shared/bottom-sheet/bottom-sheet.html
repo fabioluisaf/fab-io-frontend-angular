@@ -4,6 +4,7 @@
   [attr.aria-label]="label()"
   [class.expanded]="expanded()"
   [class.dragging]="dragging()"
+  [class.windowed]="windowed()"
   [style.block-size.px]="height()"
   (close)="onClosed()"
   (cancel)="onCancel($event)"
@@ -16,18 +17,24 @@
   <div class="sheet-actions">
     <ng-content select="[sheetActions]" />
   </div>
-  <button
-    type="button"
-    class="sheet-handle"
-    [appSheetHandle]="dialog"
-    [attr.aria-label]="expanded() ? 'Reduzir painel' : 'Expandir painel'"
-    [attr.aria-expanded]="expanded()"
-    (dragged)="resize($event)"
-    (released)="settle($event)"
-    (click)="toggleSize()"
-  >
-    <span class="sheet-handle-bar"></span>
-  </button>
+  @if (windowed()) {
+    <button type="button" class="sheet-close" aria-label="Fechar" (click)="dismiss()">
+      <svg lucideX aria-hidden="true"></svg>
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="sheet-handle"
+      [appSheetHandle]="dialog"
+      [attr.aria-label]="expanded() ? 'Reduzir painel' : 'Expandir painel'"
+      [attr.aria-expanded]="expanded()"
+      (dragged)="resize($event)"
+      (released)="settle($event)"
+      (click)="toggleSize()"
+    >
+      <span class="sheet-handle-bar"></span>
+    </button>
+  }
   <div
     #body
     class="sheet-body"

@@ -1,4 +1,9 @@
-<app-bottom-sheet [label]="title()" (closed)="onClosed()">
+<app-bottom-sheet
+  windowOnWide
+  [label]="title()"
+  (opened)="sheetOpened.set(true)"
+  (closed)="onClosed()"
+>
   <h2 class="title">{{ title() }}</h2>
   @for (request of requests(); track request) {
     @defer (on immediate) {

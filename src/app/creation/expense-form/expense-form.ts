@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   effect,
   inject,
   input,
@@ -10,6 +11,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCheck, LucideClock } from '@lucide/angular';
@@ -68,6 +70,7 @@ export class ExpenseForm {
   readonly copyOf = input<Expense | null>(null);
   readonly initialDate = input<string | null>(null);
   readonly saved = output<void>();
+  readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   protected readonly id = uniqueId('gasto');
   protected readonly kindOptions: SelectorOption<ExpenseKind>[] = [

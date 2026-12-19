@@ -1,7 +1,9 @@
 import {
   afterNextRender,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -11,6 +13,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { LucideX } from '@lucide/angular';
+import { mediaMatches } from '../media-matches';
+import { WIDE_SCREEN_QUERY } from '../wide-screen';
 import { ContainScroll } from '../contain-scroll';
 import { SheetHandle } from '../sheet-handle';
 import { SheetEdgeDrag } from '../sheet-edge-drag';
@@ -26,7 +31,7 @@ const INTERACTIVE =
 
 @Component({
   selector: 'app-bottom-sheet',
-  imports: [BackdropClick, ContainScroll, SheetEdgeDrag, SheetHandle],
+  imports: [BackdropClick, ContainScroll, LucideX, SheetEdgeDrag, SheetHandle],
   templateUrl: './bottom-sheet.html',
   styleUrl: './bottom-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +44,12 @@ export class BottomSheet {
 
   readonly label = input.required<string>();
   readonly closeGuard = input<((reason: CloseReason) => boolean) | null>(null);
+  readonly windowOnWide = input(false, { transform: booleanAttribute });
+  readonly opened = output<void>();
   readonly closed = output<void>();
+
+  private readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
+  readonly windowed = computed(() => this.windowOnWide() && this.wide());
 
   protected readonly expanded = signal(false);
   protected readonly dragging = signal(false);
@@ -53,6 +63,7 @@ export class BottomSheet {
       () => {
         this.dialog().nativeElement.showModal();
         this.updateScrolled();
+        this.opened.emit();
       },
       { injector: this.injector },
     );
@@ -96,6 +107,7 @@ export class BottomSheet {
   protected expandOnTap(event: MouseEvent): void {
     const target = event.target as Element | null;
     if (
+      this.windowed() ||
       this.expanded() ||
       !target ||
       target === this.dialog().nativeElement ||
@@ -113,11 +125,17 @@ export class BottomSheet {
   }
 
   protected resize(height: number): void {
+    if (this.windowed()) {
+      return;
+    }
     this.dragging.set(true);
     this.height.set(height);
   }
 
   protected settle(height: number): void {
+    if (this.windowed()) {
+      return;
+    }
     this.dragging.set(false);
     const viewport = this.view?.innerHeight ?? 0;
     const standard = viewport * DEFAULT_RATIO;

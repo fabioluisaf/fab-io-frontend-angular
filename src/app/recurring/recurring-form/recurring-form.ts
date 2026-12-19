@@ -3,12 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
   LOCALE_ID,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CategoryField } from '../../expenses/category-field/category-field';
@@ -82,6 +84,7 @@ export class RecurringForm {
   readonly suggestion = input<RecurringSuggestion | null>(null);
   readonly initialDate = input<string | null>(null);
   readonly saved = output<void>();
+  readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
   protected readonly id = uniqueId('recorrente');
   protected readonly maxTextLength = MAX_TEXT_LENGTH;

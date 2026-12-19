@@ -56,6 +56,23 @@ describe('CreationSheet', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
+  it('should open as a window with the focus on the name on wide screens', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const focus = vi.spyOn(HTMLInputElement.prototype, 'focus');
+
+    try {
+      const { element } = await openSheet();
+
+      expect(element.querySelector('dialog')?.classList).toContain('windowed');
+      expect(element.querySelector('.sheet-handle')).toBeNull();
+      expect(element.querySelector('.sheet-close')?.getAttribute('aria-label')).toBe('Fechar');
+      expect(focus.mock.contexts).toContain(element.querySelector('.name-input'));
+    } finally {
+      focus.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('should open with only the new expense form and its save button', async () => {
     const { element } = await openSheet();
 
