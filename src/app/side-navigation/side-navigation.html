@@ -1,0 +1,100 @@
+<nav class="navigation" aria-label="Menu">
+  <button
+    type="button"
+    class="control toggle"
+    [attr.aria-label]="expanded() ? 'Recolher menu' : 'Expandir menu'"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
+    <svg lucideMenu class="icon" aria-hidden="true"></svg>
+  </button>
+
+  <ul class="sections" role="list">
+    @for (section of sections(); track section.id) {
+      <li
+        class="section"
+        (mouseenter)="openSection.set(section.id)"
+        (mouseleave)="openSection.set(null)"
+        (focusin)="openSection.set(section.id)"
+        (focusout)="onFocusOut($event)"
+      >
+        <a
+          #link="routerLinkActive"
+          class="control"
+          [routerLink]="section.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="
+            section.id === 'home' || section.id === 'expenses' ? exactMatch : prefixMatch
+          "
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="
+            section.count > 0
+              ? section.label + ', ' + section.count + ' para resolver'
+              : section.label
+          "
+        >
+          @switch (section.id) {
+            @case ('home') {
+              <svg lucideLayoutGrid class="icon" aria-hidden="true"></svg>
+            }
+            @case ('expenses') {
+              <svg lucideReceiptText class="icon" aria-hidden="true"></svg>
+            }
+            @case ('planning') {
+              <svg lucideChartColumn class="icon" aria-hidden="true"></svg>
+            }
+            @case ('invoices') {
+              <svg lucideCalendarClock class="icon" aria-hidden="true"></svg>
+            }
+            @case ('settings') {
+              <svg lucideSettings class="icon" aria-hidden="true"></svg>
+            }
+          }
+          @if (expanded()) {
+            <span
+              class="label"
+              [animate.enter]="toggled() ? 'appearing' : ''"
+              animate.leave="vanishing"
+              >{{ section.label }}</span
+            >
+          }
+          @if (section.count > 0) {
+            <span class="badge" aria-hidden="true">{{ section.count }}</span>
+          }
+        </a>
+        @if (expanded() || openSection() === section.id) {
+          <div
+            class="submenu"
+            [class.flyout]="!expanded()"
+            [animate.enter]="toggled() ? 'unfolding' : ''"
+            animate.leave="folding"
+          >
+            @if (!expanded()) {
+              <p class="submenu-title">{{ section.label }}</p>
+            }
+            @if (section.subsections.length > 0) {
+              <ul class="subsections" role="list" [attr.aria-label]="section.label">
+                @for (subsection of section.subsections; track subsection.id) {
+                  <li>
+                    <a
+                      class="subsection"
+                      [class.active]="link.isActive && subsection.selected"
+                      [attr.aria-current]="link.isActive && subsection.selected ? 'true' : null"
+                      [routerLink]="subsection.path"
+                      (click)="choose(subsection)"
+                    >
+                      <span class="subsection-label">{{ subsection.label }}</span>
+                      @if (subsection.count > 0) {
+                        <span class="badge">{{ subsection.count }}</span>
+                      }
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</nav>

@@ -1,6 +1,6 @@
 :host {
   position: fixed;
-  inset-inline: 1rem;
+  inset-inline: calc(var(--navigation-size, 0rem) + 1rem) 1rem;
   bottom: calc(var(--floating-bottom) + var(--control-bar-height) + 0.75rem);
   z-index: 9;
   display: flex;
@@ -16,6 +16,7 @@
   background-color: var(--color-floating);
   box-shadow: var(--shadow-floating);
   animation: selection-in var(--motion-duration-default) ease;
+  transition: inset-inline-start var(--navigation-duration, 0s) var(--navigation-easing, ease);
 }
 
 @keyframes selection-in {
@@ -64,5 +65,6 @@
 @media (prefers-reduced-motion: reduce) {
   :host {
     animation: none;
+    transition: none;
   }
 }

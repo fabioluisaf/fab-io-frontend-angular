@@ -3,5 +3,30 @@
 }
 
 .content {
+  min-inline-size: 0;
   padding-block-end: var(--control-bar-clearance);
+}
+
+@media (min-width: 64rem) {
+  :host {
+    --navigation-size: 4rem;
+    --navigation-duration: 280ms;
+    --navigation-easing: cubic-bezier(0.32, 0.72, 0, 1);
+    --control-bar-height: 0px;
+    --control-bar-clearance: calc(var(--floating-bottom) + 0.5rem);
+
+    display: grid;
+    grid-template-columns: var(--navigation-size) minmax(0, 1fr);
+    transition: grid-template-columns var(--navigation-duration) var(--navigation-easing);
+  }
+
+  :host(.menu-expanded) {
+    --navigation-size: calc(15rem * var(--font-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
 }

@@ -1,10 +1,14 @@
+@if (wide()) {
+  <app-side-navigation [expanded]="menuExpanded()" (expandedChange)="changeMenu($event)" />
+} @else {
+  <app-control-bar
+    [pendingCount]="attention.total()"
+    [settingsOpen]="settings.isOpen()"
+    (settingsRequested)="settings.open()"
+  />
+}
 <div class="content">
   <router-outlet />
 </div>
-<app-control-bar
-  [pendingCount]="attention.total()"
-  [settingsOpen]="settings.isOpen()"
-  (settingsRequested)="settings.open()"
-/>
 <app-creation-sheet />
 <app-settings-sheet #settings [apiVersion]="accounts.apiVersion()" />
