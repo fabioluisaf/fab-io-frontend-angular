@@ -6,6 +6,8 @@
   <p class="overall-planned">de {{ data.planned | currency }} planejados</p>
 </div>
 
+<ng-content />
+
 <section class="group" [attr.aria-labelledby]="idPrefix + '-metodo'">
   <h3 class="group-title" [id]="idPrefix + '-metodo'">Por método de pagamento</h3>
   <ul class="rows" role="list">

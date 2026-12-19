@@ -1,9 +1,26 @@
 <h1 class="visually-hidden">Gastos</h1>
 
 <div class="layout">
+  @if (filterColumn()) {
+    <div class="filter-column">
+      <aside class="filter-panel" aria-labelledby="painel-filtros-titulo" appContainScroll>
+        <div class="filter-panel-header">
+          <h2 class="filter-panel-title" id="painel-filtros-titulo">Filtros</h2>
+          @if (filters().length > 0) {
+            <button type="button" class="filter-panel-clear" (click)="clearFilters()">
+              Limpar filtros
+            </button>
+          }
+        </div>
+        <app-expense-name-search class="filter-panel-search" />
+        <app-expense-filter-options wrap />
+      </aside>
+    </div>
+  }
+
   <div class="list-column">
     <div class="list-header">
-      @if (!invoiceColumn()) {
+      @if (!filterColumn()) {
         <div class="search-row">
           <app-expense-name-search />
           <button
@@ -46,13 +63,6 @@
   </div>
 
   <div class="side-column">
-    @if (invoiceColumn()) {
-      <aside class="invoice-panel" aria-label="Fatura aberta">
-        <app-open-invoice-card />
-      </aside>
-    } @else if (wide()) {
-      <ng-container [ngTemplateOutlet]="invoiceShortcut" />
-    }
     <aside
       class="side-panel"
       aria-label="Totais do mês"
@@ -62,14 +72,6 @@
       <ng-container [ngTemplateOutlet]="totalsContent" />
     </aside>
   </div>
-
-  @if (invoiceColumn()) {
-    <aside class="filter-panel" aria-labelledby="painel-filtros-titulo" appContainScroll>
-      <h2 class="filter-panel-title" id="painel-filtros-titulo">Filtros</h2>
-      <app-expense-name-search class="filter-panel-search" />
-      <app-expense-filter-options wrap />
-    </aside>
-  }
 </div>
 
 <app-expense-filter-sheet #filterSheet />
@@ -110,25 +112,6 @@
       }
     </span>
   </button>
-  @if (!wide()) {
-    <ng-container [ngTemplateOutlet]="invoiceShortcut" />
-  }
-</div>
-
-<app-bottom-sheet
-  [class.sheet]="sheetContent() === 'totals'"
-  [label]="sheetContent() === 'totals' ? 'Totais do mês' : 'Fatura aberta'"
-  (closed)="onSheetClosed()"
->
-  @if (sheetContent() === 'totals') {
-    <ng-container [ngTemplateOutlet]="totalsContent" />
-  } @else {
-    <h2 class="sheet-title">Fatura aberta</h2>
-    <app-open-invoice-card detailed />
-  }
-</app-bottom-sheet>
-
-<ng-template #invoiceShortcut>
   @if (openInvoice.invoice(); as invoice) {
     <button
       type="button"
@@ -147,7 +130,22 @@
       </span>
     </button>
   }
-</ng-template>
+</div>
+
+<app-bottom-sheet
+  [class.sheet]="sheetContent() === 'totals'"
+  [label]="sheetContent() === 'totals' ? 'Totais do mês' : 'Fatura aberta'"
+  (closed)="onSheetClosed()"
+>
+  @if (sheetContent() === 'totals') {
+    @if (!wide()) {
+      <ng-container [ngTemplateOutlet]="totalsContent" />
+    }
+  } @else {
+    <h2 class="sheet-title">Fatura aberta</h2>
+    <app-open-invoice-card detailed />
+  }
+</app-bottom-sheet>
 
 <ng-template #totalsContent>
   <app-month-strip
@@ -157,7 +155,7 @@
     [selected]="period()"
     (monthSelected)="selectMonth($event)"
   />
-  @if (selection.count(); as count) {
+  @if (!wide() && selection.count(); as count) {
     <app-filtered-total
       class="filtered-total"
       label="Selecionados"
@@ -166,7 +164,7 @@
       (cleared)="selection.clear()"
     />
   }
-  @if (filters().length > 0) {
+  @if (!wide() && filters().length > 0) {
     <app-filtered-total
       class="filtered-total"
       [class.stale]="filteredTotals.isLoading()"
@@ -182,7 +180,19 @@
       [periodLabel]="periodLabel()"
       [activeFilters]="filters()"
       (filterToggled)="toggleFilter($event)"
-    />
+    >
+      @if (wide()) {
+        <app-totals-breakdown
+          [filtering]="filters().length > 0"
+          [filteredTotal]="shownFilteredTotals()?.realized ?? null"
+          [filteredLoading]="filteredTotals.isLoading()"
+          [selectedCount]="selection.count()"
+          [selectedTotal]="selection.total()"
+          (filtersCleared)="clearFilters()"
+          (selectionCleared)="selection.clear()"
+        />
+      }
+    </app-month-totals>
   } @else if (totals.error()) {
     <p class="totals-feedback">
       Não foi possível carregar os totais.

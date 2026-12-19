@@ -35,14 +35,15 @@ import { MonthStrip } from '../../shared/month-strip/month-strip';
 import { OpenInvoice } from '../../invoices/open-invoice';
 import { OpenInvoiceCard } from '../../invoices/open-invoice-card/open-invoice-card';
 import { MonthTotals } from '../month-totals/month-totals';
+import { TotalsBreakdown } from '../totals-breakdown/totals-breakdown';
 import { currentPeriodKey, formatPeriodLabel, monthRange, UNDATED_PERIOD_KEY } from '../timeline';
 import { valueOr } from '../../shared/resource-value';
 import { isoMonth } from '../../shared/iso-date';
 import { mediaMatches } from '../../shared/media-matches';
+import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { onChange } from '../../shared/on-change';
 
-const WIDE_SCREEN_QUERY = '(min-width: 64rem)';
-const INVOICE_COLUMN_QUERY = '(min-width: 90rem)';
+const FILTER_COLUMN_QUERY = '(min-width: 90rem)';
 
 type SheetContent = 'totals' | 'invoice';
 
@@ -65,6 +66,7 @@ type SheetContent = 'totals' | 'invoice';
     MonthStrip,
     MonthTotals,
     OpenInvoiceCard,
+    TotalsBreakdown,
   ],
   templateUrl: './expenses-page.html',
   styleUrl: './expenses-page.css',
@@ -81,12 +83,12 @@ export class ExpensesPage {
   private readonly filterSheet = viewChild.required(ExpenseFilterSheet);
   private readonly dataVersion = inject(DataChanges).expenses;
   private readonly accounts = inject(AccountService);
-  private readonly connectivity = inject(Connectivity).expenses;
+  private readonly connection = inject(Connectivity).expenses;
 
   protected readonly editRequests = inject(EditRequests);
   protected readonly selection = inject(ExpenseListSelection);
   protected readonly createDisabled = computed(
-    () => !this.accounts.canEdit() || this.connectivity.offline(),
+    () => !this.accounts.canEdit() || this.connection.offline(),
   );
 
   protected readonly activePeriod = signal<string | null>(null);
@@ -102,10 +104,10 @@ export class ExpensesPage {
   protected readonly sheetOpen = signal(false);
   protected readonly sheetContent = signal<SheetContent>('totals');
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
-  protected readonly invoiceColumn = mediaMatches(INVOICE_COLUMN_QUERY);
+  protected readonly filterColumn = mediaMatches(FILTER_COLUMN_QUERY);
   protected readonly filters = this.expenseFilters.active;
   protected readonly showFilterBar = computed(
-    () => this.filters().length > 0 && !this.invoiceColumn(),
+    () => this.filters().length > 0 && !this.filterColumn(),
   );
   protected readonly pickedFilters = computed(
     () => this.filters().filter((filter) => filter.kind !== 'name').length,
@@ -159,7 +161,7 @@ export class ExpensesPage {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.controlBar.show());
     onChange(this.wide, () => this.closeSheet());
-    onChange(this.invoiceColumn, () => {
+    onChange(this.filterColumn, () => {
       this.closeSheet();
       this.filterSheet().close();
     });

@@ -1,0 +1,51 @@
+@if (invoices.cards().length > 0) {
+  <div class="block">
+    <a class="line invoices" routerLink="/gastos/faturas">
+      <span class="label">
+        {{ invoices.cards().length > 1 ? 'Faturas abertas' : 'Fatura aberta' }}
+        <span class="note">{{ invoiceNote() }}</span>
+      </span>
+      <span class="amount">{{ (invoices.total() | currency) ?? '—' }}</span>
+      <svg lucideChevronRight class="chevron" aria-hidden="true"></svg>
+    </a>
+  </div>
+}
+<div class="block" aria-live="polite">
+  <div class="line filtered" [class.empty]="!filtering()" [class.stale]="filteredLoading()">
+    <span class="label">Filtrados</span>
+    <span class="amount">{{ (filteredTotal() | currency) ?? '—' }}</span>
+    @if (filtering()) {
+      <button
+        type="button"
+        class="clear"
+        aria-label="Limpar filtros"
+        title="Limpar filtros"
+        (click)="filtersCleared.emit()"
+      >
+        <svg lucideX aria-hidden="true"></svg>
+      </button>
+    }
+  </div>
+  <div class="line selected" [class.empty]="selectedCount() === 0">
+    <span class="label">
+      Selecionados
+      @if (selectedCount(); as count) {
+        ({{ count }})
+      }
+    </span>
+    @if (selectedCount() > 0) {
+      <span class="amount">{{ selectedTotal() | currency }}</span>
+      <button
+        type="button"
+        class="clear"
+        aria-label="Limpar seleção"
+        title="Limpar seleção"
+        (click)="selectionCleared.emit()"
+      >
+        <svg lucideX aria-hidden="true"></svg>
+      </button>
+    } @else {
+      <span class="amount">—</span>
+    }
+  </div>
+</div>

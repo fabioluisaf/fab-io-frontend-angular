@@ -219,6 +219,24 @@ describe('ExpensesPage', () => {
     expect(TestBed.inject(ControlBarState).hidden()).toBe(false);
   });
 
+  it('should gather the invoices, filtered and selected totals in the side panel on wide screens', async () => {
+    expect(element.querySelector('app-totals-breakdown')).toBeNull();
+
+    mediaListeners.forEach((listener) => listener({ matches: true } as MediaQueryListEvent));
+    TestBed.inject(ExpenseFilters).setName('mercado');
+    await fixture.whenStable();
+
+    const breakdown = element.querySelector('.side-panel app-month-totals app-totals-breakdown')!;
+    expect(element.querySelectorAll('app-totals-breakdown')).toHaveLength(1);
+    expect(breakdown.querySelector('.invoices')).not.toBeNull();
+    expect(breakdown.querySelector('.filtered')?.textContent).toMatch(/R\$\s12,00/);
+    expect(element.querySelector('app-filtered-total')).toBeNull();
+
+    breakdown.querySelector<HTMLButtonElement>('.filtered .clear')!.click();
+    await fixture.whenStable();
+    expect(TestBed.inject(ExpenseFilters).active()).toEqual([]);
+  });
+
   it('should filter the list from the totals without reloading the totals', async () => {
     const list = fixture.debugElement.query(By.directive(ExpenseList))
       .componentInstance as ExpenseList;
