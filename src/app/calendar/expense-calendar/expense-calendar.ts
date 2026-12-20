@@ -52,6 +52,7 @@ const MONTHS_PER_EXTENSION: Readonly<Record<CalendarView, number>> = {
 const EXTENSION_EDGE_PX = 400;
 const DAYS_RENDERED_AROUND = 2;
 const WHEEL_PAUSE_MS = 200;
+const LIST_END_PAUSE_MS = 300;
 const WEEKS_IN_VIEW = 6;
 const MIN_WEEK_REM = 8.5;
 const MIN_LINES = 3;
@@ -110,6 +111,7 @@ export class ExpenseCalendar {
   private extending = false;
   private lastShownDate = this.today;
   private lastWheel = -Infinity;
+  private lastListWheel = -Infinity;
   private wheelTarget = 0;
 
   constructor() {
@@ -200,10 +202,18 @@ export class ExpenseCalendar {
 
   protected onWheel(event: WheelEvent): void {
     const isVertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
-    if (this.view() !== 'day' || event.ctrlKey || !isVertical || this.scrollsDay(event.deltaY)) {
+    if (this.view() !== 'day' || event.ctrlKey || !isVertical) {
+      return;
+    }
+    if (this.scrollsDay(event.deltaY)) {
+      this.lastListWheel = event.timeStamp;
       return;
     }
     event.preventDefault();
+    if (event.timeStamp - this.lastListWheel < LIST_END_PAUSE_MS) {
+      this.lastListWheel = event.timeStamp;
+      return;
+    }
     const scroller = this.scroller().nativeElement;
     const continues = event.timeStamp - this.lastWheel < WHEEL_PAUSE_MS;
     const start = continues ? this.wheelTarget : scroller.scrollLeft;

@@ -88,4 +88,30 @@ describe('ExpenseCalendar', () => {
     expect(lists()).toEqual([['Mercado'], ['Cinema']]);
     expect(element.querySelectorAll('.group-title')).toHaveLength(1);
   });
+
+  it('should change days only with a new wheel spin after the end of a long list', async () => {
+    const { element, choose } = await render();
+    await choose('day');
+    const scroller = element.querySelector<HTMLElement>('.scroller')!;
+    const day = element.querySelector<HTMLElement>('.day-block:not(.aside)')!;
+    const scrollTo = vi.fn();
+    scroller.scrollTo = scrollTo;
+    Object.defineProperty(day, 'scrollHeight', { value: 1000 });
+    Object.defineProperty(day, 'clientHeight', { value: 400 });
+    vi.spyOn(day, 'matches').mockReturnValue(true);
+    const spin = (timeStamp: number) => {
+      const event = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'timeStamp', { value: timeStamp });
+      day.dispatchEvent(event);
+    };
+
+    spin(1000);
+    day.scrollTop = 600;
+    spin(1200);
+    spin(1400);
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    spin(1800);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
 });
