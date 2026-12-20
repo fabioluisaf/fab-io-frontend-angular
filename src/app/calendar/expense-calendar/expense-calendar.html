@@ -1,10 +1,5 @@
-<header class="header" [class.with-total]="dayTotal()">
-  <h2 class="title" aria-live="polite">
-    {{ title() }}
-    @if (dayTotal(); as day) {
-      <span class="title-total">· {{ day.estimated ? '~' : '' }}{{ day.total | currency }}</span>
-    }
-  </h2>
+<header class="header">
+  <h2 class="title" aria-live="polite" [class.visually-hidden]="view() === 'day'">{{ title() }}</h2>
   <div class="controls">
     @if (view() !== 'day') {
       <button type="button" class="chip" (click)="goToToday()">Hoje</button>
@@ -25,95 +20,70 @@
     }
   </div>
 }
-<div
-  #scroller
-  class="scroller"
-  role="region"
-  tabindex="0"
-  aria-label="Calendário de gastos"
-  [class]="'by-' + view()"
-  (scroll)="onScroll()"
-  (wheel)="onWheel($event)"
->
-  @switch (view()) {
-    @case ('year') {
-      @for (block of years(); track block.year) {
-        <div class="year-block" [attr.data-period]="block.year">
-          @for (month of block.months; track month.month) {
-            <app-year-month [month]="month" (opened)="show('month', month.month + '-01')" />
-          }
-        </div>
-      }
-    }
-    @case ('month') {
-      @for (block of months(); track block.month) {
-        <div
-          class="month-block"
-          [class.outside]="block.month !== period()"
-          [style.--weeks]="block.weeks"
-          [attr.data-period]="block.month"
-        >
-          @for (day of block.days; track day.date) {
-            <ng-container
-              [ngTemplateOutlet]="dayCell"
-              [ngTemplateOutletContext]="{
-                $implicit: day,
-                column: $first ? block.firstColumn : null,
-              }"
-            />
-          }
-        </div>
-      }
-    }
-    @case ('week') {
-      @for (block of weeks(); track block.start) {
-        <div class="week-block" [attr.data-period]="block.start">
-          @for (day of block.days; track day.date) {
-            <ng-container
-              [ngTemplateOutlet]="dayCell"
-              [ngTemplateOutletContext]="{ $implicit: day, column: null }"
-            />
-          }
-        </div>
-      }
-    }
-    @case ('day') {
-      @for (date of dates(); track date) {
-        <div
-          class="day-block"
-          [class.aside]="date !== period()"
-          [attr.data-period]="date"
-          (click)="date === period() || glideTo(date)"
-        >
-          @if (nearbyDates().includes(date)) {
-            <app-day-expenses
-              [inert]="date !== period()"
-              [date]="date"
-              [realized]="realized()"
-              [planned]="planned()"
-            />
-          }
-        </div>
-      }
-    }
-  }
-</div>
-@if (todaySide(); as side) {
-  <button
-    type="button"
-    class="today-return"
-    aria-label="Voltar para hoje"
-    [class]="side"
-    (click)="returnToToday()"
-    (wheel)="onWheel($event)"
+@if (view() === 'day') {
+  <app-day-deck
+    class="deck"
+    [entries]="entries()"
+    [realized]="realized()"
+    [planned]="planned()"
+    [lastDate]="lastDate()"
+    [date]="period()"
+    (dateChange)="openDay($event)"
+  />
+} @else {
+  <div
+    #scroller
+    class="scroller"
+    role="region"
+    tabindex="0"
+    aria-label="Calendário de gastos"
+    [class]="'by-' + view()"
+    (scroll)="onScroll()"
   >
-    @if (side === 'before') {
-      <svg lucideArrowLeft aria-hidden="true"></svg>
-    } @else {
-      <svg lucideArrowRight aria-hidden="true"></svg>
+    @switch (view()) {
+      @case ('year') {
+        @for (block of years(); track block.year) {
+          <div class="year-block" [attr.data-period]="block.year">
+            @for (month of block.months; track month.month) {
+              <app-year-month [month]="month" (opened)="show('month', month.month + '-01')" />
+            }
+          </div>
+        }
+      }
+      @case ('month') {
+        @for (block of months(); track block.month) {
+          <div
+            class="month-block"
+            [class.outside]="block.month !== period()"
+            [style.--weeks]="block.weeks"
+            [attr.data-period]="block.month"
+          >
+            @for (day of block.days; track day.date) {
+              <ng-container
+                [ngTemplateOutlet]="dayCell"
+                [ngTemplateOutletContext]="{
+                  $implicit: day,
+                  column: $first ? block.firstColumn : null,
+                }"
+              />
+            }
+          </div>
+        }
+      }
+      @case ('week') {
+        @for (block of weeks(); track block.start) {
+          <div class="week-block" [attr.data-period]="block.start">
+            @for (day of block.days; track day.date) {
+              <ng-container
+                [ngTemplateOutlet]="dayCell"
+                [ngTemplateOutletContext]="{ $implicit: day, column: null }"
+              />
+            }
+          </div>
+        }
+      }
     }
-    Hoje
-  </button>
+  </div>
 }
 
 <ng-template #dayCell let-day let-column="column">
@@ -121,10 +91,10 @@
   <section
     class="day"
     [style.grid-column-start]="column"
-    [class.today]="day.date === today"
+    [class.today]="day.date === today()"
     [attr.data-date]="day.date"
     [attr.aria-label]="day.date | date: 'fullDate'"
-    [attr.aria-current]="day.date === today ? 'date' : null"
+    [attr.aria-current]="day.date === today() ? 'date' : null"
     (click)="show('day', day.date)"
   >
     <div class="day-header">

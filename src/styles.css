@@ -1,3 +1,9 @@
+@property --deck-shade {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
 @property --stopwatch-rest-bottom {
   syntax: '<length>';
   inherits: true;
@@ -41,6 +47,8 @@
   --color-border: #403749;
   --color-scroll-shadow: rgb(0 0 0 / 0.3);
   --color-floating: #3a3347;
+  --color-past: #1d1a24;
+  --color-future: #1f2433;
   --color-totals: #1c2722;
   --color-totals-floating: #24342c;
   --color-totals-border: #3b5a49;
@@ -115,6 +123,8 @@
   --color-border: #e5e0eb;
   --color-scroll-shadow: rgb(0 0 0 / 0.12);
   --color-floating: #ffffff;
+  --color-past: #eceaef;
+  --color-future: #f1f6ff;
   --color-totals: #eef7ef;
   --color-totals-floating: #f3faf4;
   --color-totals-border: #c5e1c9;

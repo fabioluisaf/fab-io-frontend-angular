@@ -1,0 +1,243 @@
+:host {
+  position: relative;
+  display: block;
+  container: deck / size;
+}
+
+.deck {
+  --card-size: min(46rem, 100cqi - 2rem);
+  --tab-size: calc(2rem * var(--font-scale));
+
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  outline: none;
+}
+
+.card {
+  --near-space: calc((100cqi - var(--card-size) * 0.86) / 2);
+  --near: min(var(--card-size) * 0.74, var(--near-space) - min(4.375rem, var(--near-space) * 0.35));
+  --far: min(var(--card-size) * 1.28, (100cqi - var(--card-size) * 0.74) / 2 - 0.75rem);
+
+  position: absolute;
+  inset-block: calc(0.5rem + var(--tab-size)) 1rem;
+  inset-inline-start: calc((100cqi - var(--card-size)) / 2);
+  inline-size: var(--card-size);
+  animation: deck 6s calc((var(--offset) + 3) * -1s) linear both paused;
+}
+
+.card:not(.current) {
+  cursor: pointer;
+}
+
+.tab {
+  --side: clamp(0, (var(--offset) + 1) / 2, 1);
+
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(1.5rem + (100% - 3rem) * var(--side));
+  translate: calc(-100% * var(--side));
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--tab-size);
+  padding-inline: 1.125rem;
+  border-radius: 0.875rem 0.875rem 0 0;
+  background-color: color-mix(in srgb, var(--tone), var(--color-background) var(--deck-shade));
+  color: var(--color-text-inverse);
+  font-size: calc(1rem * var(--font-scale));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sheet {
+  --edge-size: 1px;
+
+  box-sizing: border-box;
+  block-size: 100%;
+  padding: calc(1rem + 1px - var(--edge-size));
+  overflow-y: auto;
+  border: var(--edge-size) solid
+    color-mix(in srgb, var(--edge), var(--color-background) var(--deck-shade));
+  border-radius: 1.25rem;
+  background-color: color-mix(in srgb, var(--fill), var(--color-background) var(--deck-shade));
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.3);
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.card:not(.current) .sheet {
+  overflow: hidden;
+}
+
+app-day-expenses {
+  opacity: calc(100% - var(--deck-shade));
+}
+
+.past {
+  --tone: var(--color-text-muted);
+  --edge: var(--color-border);
+  --fill: var(--color-past);
+}
+
+.past app-day-expenses {
+  filter: saturate(0.45);
+}
+
+.today {
+  --tone: var(--color-primary);
+  --edge: var(--color-primary);
+  --fill: var(--color-surface);
+}
+
+.future {
+  --tone: color-mix(in srgb, var(--color-info), var(--color-text) 15%);
+  --edge: var(--color-info);
+  --fill: var(--color-future);
+}
+
+.today .sheet,
+.future .sheet {
+  --edge-size: 2px;
+}
+
+.future .sheet {
+  border-style: dashed;
+}
+
+@keyframes deck {
+  0% {
+    --deck-shade: 68%;
+
+    z-index: 0;
+    opacity: 0;
+    visibility: hidden;
+    scale: 0.64;
+    translate: calc(-1 * var(--far));
+  }
+
+  16.6667% {
+    --deck-shade: 68%;
+
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    scale: 0.74;
+    translate: calc(-1 * var(--far));
+  }
+
+  33.3333% {
+    --deck-shade: 42%;
+
+    z-index: 2;
+    scale: 0.86;
+    translate: calc(-1 * var(--near));
+  }
+
+  50% {
+    --deck-shade: 0%;
+
+    z-index: 3;
+    scale: 1;
+    translate: 0;
+  }
+
+  66.6667% {
+    --deck-shade: 42%;
+
+    z-index: 2;
+    scale: 0.86;
+    translate: var(--near);
+  }
+
+  83.3333% {
+    --deck-shade: 68%;
+
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    scale: 0.74;
+    translate: var(--far);
+  }
+
+  100% {
+    --deck-shade: 68%;
+
+    z-index: 0;
+    opacity: 0;
+    visibility: hidden;
+    scale: 0.64;
+    translate: var(--far);
+  }
+}
+
+.deck:focus-visible .current .sheet {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .card:not(.current):hover {
+    filter: brightness(1.25);
+  }
+}
+
+.today-return {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: calc(1.125rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  translate: 0 -50%;
+}
+
+.today-return.before {
+  inset-inline-start: 0.75rem;
+}
+
+.today-return.after {
+  inset-inline-end: 0.75rem;
+}
+
+.today-return svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.today-return:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .today-return:hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+@container deck (max-width: 64rem) {
+  .sheet {
+    padding-block-end: 5rem;
+  }
+
+  .today-return {
+    inset-block: auto 0.75rem;
+    translate: none;
+  }
+}

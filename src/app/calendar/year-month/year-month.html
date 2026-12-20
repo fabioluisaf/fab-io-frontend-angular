@@ -1,7 +1,7 @@
 <button
   type="button"
   class="card"
-  [class.current]="today.startsWith(month().month)"
+  [class.current]="today().startsWith(month().month)"
   (click)="opened.emit()"
 >
   <span class="heading">
@@ -15,7 +15,7 @@
     @for (day of days(); track day.date) {
       <span
         class="day"
-        [class.today]="day.date === today"
+        [class.today]="day.date === today()"
         [style.grid-column-start]="$first ? month().firstColumn : null"
         [style.--strength]="day.strength + '%'"
         >{{ day.date | date: 'd' }}</span

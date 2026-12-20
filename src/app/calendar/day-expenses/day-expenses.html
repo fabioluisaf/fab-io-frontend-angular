@@ -1,4 +1,11 @@
-<h2 class="day-label">{{ date() | dayLabel }}</h2>
+<h2 class="day-label">
+  <span>
+    {{ date() | dayLabel }}
+    <span class="day-total"
+      >· {{ total().estimated ? '~' : '' }}{{ total().total | currency }}</span
+    >
+  </span>
+</h2>
 <button
   type="button"
   class="create"

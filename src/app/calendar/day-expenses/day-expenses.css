@@ -2,6 +2,24 @@
   display: block;
 }
 
+.day-label {
+  display: block;
+  color: var(--color-text);
+  font-size: calc(1.375rem * var(--font-scale));
+}
+
+.day-label::after {
+  display: block;
+  margin-block-start: 0.5rem;
+}
+
+.day-total {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .create {
   display: flex;
   align-items: center;

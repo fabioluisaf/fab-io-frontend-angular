@@ -1,0 +1,45 @@
+import { addMonths, dayInMonth, daysBetween } from './iso-date';
+
+const UNITS_SHOWN = 2;
+const UNITS = [
+  { one: 'ano', many: 'anos' },
+  { one: 'mês', many: 'meses' },
+  { one: 'semana', many: 'semanas' },
+  { one: 'dia', many: 'dias' },
+];
+
+export function dayDistance(date: string, today: string): string {
+  const days = daysBetween(today, date);
+  if (days === 0) {
+    return 'Hoje';
+  }
+  if (days === 1) {
+    return 'Amanhã';
+  }
+  if (days === -1) {
+    return 'Ontem';
+  }
+  return days > 0 ? `Em ${span(today, date)}` : `Há ${span(date, today)}`;
+}
+
+function span(from: string, to: string): string {
+  const months = wholeMonths(from, to);
+  const days = daysBetween(monthsAfter(from, months), to);
+  return [Math.floor(months / 12), months % 12, Math.floor(days / 7), days % 7]
+    .map((count, index) => ({ count, unit: UNITS[index] }))
+    .filter(({ count }) => count > 0)
+    .slice(0, UNITS_SHOWN)
+    .map(({ count, unit }) => `${count} ${count === 1 ? unit.one : unit.many}`)
+    .join(' e ');
+}
+
+function wholeMonths(from: string, to: string): number {
+  const [fromYear, fromMonth] = from.split('-').map(Number);
+  const [toYear, toMonth] = to.split('-').map(Number);
+  const months = (toYear - fromYear) * 12 + toMonth - fromMonth;
+  return monthsAfter(from, months) > to ? months - 1 : months;
+}
+
+function monthsAfter(date: string, months: number): string {
+  return dayInMonth(addMonths(date.slice(0, 7), months), Number(date.slice(8)));
+}

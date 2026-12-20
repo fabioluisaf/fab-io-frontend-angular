@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +10,7 @@ import {
 import { LucidePlus } from '@lucide/angular';
 import { AccountService } from '../../core/account';
 import { Connectivity } from '../../core/connectivity';
+import { CurrentDay } from '../../core/current-day';
 import { EditRequests } from '../../core/edit-requests';
 import { DayLabelPipe } from '../../expenses/day-label-pipe';
 import { Expense } from '../../expenses/expense';
@@ -18,17 +20,24 @@ import { ExpenseListSelection } from '../../expenses/expense-list-selection';
 import { PlanEntry } from '../../planning/plan';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-import { todayIsoDate } from '../../shared/iso-date';
+import { CalendarTotal } from '../calendar';
 
 @Component({
   selector: 'app-day-expenses',
-  imports: [ConfirmDialog, DayLabelPipe, ExpenseCard, LucidePlus, PendingOccurrenceCard],
+  imports: [
+    ConfirmDialog,
+    CurrencyPipe,
+    DayLabelPipe,
+    ExpenseCard,
+    LucidePlus,
+    PendingOccurrenceCard,
+  ],
   templateUrl: './day-expenses.html',
   styleUrl: './day-expenses.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DayExpenses {
-  private readonly today = todayIsoDate();
+  private readonly today = inject(CurrentDay).date;
   private readonly accounts = inject(AccountService);
   private readonly connection = inject(Connectivity).expenses;
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
@@ -38,10 +47,11 @@ export class DayExpenses {
   protected readonly confirm = expenseConfirmations(this.confirmDialog);
 
   readonly date = input.required<string>();
+  readonly total = input.required<CalendarTotal>();
   readonly realized = input.required<readonly Expense[]>();
   readonly planned = input.required<readonly PlanEntry[]>();
 
-  private readonly future = computed(() => this.date() > this.today);
+  private readonly future = computed(() => this.date() > this.today());
   protected readonly addDisabled = computed(
     () => !this.accounts.canEdit() || this.connection.offline(),
   );

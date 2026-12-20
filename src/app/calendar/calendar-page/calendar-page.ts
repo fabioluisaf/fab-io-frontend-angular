@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { CurrentDay } from '../../core/current-day';
 import { DataChanges } from '../../core/data-changes';
 import { ExpenseListSelection } from '../../expenses/expense-list-selection';
 import { ExpensesApi } from '../../expenses/expenses-api';
@@ -19,7 +20,7 @@ import { PlannedStore } from '../../planning/planned-store';
 import { joinPending } from '../../recurring/recurring';
 import { RecurringApi } from '../../recurring/recurring-api';
 import { RecurringStore } from '../../recurring/recurring-store';
-import { addMonths, todayIsoDate } from '../../shared/iso-date';
+import { addMonths } from '../../shared/iso-date';
 import { mediaMatches } from '../../shared/media-matches';
 import { onChange } from '../../shared/on-change';
 import { lastLoadedValue } from '../../shared/resource-value';
@@ -51,14 +52,14 @@ export class CalendarPage {
   private readonly dataChanges = inject(DataChanges);
   private readonly recurringStore = inject(RecurringStore);
   private readonly plannedStore = inject(PlannedStore);
-  private readonly today = todayIsoDate();
+  private readonly today = inject(CurrentDay).date;
 
   protected readonly selection = inject(ExpenseListSelection);
   protected readonly showSummary = mediaMatches(SUMMARY_QUERY);
   protected readonly view = signal<CalendarView>('month');
-  protected readonly period = signal(this.today.slice(0, 7));
-  protected readonly firstMonth = signal(addMonths(this.today, -MONTHS_BEFORE));
-  protected readonly lastMonth = `${Number(this.today.slice(0, 4)) + 1}-12`;
+  protected readonly period = signal(this.today().slice(0, 7));
+  protected readonly firstMonth = signal(addMonths(this.today(), -MONTHS_BEFORE));
+  protected readonly lastMonth = `${Number(this.today().slice(0, 4)) + 1}-12`;
 
   private readonly realized = rxResource({
     params: () => ({ since: `${this.firstMonth()}-01`, version: this.dataChanges.expenses() }),
@@ -102,7 +103,7 @@ export class CalendarPage {
     ),
   );
   protected readonly entries = computed(() =>
-    calendarEntries(this.realizedExpenses(), this.planned(), this.today),
+    calendarEntries(this.realizedExpenses(), this.planned(), this.today()),
   );
   private readonly totalPeriod = computed(() => totalPeriod(this.view(), this.period()));
   protected readonly total = computed(() => calendarTotal(this.entries(), this.totalPeriod()));

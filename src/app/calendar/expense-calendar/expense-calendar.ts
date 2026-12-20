@@ -14,10 +14,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
+import { CurrentDay } from '../../core/current-day';
 import { Expense } from '../../expenses/expense';
 import { PlanEntry } from '../../planning/plan';
-import { addDays, addMonths, todayIsoDate } from '../../shared/iso-date';
+import { addDays, addMonths, lastDayOfMonth } from '../../shared/iso-date';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
 import {
   SegmentedSelector,
@@ -27,7 +27,6 @@ import { withMember } from '../../shared/with-member';
 import {
   CalendarEntry,
   calendarMonths,
-  calendarTotal,
   CalendarView,
   calendarWeeks,
   calendarYears,
@@ -35,7 +34,7 @@ import {
   periodOf,
   periodTitle,
 } from '../calendar';
-import { DayExpenses } from '../day-expenses/day-expenses';
+import { DayDeck } from '../day-deck/day-deck';
 import { YearMonth } from '../year-month/year-month';
 
 const VIEW_OPTIONS: readonly SelectorOption<CalendarView>[] = [
@@ -52,9 +51,7 @@ const MONTHS_PER_EXTENSION: Readonly<Record<CalendarView, number>> = {
   day: 3,
 };
 const EXTENSION_EDGE_PX = 400;
-const DAYS_RENDERED_AROUND = 2;
-const WHEEL_PAUSE_MS = 200;
-const LIST_END_PAUSE_MS = 300;
+const EXTENSION_EDGE_DAYS = 14;
 const WEEKS_IN_VIEW = 6;
 const MIN_WEEK_REM = 8.5;
 const MIN_LINES = 3;
@@ -68,24 +65,17 @@ interface EntryGroup {
 
 @Component({
   selector: 'app-expense-calendar',
-  imports: [
-    CurrencyPipe,
-    DatePipe,
-    DayExpenses,
-    LucideArrowLeft,
-    LucideArrowRight,
-    NgTemplateOutlet,
-    SegmentedSelector,
-    YearMonth,
-  ],
+  imports: [CurrencyPipe, DatePipe, DayDeck, NgTemplateOutlet, SegmentedSelector, YearMonth],
   templateUrl: './expense-calendar.html',
   styleUrl: './expense-calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.by-day]': "view() === 'day'" },
 })
 export class ExpenseCalendar {
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
-  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   readonly entries = input.required<readonly CalendarEntry[]>();
   readonly realized = input.required<readonly Expense[]>();
@@ -95,19 +85,10 @@ export class ExpenseCalendar {
   readonly view = model.required<CalendarView>();
   readonly period = model.required<string>();
 
-  protected readonly today = todayIsoDate();
+  protected readonly today = inject(CurrentDay).date;
   protected readonly weekdays = WEEKDAYS;
   protected readonly viewOptions = VIEW_OPTIONS;
   protected readonly title = computed(() => periodTitle(this.view(), this.period(), this.locale));
-  protected readonly dayTotal = computed(() =>
-    this.view() === 'day' ? calendarTotal(this.entries(), this.period()) : null,
-  );
-  protected readonly todaySide = computed(() => {
-    if (this.view() !== 'day' || this.period() === this.today) {
-      return null;
-    }
-    return this.period() > this.today ? 'before' : 'after';
-  });
   protected readonly months = computed(() =>
     calendarMonths(this.firstMonth(), this.lastMonth(), this.entries()),
   );
@@ -115,24 +96,11 @@ export class ExpenseCalendar {
   protected readonly weeks = computed(() =>
     calendarWeeks(this.firstMonth(), this.lastMonth(), this.entries()),
   );
-  protected readonly dates = computed(() =>
-    this.months().flatMap(({ days }) => days.map(({ date }) => date)),
-  );
-  protected readonly nearbyDates = computed(() => {
-    if (this.view() !== 'day') {
-      return [];
-    }
-    return Array.from({ length: 2 * DAYS_RENDERED_AROUND + 1 }, (_, index) =>
-      addDays(this.period(), index - DAYS_RENDERED_AROUND),
-    );
-  });
+  protected readonly lastDate = computed(() => lastDayOfMonth(this.lastMonth()));
   protected readonly lines = signal(MIN_LINES);
   protected readonly expandedDays = signal<ReadonlySet<string>>(new Set());
   private extending = false;
-  private lastShownDate = this.today;
-  private lastWheel = -Infinity;
-  private lastListWheel = -Infinity;
-  private wheelTarget = 0;
+  private lastShownDate = this.today();
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -148,7 +116,7 @@ export class ExpenseCalendar {
           this.scrollToPeriod('instant');
         }
       });
-      observer.observe(this.scroller().nativeElement);
+      observer.observe(this.host.nativeElement);
       destroyRef.onDestroy(() => observer.disconnect());
     });
   }
@@ -176,7 +144,7 @@ export class ExpenseCalendar {
 
   protected changeView(view: CalendarView): void {
     const current = this.period();
-    const shown = [this.lastShownDate, this.today].find(
+    const shown = [this.lastShownDate, this.today()].find(
       (date) => periodOf(this.view(), date) === current,
     );
     this.show(view, shown ?? firstDateOf(this.view(), current));
@@ -190,101 +158,64 @@ export class ExpenseCalendar {
     }
     this.lastShownDate = date;
     this.view.set(view);
+    if (view === 'day') {
+      this.openDay(date);
+      return;
+    }
     this.period.set(periodOf(view, date));
-    afterNextRender(() => this.scrollToPeriod('instant'), { injector: this.injector });
+    afterNextRender(
+      () => {
+        this.measureLines();
+        this.scrollToPeriod('instant');
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected openDay(date: string): void {
+    this.period.set(date);
+    if (date < addDays(`${this.firstMonth()}-01`, EXTENSION_EDGE_DAYS)) {
+      this.firstMonth.update((month) => addMonths(month, -MONTHS_PER_EXTENSION.day));
+    }
   }
 
   protected goToToday(): void {
-    this.glideTo(periodOf(this.view(), this.today));
-  }
-
-  protected returnToToday(): void {
-    this.scroller().nativeElement.focus({ preventScroll: true });
-    this.goToToday();
-  }
-
-  protected glideTo(period: string): void {
-    this.scrollToPeriod(smoothBehavior(), period);
+    this.scrollToPeriod(smoothBehavior(), periodOf(this.view(), this.today()));
   }
 
   protected onScroll(): void {
-    const scroller = this.scroller().nativeElement;
+    const scroller = this.scroller()?.nativeElement;
+    if (!scroller) {
+      return;
+    }
     const sections = [...scroller.children] as HTMLElement[];
-    const active = sections.find((section) =>
-      this.view() === 'day'
-        ? section.offsetLeft + section.offsetWidth > scroller.scrollLeft + scroller.clientWidth / 2
-        : section.offsetTop + section.offsetHeight > scroller.scrollTop + scroller.clientHeight / 2,
-    );
+    const middle = scroller.scrollTop + scroller.clientHeight / 2;
+    const active = sections.find((section) => section.offsetTop + section.offsetHeight > middle);
     const period = active?.dataset['period'];
     if (period) {
       this.period.set(period);
     }
-    const position = this.view() === 'day' ? scroller.scrollLeft : scroller.scrollTop;
-    if (!this.extending && position < EXTENSION_EDGE_PX) {
+    if (!this.extending && scroller.scrollTop < EXTENSION_EDGE_PX) {
       this.extendBefore(scroller);
     }
   }
 
-  protected onWheel(event: WheelEvent): void {
-    const isVertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
-    if (this.view() !== 'day' || event.ctrlKey || !isVertical) {
-      return;
-    }
-    if (this.scrollsDay(event.deltaY)) {
-      this.lastListWheel = event.timeStamp;
-      return;
-    }
-    event.preventDefault();
-    if (event.timeStamp - this.lastListWheel < LIST_END_PAUSE_MS) {
-      this.lastListWheel = event.timeStamp;
-      return;
-    }
-    const scroller = this.scroller().nativeElement;
-    const continues = event.timeStamp - this.lastWheel < WHEEL_PAUSE_MS;
-    const start = continues ? this.wheelTarget : scroller.scrollLeft;
-    const end = scroller.scrollWidth - scroller.clientWidth;
-    this.lastWheel = event.timeStamp;
-    this.wheelTarget = Math.min(end, Math.max(0, start + event.deltaY));
-    scroller.scrollTo({ left: this.wheelTarget, behavior: smoothBehavior() });
-  }
-
-  private scrollsDay(deltaY: number): boolean {
-    const day = this.sectionOf(this.period());
-    if (!day) {
-      return false;
-    }
-    const room = deltaY > 0 ? day.scrollHeight - day.clientHeight - day.scrollTop : day.scrollTop;
-    return room > 1 && day.matches(':hover');
-  }
-
-  private sectionOf(period: string): HTMLElement | null {
-    return this.scroller().nativeElement.querySelector<HTMLElement>(`[data-period="${period}"]`);
-  }
-
   private scrollToPeriod(behavior: ScrollBehavior, period = this.period()): void {
-    const scroller = this.scroller().nativeElement;
-    const section = this.sectionOf(period);
+    const scroller = this.scroller()?.nativeElement;
+    const section = scroller?.querySelector<HTMLElement>(`[data-period="${period}"]`);
     if (section) {
-      const sideSpace = (scroller.clientWidth - section.offsetWidth) / 2;
-      scroller.scrollTo?.({
-        top: section.offsetTop,
-        left: section.offsetLeft - sideSpace,
-        behavior,
-      });
+      scroller?.scrollTo?.({ top: section.offsetTop, behavior });
     }
   }
 
   private extendBefore(scroller: HTMLElement): void {
-    const { scrollHeight, scrollWidth } = scroller;
+    const { scrollHeight } = scroller;
     const months = MONTHS_PER_EXTENSION[this.view()];
     this.extending = true;
     this.firstMonth.update((month) => addMonths(month, -months));
     afterNextRender(
       () => {
-        const addedWidth = scroller.scrollWidth - scrollWidth;
         scroller.scrollTop += scroller.scrollHeight - scrollHeight;
-        scroller.scrollLeft += addedWidth;
-        this.wheelTarget += addedWidth;
         this.extending = false;
       },
       { injector: this.injector },
@@ -292,7 +223,10 @@ export class ExpenseCalendar {
   }
 
   private measureLines(): void {
-    const scroller = this.scroller().nativeElement;
+    const scroller = this.scroller()?.nativeElement;
+    if (!scroller) {
+      return;
+    }
     const unit = Number.parseFloat(getComputedStyle(scroller).fontSize);
     const available = Math.max(MIN_WEEK_REM, scroller.clientHeight / WEEKS_IN_VIEW / unit);
     const lines = Math.floor((available - DAY_HEADER_REM) / LINE_REM);

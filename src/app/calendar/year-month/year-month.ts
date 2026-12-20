@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { todayIsoDate } from '../../shared/iso-date';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { CurrentDay } from '../../core/current-day';
 import { CalendarMonth, calendarTotal } from '../calendar';
 
 const HIGHEST_STRENGTH = 70;
@@ -17,7 +17,7 @@ export class YearMonth {
   readonly month = input.required<CalendarMonth>();
   readonly opened = output<void>();
 
-  protected readonly today = todayIsoDate();
+  protected readonly today = inject(CurrentDay).date;
   protected readonly nameFormat = computed(() =>
     this.month().month.endsWith('-01') ? "MMMM 'de' y" : 'MMMM',
   );
