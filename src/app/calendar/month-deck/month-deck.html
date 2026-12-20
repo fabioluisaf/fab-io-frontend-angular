@@ -1,0 +1,101 @@
+<div
+  #deck
+  class="deck"
+  role="region"
+  tabindex="0"
+  aria-label="Gastos por mês"
+  [class.returning]="turner.returning()"
+  [class.moving]="turner.moving()"
+  (mousedown)="turner.keepTextUnselected($event)"
+  (wheel)="turner.onWheel($event)"
+  (keydown.arrowLeft)="turner.onArrow($event, -1)"
+  (keydown.arrowRight)="turner.onArrow($event, 1)"
+>
+  @for (block of months(); track block.month) {
+    <div
+      class="card"
+      [class]="block.time"
+      [class.current]="block.month === month()"
+      [style.--offset]="block.slot - turner.position()"
+      [attr.data-month]="block.month"
+      (click)="turner.open(block.month)"
+    >
+      <span class="tab" [attr.aria-hidden]="block.month === month() ? null : true">
+        <span class="distance">{{ block.distance }}</span>
+      </span>
+      <div class="sheet">
+        <div class="content" [inert]="block.month !== month()">
+          <div class="heading">
+            <h2 class="title">
+              <span class="dates">{{ block.title }}</span>
+              <app-period-total class="total" [total]="block.total" />
+            </h2>
+            @if (block.undated.length > 0) {
+              @let listId = undatedId + '-' + block.month;
+              <button
+                type="button"
+                class="undated"
+                aria-haspopup="dialog"
+                [attr.popovertarget]="listId"
+                [style.anchor-name]="'--' + listId"
+              >
+                {{ block.undated.length }} sem data · {{ block.undatedTotal.estimated ? '~' : ''
+                }}{{ block.undatedTotal.total | currency }}
+              </button>
+              <div
+                #list
+                class="undated-list"
+                popover
+                [id]="listId"
+                [style.position-anchor]="'--' + listId"
+              >
+                <h3 class="undated-title">Planejados sem data</h3>
+                <ul class="undated-entries" role="list">
+                  @for (entry of block.undated; track entry.key) {
+                    <li>
+                      <button
+                        type="button"
+                        class="undated-entry"
+                        [style.--institution-color]="entry.institutionColor"
+                        [style.--payment-color]="entry.paymentColor"
+                        (click)="openUndated(entry.key, list)"
+                      >
+                        <span class="undated-name">{{ entry.name }}</span>
+                        <span class="undated-amount">
+                          {{ entry.estimated ? '~' : '' }}{{ entry.amount | currency }}
+                        </span>
+                        <span class="undated-origin">
+                          {{ entry.category }} · {{ entry.institutionName }} ·
+                          {{ entry.paymentLabel }}
+                        </span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            @for (weekday of weekdays; track weekday) {
+              <span>{{ weekday }}</span>
+            }
+          </div>
+          <div class="days" [style.--weeks]="block.weeks" [attr.data-weeks]="block.weeks">
+            @for (day of block.days; track day.date) {
+              <ng-container
+                [ngTemplateOutlet]="dayTemplate()"
+                [ngTemplateOutletContext]="{
+                  $implicit: day,
+                  column: $first ? block.firstColumn : null,
+                }"
+              />
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+@if (turner.todaySide(); as side) {
+  <app-today-return [side]="side" (returned)="returnToToday()" (wheel)="turner.onWheel($event)" />
+}

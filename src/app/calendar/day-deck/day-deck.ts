@@ -14,6 +14,7 @@ import { PlanEntry } from '../../planning/plan';
 import { dayDistance } from '../../shared/day-distance';
 import { CalendarEntry, calendarTotal, CalendarTotal } from '../calendar';
 import { DayExpenses } from '../day-expenses/day-expenses';
+import { daySteps } from '../period-turner/period-track';
 import { PeriodTime, periodTime, PeriodTurner } from '../period-turner/period-turner';
 import { TodayReturn } from '../today-return/today-return';
 
@@ -47,7 +48,7 @@ export class DayDeck {
     period: this.date,
     current: this.today,
     lastDate: this.lastDate,
-    days: 1,
+    step: daySteps(1),
     slotsAround: 3,
     content: '.card.current',
     list: '.card.current .sheet',

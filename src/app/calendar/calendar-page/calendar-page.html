@@ -1,7 +1,7 @@
 <h1 class="visually-hidden">Calendário</h1>
 
-<div class="layout">
-  @if (showSummary()) {
+<div class="layout" [class.with-summary]="showSummary() && view() === 'year'">
+  @if (showSummary() && view() === 'year') {
     <aside class="summary" aria-label="Resumo do período">
       <app-open-invoice-card hideLink />
       <section class="total" aria-labelledby="total-do-periodo">
@@ -28,11 +28,22 @@
     [entries]="entries()"
     [realized]="realizedExpenses()"
     [planned]="planned()"
+    [undated]="undated()"
     [lastMonth]="lastMonth"
     [(firstMonth)]="firstMonth"
     [(view)]="view"
     [(period)]="period"
-  />
+  >
+    @if (showSummary() && view() !== 'year') {
+      <app-invoice-strip class="invoice" />
+    }
+    @if (failed() && view() !== 'year') {
+      <p class="calendar-failed" role="alert">
+        Não foi possível carregar os gastos.
+        <button type="button" class="inline-retry" (click)="reload()">Tentar de novo</button>
+      </p>
+    }
+  </app-expense-calendar>
 </div>
 
 @if (selection.count(); as count) {

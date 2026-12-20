@@ -1,4 +1,4 @@
-import { dayDistance, weekDistance } from './day-distance';
+import { dayDistance, monthDistance, weekDistance } from './day-distance';
 
 describe('dayDistance', () => {
   it.each([
@@ -39,5 +39,19 @@ describe('weekDistance', () => {
     ['2025-12-21', 'Há 11 meses e 4 semanas'],
   ])('should describe the week of %s as "%s"', (start, expected) => {
     expect(weekDistance(start, '2026-12-20')).toBe(expected);
+  });
+});
+
+describe('monthDistance', () => {
+  it.each([
+    ['2026-12', 'Este mês'],
+    ['2027-01', 'Próximo mês'],
+    ['2026-11', 'Mês passado'],
+    ['2027-02', 'Em 2 meses'],
+    ['2026-01', 'Há 11 meses'],
+    ['2025-12', 'Há 1 ano'],
+    ['2028-03', 'Em 1 ano e 3 meses'],
+  ])('should describe the month %s as "%s"', (month, expected) => {
+    expect(monthDistance(month, '2026-12')).toBe(expected);
   });
 });

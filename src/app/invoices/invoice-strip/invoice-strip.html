@@ -1,0 +1,54 @@
+@if (selection.cards().length > 1) {
+  <app-segmented-selector
+    class="cards"
+    label="Cartão da fatura aberta"
+    [scrollable]="selection.cards().length > 2"
+    [options]="selection.options()"
+    [value]="selection.cardId() ?? undefined"
+    (valueChange)="selection.cardId.set($event)"
+  >
+    <ng-template let-option>
+      @for (item of selection.cards(); track item.id) {
+        @if (item.id === option.value && item.institution.iconUrl) {
+          <img class="card-icon" [ngSrc]="item.institution.iconUrl" width="18" height="18" alt="" />
+        }
+      }
+    </ng-template>
+  </app-segmented-selector>
+}
+@if (data.invoice(); as invoice) {
+  <dl class="facts" aria-label="Fatura aberta">
+    <div class="fact amount">
+      <dt class="visually-hidden">Valor</dt>
+      <dd>
+        <strong>{{ invoice.total | currency }}</strong>
+        <span class="planned">
+          de {{ data.plan().estimated ? '~' : '' }}{{ data.plan().total | currency }}</span
+        >
+      </dd>
+    </div>
+    @if (purchases(); as period) {
+      <div class="fact period">
+        <dt>Compras</dt>
+        <dd>{{ period.from | date: 'd MMM' }} a {{ period.to | date: 'd MMM' }}</dd>
+      </div>
+    }
+    @if (due(); as due) {
+      <div class="fact due">
+        <dt>Vence</dt>
+        <dd>
+          <time
+            [attr.datetime]="due"
+            [title]="dueMoved() ? 'Dia ' + (invoice.dueDate | date: 'd') + ' não é dia útil' : ''"
+            >{{ due | date: 'EEE, d MMM' }}</time
+          >
+        </dd>
+      </div>
+    }
+  </dl>
+} @else if (data.failed()) {
+  <p class="failed" role="alert">
+    Não foi possível carregar a fatura.
+    <button type="button" class="inline-retry" (click)="data.reload()">Tentar de novo</button>
+  </p>
+}

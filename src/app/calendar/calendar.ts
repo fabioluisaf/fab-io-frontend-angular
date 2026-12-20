@@ -77,23 +77,26 @@ export function calendarEntries(
             },
           ],
     ),
-    ...planned.flatMap((entry): CalendarEntry[] => {
-      const source = entry.kind === 'expense' ? entry.expense : entry.occurrence.recurring;
-      return entry.date === null
-        ? []
-        : [
-            {
-              key: entry.key,
-              date: entry.date,
-              name: source.name,
-              amount: entry.amount,
-              estimated: entry.estimated,
-              state: plannedState(entry.date, today),
-              ...entryOrigin(source),
-            },
-          ];
-    }),
+    ...planned.flatMap((entry): CalendarEntry[] =>
+      entry.date === null ? [] : [plannedEntry(entry, entry.date, plannedState(entry.date, today))],
+    ),
   ];
+}
+
+export type UndatedEntries = ReadonlyMap<string, readonly CalendarEntry[]>;
+
+export function undatedEntries(planned: readonly PlanEntry[]): UndatedEntries {
+  const byMonth = new Map<string, CalendarEntry[]>();
+  for (const entry of planned) {
+    const month = entry.reference.slice(0, 7);
+    if (entry.date === null && month) {
+      byMonth.set(month, [...(byMonth.get(month) ?? []), plannedEntry(entry, '', 'planned')]);
+    }
+  }
+  for (const entries of byMonth.values()) {
+    entries.sort((a, b) => b.amount - a.amount);
+  }
+  return byMonth;
 }
 
 export function calendarMonths(
@@ -104,19 +107,26 @@ export function calendarMonths(
   const byDate = entriesByDate(entries);
   const months: CalendarMonth[] = [];
   for (let month = from; month <= to; month = addMonths(month, 1)) {
-    const lastDay = Number(lastDayOfMonth(month).slice(8));
-    const emptyDays = parseIsoDate(month).getDay();
-    months.push({
-      month,
-      firstColumn: emptyDays + 1,
-      weeks: Math.ceil((emptyDays + lastDay) / DAYS_IN_WEEK),
-      days: Array.from({ length: lastDay }, (_, index) => {
-        const date = dayInMonth(month, index + 1);
-        return calendarDay(date, byDate.get(date) ?? []);
-      }),
-    });
+    months.push(calendarMonth(month, byDate));
   }
   return months;
+}
+
+export function calendarMonth(
+  month: string,
+  byDate: ReadonlyMap<string, CalendarEntry[]>,
+): CalendarMonth {
+  const lastDay = Number(lastDayOfMonth(month).slice(8));
+  const emptyDays = parseIsoDate(month).getDay();
+  return {
+    month,
+    firstColumn: emptyDays + 1,
+    weeks: Math.ceil((emptyDays + lastDay) / DAYS_IN_WEEK),
+    days: Array.from({ length: lastDay }, (_, index) => {
+      const date = dayInMonth(month, index + 1);
+      return calendarDay(date, byDate.get(date) ?? []);
+    }),
+  };
 }
 
 export function calendarWeek(
@@ -191,10 +201,31 @@ export function totalPeriod(view: CalendarView, period: string): string {
   return view === 'year' ? period : period.slice(0, 7);
 }
 
-export function calendarTotal(entries: readonly CalendarEntry[], month: string): CalendarTotal {
+export function daysTotal(
+  days: readonly CalendarDay[],
+  undated: readonly CalendarEntry[] = [],
+): CalendarTotal {
+  return {
+    realized: days.reduce((sum, { realized }) => sum + realized, 0),
+    total:
+      days.reduce((sum, { total }) => sum + total, 0) +
+      undated.reduce((sum, { amount }) => sum + amount, 0),
+    estimated:
+      days.some(({ estimated }) => estimated) || undated.some(({ estimated }) => estimated),
+  };
+}
+
+export function calendarTotal(
+  entries: readonly CalendarEntry[],
+  period: string,
+  undated: UndatedEntries = new Map(),
+): CalendarTotal {
   const total: CalendarTotal = { realized: 0, total: 0, estimated: false };
-  for (const { date, amount, state, estimated } of entries) {
-    if (date.startsWith(month)) {
+  const periodUndated = [...undated].flatMap(([month, monthEntries]) =>
+    month.startsWith(period) ? monthEntries : [],
+  );
+  for (const { date, amount, state, estimated } of [...entries, ...periodUndated]) {
+    if (date === '' || date.startsWith(period)) {
       total.total += amount;
       total.realized += state === 'realized' ? amount : 0;
       total.estimated ||= estimated;
@@ -227,13 +258,29 @@ function calendarDay(date: string, entries: CalendarEntry[]): CalendarDay {
     date,
     weekday: WEEKDAYS[parseIsoDate(date).getDay()],
     startsMonth: date.endsWith('-01'),
-    entries: [...entries].sort((a, b) => b.amount - a.amount),
+    entries: [...entries].sort(
+      (a, b) =>
+        Number(a.state !== 'realized') - Number(b.state !== 'realized') || b.amount - a.amount,
+    ),
     realized: entries.reduce(
       (sum, { amount, state }) => sum + (state === 'realized' ? amount : 0),
       0,
     ),
     total: entries.reduce((sum, { amount }) => sum + amount, 0),
     estimated: entries.some(({ estimated }) => estimated),
+  };
+}
+
+function plannedEntry(entry: PlanEntry, date: string, state: CalendarEntryState): CalendarEntry {
+  const source = entry.kind === 'expense' ? entry.expense : entry.occurrence.recurring;
+  return {
+    key: entry.key,
+    date,
+    name: source.name,
+    amount: entry.amount,
+    estimated: entry.estimated,
+    state,
+    ...entryOrigin(source),
   };
 }
 

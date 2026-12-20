@@ -52,8 +52,18 @@
   }
 }
 
+.invoice {
+  flex: 1 1 0;
+}
+
+.calendar-failed {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: calc(0.875rem * var(--font-scale));
+}
+
 @media (min-width: 80rem) {
-  .layout {
+  .layout.with-summary {
     grid-template-columns: 20rem minmax(0, 1fr);
   }
 }

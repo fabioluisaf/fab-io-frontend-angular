@@ -14,6 +14,7 @@ import { ExpenseListSelection } from '../../expenses/expense-list-selection';
 import { ExpensesApi } from '../../expenses/expenses-api';
 import { SelectionTotal } from '../../expenses/selection-total/selection-total';
 import { OpenInvoice } from '../../invoices/open-invoice';
+import { InvoiceStrip } from '../../invoices/invoice-strip/invoice-strip';
 import { OpenInvoiceCard } from '../../invoices/open-invoice-card/open-invoice-card';
 import { planEntries } from '../../planning/plan';
 import { PlannedStore } from '../../planning/planned-store';
@@ -30,6 +31,7 @@ import {
   CalendarView,
   periodTitle,
   totalPeriod,
+  undatedEntries,
 } from '../calendar';
 import { ExpenseCalendar } from '../expense-calendar/expense-calendar';
 
@@ -39,7 +41,7 @@ const SUMMARY_QUERY = '(min-width: 80rem)';
 
 @Component({
   selector: 'app-calendar-page',
-  imports: [CurrencyPipe, ExpenseCalendar, OpenInvoiceCard, SelectionTotal],
+  imports: [CurrencyPipe, ExpenseCalendar, InvoiceStrip, OpenInvoiceCard, SelectionTotal],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -105,8 +107,11 @@ export class CalendarPage {
   protected readonly entries = computed(() =>
     calendarEntries(this.realizedExpenses(), this.planned(), this.today()),
   );
+  protected readonly undated = computed(() => undatedEntries(this.planned()));
   private readonly totalPeriod = computed(() => totalPeriod(this.view(), this.period()));
-  protected readonly total = computed(() => calendarTotal(this.entries(), this.totalPeriod()));
+  protected readonly total = computed(() =>
+    calendarTotal(this.entries(), this.totalPeriod(), this.undated()),
+  );
   protected readonly totalTitle = computed(() =>
     periodTitle(
       this.view() === 'year' ? 'year' : 'month',

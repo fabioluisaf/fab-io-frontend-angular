@@ -1,5 +1,6 @@
 <header class="header">
   <h2 class="title" aria-live="polite" [class.visually-hidden]="inDeck()">{{ title() }}</h2>
+  <ng-content />
   <div class="controls">
     @if (!inDeck()) {
       <button type="button" class="chip" (click)="goToToday()">Hoje</button>
@@ -13,13 +14,6 @@
     />
   </div>
 </header>
-@if (view() === 'month') {
-  <div class="weekdays" aria-hidden="true">
-    @for (weekday of weekdays; track weekday) {
-      <span>{{ weekday }}</span>
-    }
-  </div>
-}
 @if (view() === 'day') {
   <app-day-deck
     class="deck"
@@ -39,6 +33,17 @@
     [start]="period()"
     (startChange)="turnTo($event)"
   />
+} @else if (view() === 'month') {
+  <app-month-deck
+    class="deck"
+    [entries]="entries()"
+    [lastMonth]="lastMonth()"
+    [dayTemplate]="dayCell"
+    [month]="period()"
+    [undated]="undated()"
+    (monthChange)="turnTo($event)"
+    (undatedOpened)="editUndated($event)"
+  />
 } @else {
   <div
     #scroller
@@ -46,45 +51,20 @@
     role="region"
     tabindex="0"
     aria-label="Calendário de gastos"
-    [class]="'by-' + view()"
     (scroll)="onScroll()"
   >
-    @switch (view()) {
-      @case ('year') {
-        @for (block of years(); track block.year) {
-          <div class="year-block" [attr.data-period]="block.year">
-            @for (month of block.months; track month.month) {
-              <app-year-month [month]="month" (opened)="show('month', month.month + '-01')" />
-            }
-          </div>
+    @for (block of years(); track block.year) {
+      <div class="year-block" [attr.data-period]="block.year">
+        @for (month of block.months; track month.month) {
+          <app-year-month [month]="month" (opened)="show('month', month.month + '-01')" />
         }
-      }
-      @case ('month') {
-        @for (block of months(); track block.month) {
-          <div
-            class="month-block"
-            [class.outside]="block.month !== period()"
-            [style.--weeks]="block.weeks"
-            [attr.data-period]="block.month"
-          >
-            @for (day of block.days; track day.date) {
-              <ng-container
-                [ngTemplateOutlet]="dayCell"
-                [ngTemplateOutletContext]="{
-                  $implicit: day,
-                  column: $first ? block.firstColumn : null,
-                }"
-              />
-            }
-          </div>
-        }
-      }
+      </div>
     }
   </div>
 }
 
 <ng-template #dayCell let-day let-column="column">
-  @let shown = shownEntries(day.date, day.entries);
+  @let shown = shownEntries(day.entries);
   <section
     class="day"
     [style.grid-column-start]="column"
@@ -92,6 +72,7 @@
     [attr.data-date]="day.date"
     [attr.aria-label]="day.date | date: 'fullDate'"
     [attr.aria-current]="day.date === today() ? 'date' : null"
+    [class.adds]="!addition.disabled()"
     (click)="show('day', day.date)"
   >
     <div class="day-header" [class.week-header]="view() === 'week'">
@@ -110,9 +91,6 @@
       >
         {{ day.date | date: 'd' }}
       </button>
-      @if (day.startsMonth && view() !== 'week') {
-        <span class="day-month">{{ day.date | date: 'MMM' }}</span>
-      }
       @if (view() === 'week') {
         <app-period-total class="week-total stacking" [total]="day" />
       } @else if (day.entries.length > 0) {
@@ -152,21 +130,45 @@
             }
           </li>
         }
+        @if (view() === 'month' && shown.length < monthDayEntries) {
+          <li class="ghost-slot">
+            <ng-container
+              [ngTemplateOutlet]="ghost"
+              [ngTemplateOutletContext]="{ $implicit: day }"
+            />
+          </li>
+        }
       </ul>
     }
-    @if (view() === 'month' && day.entries.length > lines()) {
-      <button
-        type="button"
-        class="more"
-        [attr.aria-expanded]="expandedDays().has(day.date)"
-        (click)="$event.stopPropagation(); toggleDay(day.date)"
-      >
-        {{
-          expandedDays().has(day.date)
-            ? 'Mostrar menos'
-            : '+ ' + (day.entries.length - shown.length) + ' gastos'
-        }}
-      </button>
+    @if (view() === 'month') {
+      <div class="day-footer">
+        @if (day.entries.length > shown.length) {
+          <span class="more"
+            >+ {{ day.entries.length - shown.length }}
+            {{ day.entries.length - shown.length === 1 ? 'gasto' : 'gastos' }}</span
+          >
+        }
+        @if (shown.length >= monthDayEntries) {
+          <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
+        }
+      </div>
+    } @else {
+      <div class="ghost-slot">
+        <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
+      </div>
     }
   </section>
+</ng-template>
+
+<ng-template #ghost let-day>
+  <button
+    type="button"
+    class="entry entry-ghost"
+    aria-haspopup="dialog"
+    [attr.aria-label]="addition.label(day.date) + ' em ' + (day.date | date: 'd MMMM')"
+    (click)="$event.stopPropagation(); addition.add(day.date)"
+  >
+    <svg lucidePlus aria-hidden="true"></svg>
+    <span class="entry-name">{{ addition.label(day.date) }}</span>
+  </button>
 </ng-template>

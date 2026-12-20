@@ -1,139 +1,14 @@
-.deck {
-  --strip-size: 11rem;
-  --card-size: calc(100cqi - 2 * var(--strip-size));
-}
-
-.card {
-  --near: calc(50cqi - 0.75rem - var(--card-size) * 0.46);
-
-  animation: week-deck 4s calc((var(--offset) + 2) * -1s) linear both paused;
-}
-
-.tab {
-  --distance: clamp(0, max(var(--offset), -1 * var(--offset)), 1);
-
-  inset-inline-start: calc(1rem + (100% - 2rem) * var(--side));
-  max-inline-size: calc(var(--strip-size) - 1.25rem + (1 - var(--distance)) * 20rem);
-  padding-inline: 1rem;
-}
-
-.distance {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sheet {
-  overflow: hidden;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  block-size: 100%;
-}
-
-.title {
-  margin: 0;
-  padding: 1rem 1rem 0.75rem;
-  font-size: calc(1.375rem * var(--font-scale));
-  font-style: italic;
-  font-weight: 400;
-}
-
-.dates {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.total {
-  margin-block-start: 0.125rem;
-}
-
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   flex: 1;
   grid-auto-rows: minmax(100%, auto);
   gap: 1px;
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-block-start: 1px solid var(--color-border);
-  scrollbar-width: none;
   container: week-days / size;
-  font-size: calc(1rem * var(--font-scale));
-}
-
-.days::-webkit-scrollbar {
-  display: none;
-}
-
-.moving .content {
-  pointer-events: none;
-}
-
-@keyframes week-deck {
-  0% {
-    --deck-shade: 68%;
-
-    z-index: 0;
-    opacity: 0;
-    visibility: hidden;
-    scale: 0.84;
-    translate: calc(-1 * var(--near));
-  }
-
-  25% {
-    --deck-shade: 42%;
-
-    z-index: 1;
-    opacity: 1;
-    visibility: visible;
-    scale: 0.92;
-    translate: calc(-1 * var(--near));
-  }
-
-  50% {
-    --deck-shade: 0%;
-
-    z-index: 2;
-    scale: 1;
-    translate: 0;
-  }
-
-  75% {
-    --deck-shade: 42%;
-
-    z-index: 1;
-    opacity: 1;
-    visibility: visible;
-    scale: 0.92;
-    translate: var(--near);
-  }
-
-  100% {
-    --deck-shade: 68%;
-
-    z-index: 0;
-    opacity: 0;
-    visibility: hidden;
-    scale: 0.84;
-    translate: var(--near);
-  }
 }
 
 @container deck (max-width: 64rem) {
-  .deck {
-    --strip-size: 2.5rem;
-  }
-
   .card {
     --day-end-space: 5rem;
-  }
-
-  .distance {
-    opacity: calc(1 - var(--distance));
   }
 }

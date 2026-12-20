@@ -7,9 +7,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { LucidePlus } from '@lucide/angular';
-import { AccountService } from '../../core/account';
-import { Connectivity } from '../../core/connectivity';
-import { CurrentDay } from '../../core/current-day';
 import { EditRequests } from '../../core/edit-requests';
 import { DayLabelPipe } from '../../expenses/day-label-pipe';
 import { Expense } from '../../expenses/expense';
@@ -20,6 +17,7 @@ import { PlanEntry } from '../../planning/plan';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { CalendarTotal } from '../calendar';
+import { dayAddition } from '../day-addition';
 import { PeriodTotal } from '../period-total/period-total';
 
 @Component({
@@ -37,10 +35,9 @@ import { PeriodTotal } from '../period-total/period-total';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DayExpenses {
-  private readonly today = inject(CurrentDay).date;
-  private readonly accounts = inject(AccountService);
-  private readonly connection = inject(Connectivity).expenses;
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
+
+  private readonly addition = dayAddition();
 
   protected readonly editRequests = inject(EditRequests);
   protected readonly selection = inject(ExpenseListSelection);
@@ -51,11 +48,8 @@ export class DayExpenses {
   readonly realized = input.required<readonly Expense[]>();
   readonly planned = input.required<readonly PlanEntry[]>();
 
-  private readonly future = computed(() => this.date() > this.today());
-  protected readonly addDisabled = computed(
-    () => !this.accounts.canEdit() || this.connection.offline(),
-  );
-  protected readonly addLabel = computed(() => (this.future() ? 'Planejar gasto' : 'Novo gasto'));
+  protected readonly addDisabled = this.addition.disabled;
+  protected readonly addLabel = computed(() => this.addition.label(this.date()));
   protected readonly dayRealized = computed(() =>
     this.realized().filter(({ date }) => date === this.date()),
   );
@@ -64,10 +58,6 @@ export class DayExpenses {
   );
 
   protected add(): void {
-    if (this.future()) {
-      this.editRequests.newRecurring(null, this.date());
-    } else {
-      this.editRequests.newExpense(this.date());
-    }
+    this.addition.add(this.date());
   }
 }

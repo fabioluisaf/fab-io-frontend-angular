@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideAppLocale } from '../../core/locale';
+import { EditRequests } from '../../core/edit-requests';
 import { ExpenseListSelection } from '../../expenses/expense-list-selection';
 import { ExpenseCalendar } from './expense-calendar';
 
@@ -37,15 +38,22 @@ describe('ExpenseCalendar', () => {
       element.querySelector<HTMLInputElement>(`input[value="${view}"]`)!.click();
       await fixture.whenStable();
     };
-    return { fixture, element, title, views, choose };
+    const openDay = async (date: string) => {
+      fixture.componentRef.setInput('entries', [
+        { key: date, date, name: 'Gasto', amount: 10, estimated: false, state: 'realized' },
+      ]);
+      await fixture.whenStable();
+      element.querySelector<HTMLElement>(`[data-date="${date}"] .entry`)!.click();
+      await fixture.whenStable();
+    };
+    return { fixture, element, title, views, choose, openDay };
   }
 
   it('should follow the chosen view in the title, around the last shown day', async () => {
-    const { fixture, element, title, choose } = await render();
+    const { title, choose, openDay } = await render();
     expect(title()).toBe('Dezembro de 2026');
 
-    element.querySelector<HTMLElement>('[data-date="2026-12-15"]')!.click();
-    await fixture.whenStable();
+    await openDay('2026-12-15');
     await choose('month');
 
     await choose('week');
@@ -59,10 +67,9 @@ describe('ExpenseCalendar', () => {
   });
 
   it('should open the day view from a day', async () => {
-    const { fixture, element, title } = await render();
+    const { element, title, openDay } = await render();
 
-    element.querySelector<HTMLElement>('[data-date="2026-12-20"]')!.click();
-    await fixture.whenStable();
+    await openDay('2026-12-20');
 
     expect(title()).toBe('Domingo, 20 de dezembro de 2026');
     expect(element.querySelectorAll('app-day-expenses')).toHaveLength(7);
@@ -79,9 +86,11 @@ describe('ExpenseCalendar', () => {
     await fixture.whenStable();
     const lists = () =>
       [...element.querySelectorAll('[data-date="2026-12-15"] .entries')].map((list) =>
-        [...list.querySelectorAll('.entry-name')].map(({ textContent }) => textContent),
+        [...list.querySelectorAll('.entry:not(.entry-ghost) .entry-name')].map(
+          ({ textContent }) => textContent,
+        ),
       );
-    expect(lists()).toEqual([['Cinema', 'Mercado']]);
+    expect(lists()).toEqual([['Mercado', 'Cinema']]);
 
     await choose('week');
 
@@ -90,11 +99,66 @@ describe('ExpenseCalendar', () => {
   });
 
   it('should load older months when the day view gets close to the first one', async () => {
-    const { fixture, element } = await render();
-
-    element.querySelector<HTMLElement>('[data-date="2026-11-05"]')!.click();
+    const { fixture, element, openDay } = await render();
+    element.querySelector<HTMLElement>('.card[data-month="2026-11"]')!.click();
     await fixture.whenStable();
+    fixture.componentInstance.firstMonth.set('2026-11');
+
+    await openDay('2026-11-05');
 
     expect(fixture.componentInstance.firstMonth()).toBe('2026-08');
+  });
+
+  it('should load older months when the month view gets close to the first one', async () => {
+    const { fixture, element } = await render();
+
+    element.querySelector<HTMLElement>('.card[data-month="2026-11"]')!.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.firstMonth()).toBe('2026-05');
+  });
+
+  it('should show up to three expenses a day in the month, telling how many are left', async () => {
+    const { fixture, element } = await render();
+    fixture.componentRef.setInput(
+      'entries',
+      [50, 40, 30, 20, 10].map((amount, index) => ({
+        key: String(index),
+        date: '2026-12-15',
+        name: `Gasto ${amount}`,
+        amount,
+        estimated: false,
+        state: 'realized',
+      })),
+    );
+    await fixture.whenStable();
+
+    const day = element.querySelector('.card.current [data-date="2026-12-15"]')!;
+    expect(day.querySelectorAll('.entry:not(.entry-ghost)')).toHaveLength(3);
+    expect(day.querySelector('.more')?.textContent.trim()).toBe('+ 2 gastos');
+  });
+
+  it('should add an expense only from the button of the day, in the month and in the week', async () => {
+    const { fixture, element, choose } = await render();
+    const requests = TestBed.inject(EditRequests);
+
+    element
+      .querySelector<HTMLButtonElement>('.card.current [data-date="2026-12-15"] .entry-ghost')!
+      .click();
+    await fixture.whenStable();
+
+    expect(requests.request()).toEqual({ kind: 'new-expense', date: '2026-12-15' });
+    expect(fixture.componentInstance.view()).toBe('month');
+    requests.consume();
+
+    element.querySelector<HTMLElement>('.card.current [data-date="2026-12-14"]')!.click();
+    await fixture.whenStable();
+    expect(requests.request()).toBeNull();
+    expect(fixture.componentInstance.view()).toBe('day');
+
+    await choose('week');
+    element.querySelector<HTMLButtonElement>('[data-date="2026-12-14"] .entry-ghost')!.click();
+    await fixture.whenStable();
+    expect(requests.request()).toEqual({ kind: 'new-expense', date: '2026-12-14' });
   });
 });

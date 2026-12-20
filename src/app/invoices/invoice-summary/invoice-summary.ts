@@ -7,6 +7,7 @@ import {
   input,
   LOCALE_ID,
 } from '@angular/core';
+import { nextBusinessDay } from '../../shared/business-day';
 import { parseIsoDate } from '../../shared/iso-date';
 import { Invoice } from '../invoice';
 import { InvoicePlan } from '../invoice-occurrences';
@@ -37,7 +38,7 @@ export class InvoiceSummary {
       `Fatura de ${formatDate(parseIsoDate(this.invoice().dueDate), "MMMM 'de' y", this.locale)}`,
   );
   protected readonly closingDay = computed(() => this.dayOf(this.invoice().closingDate));
-  protected readonly dueDay = computed(() => this.dayOf(this.invoice().dueDate));
+  protected readonly dueDay = computed(() => this.dayOf(nextBusinessDay(this.invoice().dueDate)));
 
   private dayOf(iso: string): CalendarDay {
     const date = parseIsoDate(iso);

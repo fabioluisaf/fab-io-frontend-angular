@@ -7,9 +7,8 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { addDays } from '../../shared/iso-date';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
-import { headTo, periodAt, PeriodTrack, stillAt } from './period-track';
+import { headTo, periodAt, PeriodStep, PeriodTrack, stillAt } from './period-track';
 
 const WHEEL_STEP_PX = 50;
 const WHEEL_INTERVAL_MS = 90;
@@ -30,7 +29,7 @@ export interface PeriodTurnerOptions {
   period: WritableSignal<string>;
   current: Signal<string>;
   lastDate: Signal<string>;
-  days: number;
+  step: PeriodStep;
   slotsAround: number;
   content: string;
   list: string;
@@ -42,7 +41,7 @@ export class PeriodTurner {
     computation: (period, previous) =>
       previous && periodAt(previous.value, previous.value.goal) === period
         ? previous.value
-        : stillAt(period, this.options.days),
+        : stillAt(period, this.options.step),
   });
   readonly position = computed(() => this.track().position);
   readonly moving = computed(() => this.track().goal !== 0);
@@ -137,7 +136,7 @@ export class PeriodTurner {
     const advance = (now: number) => {
       const progress = Math.min(1, Math.max(0, (now - start) / duration));
       if (progress === 1) {
-        this.track.set(stillAt(period, this.options.days));
+        this.track.set(stillAt(period, this.options.step));
         this.returns.set(false);
         return;
       }
@@ -166,7 +165,7 @@ export class PeriodTurner {
   }
 
   private step(steps: number): void {
-    this.open(addDays(this.options.period(), steps * this.options.days));
+    this.open(this.options.step.shift(this.options.period(), steps));
   }
 
   private scrollsList(event: WheelEvent): boolean {

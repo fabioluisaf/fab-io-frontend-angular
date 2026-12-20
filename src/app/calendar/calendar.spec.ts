@@ -9,6 +9,7 @@ import {
   calendarTotal,
   periodTitle,
   totalPeriod,
+  undatedEntries,
 } from './calendar';
 
 registerLocaleData(localePt);
@@ -70,6 +71,30 @@ describe('calendar', () => {
       estimated: true,
     });
     expect(calendarTotal(entries, '2026-11')).toEqual({ realized: 7, total: 7, estimated: false });
+  });
+
+  it('should keep the undated planned expenses in the month of their invoice, in the total too', () => {
+    const undated = undatedEntries(
+      planEntries(
+        [
+          buildExpense({ id: 'e', date: null, invoiceDueDate: '2026-12-18', realized: false }),
+          buildExpense({ id: 'h', date: null, invoiceDueDate: '2027-01-18', realized: false }),
+          buildExpense({ id: 'd', date: '2026-12-31', realized: false }),
+        ],
+        [],
+      ),
+    );
+
+    expect([...undated].map(([month, list]) => [month, list.map(({ key }) => key)])).toEqual([
+      ['2026-12', ['e']],
+      ['2027-01', ['h']],
+    ]);
+    expect(calendarTotal(entries, '2026-12', undated)).toEqual({
+      realized: 310,
+      total: 503.45,
+      estimated: true,
+    });
+    expect(calendarTotal(entries, '2026', undated).total).toBeCloseTo(510.45);
   });
 
   it('should carry the colors of the institution and of the payment method', () => {

@@ -57,20 +57,6 @@
   content: '';
 }
 
-.weekdays,
-.month-block {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-.weekdays {
-  padding-block-end: 0.5rem;
-  color: var(--color-text-muted);
-  font-size: calc(0.8125rem * var(--font-scale));
-  font-weight: 600;
-  text-align: center;
-}
-
 .scroller {
   position: relative;
   display: flex;
@@ -86,10 +72,6 @@
   font-size: calc(1rem * var(--font-scale));
 }
 
-.scroller.by-month {
-  gap: 3rem;
-}
-
 .scroller::-webkit-scrollbar {
   display: none;
 }
@@ -97,17 +79,6 @@
 .scroller:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
-}
-
-.month-block {
-  --week-size: max(8.5em, (100cqb - 8px) / 6);
-
-  flex: none;
-  grid-auto-rows: minmax(var(--week-size), auto);
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto calc(var(--weeks) * (var(--week-size) + 1px) - 1px);
-  gap: 1px;
-  padding-block: 1px;
 }
 
 .year-block {
@@ -148,10 +119,6 @@
   }
 }
 
-.outside .day > * {
-  opacity: 0.5;
-}
-
 .day-header {
   display: flex;
   align-items: center;
@@ -184,13 +151,6 @@
   border-radius: 9999px;
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
-}
-
-.day-month {
-  color: var(--color-primary);
-  font-size: 0.8125em;
-  font-weight: 700;
-  text-transform: uppercase;
 }
 
 .day-total {
@@ -251,154 +211,4 @@
   margin-block-start: 0.125em;
   font-size: 0.8125em;
   text-align: center;
-}
-
-.group-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  margin: 0;
-  padding-inline: 0.25em;
-  color: var(--color-text-muted);
-  font-size: 0.75em;
-  font-weight: 600;
-}
-
-.entries + .group-title {
-  margin-block-start: 1em;
-}
-
-.entries {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.125em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.entry {
-  --start-color: var(--institution-color, var(--color-border));
-  --end-color: var(--payment-color, var(--color-border));
-  --fill-strength: 32%;
-  --fill-base: var(--color-surface);
-
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  box-sizing: border-box;
-  block-size: 1.375em;
-  padding-inline: 0.4375em;
-  border: 1px solid transparent;
-  border-radius: 0.375em;
-  background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--start-color) var(--fill-strength), var(--fill-base)),
-      color-mix(in srgb, var(--end-color) var(--fill-strength), var(--fill-base))
-    )
-    border-box;
-}
-
-.entry.planned,
-.entry.today,
-.entry.late {
-  --fill-strength: 12%;
-  --fill-base: transparent;
-
-  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 45%, transparent);
-}
-
-.entry.today,
-.entry.late {
-  border-color: var(--color-warning);
-}
-
-.entry-name,
-.entry-amount {
-  font-size: 0.75em;
-}
-
-.entry-name {
-  flex: 1;
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.planned .entry-name,
-.planned .entry-amount {
-  color: var(--color-text-muted);
-}
-
-.entry-amount {
-  font-variant-numeric: tabular-nums;
-}
-
-.entry-detail {
-  display: none;
-  grid-column: 1 / -1;
-  overflow: hidden;
-  color: color-mix(in srgb, currentColor 72%, transparent);
-  font-size: 0.6875em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@container week-days (min-height: 32rem) {
-  .entry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: center;
-    gap: 0.125em 0.5em;
-    block-size: clamp(1.375em, (100cqb - 6.5em) / 10 - 0.125em, 5.5rem);
-    padding: 0.25em 0.5em;
-    border-radius: 0.5em;
-  }
-
-  .entry-name,
-  .entry-amount {
-    font-size: 0.8125em;
-  }
-
-  .entry-name {
-    font-weight: 600;
-  }
-
-  .entry-summary {
-    display: block;
-  }
-}
-
-@container week-days (min-height: 46rem) {
-  .entry-summary {
-    display: none;
-  }
-
-  .entry-category,
-  .entry-origin {
-    display: block;
-  }
-}
-
-.more {
-  align-self: start;
-  block-size: 1.75em;
-  padding: 0 0.5em;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--color-primary);
-  font: inherit;
-  font-size: 0.75em;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.more:hover {
-  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
-}
-
-.more:focus-visible {
-  outline: 2px solid var(--color-focus);
 }

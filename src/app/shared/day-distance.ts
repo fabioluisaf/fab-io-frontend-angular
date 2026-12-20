@@ -8,6 +8,7 @@ const UNITS = [
   { one: 'dia', many: 'dias' },
 ];
 const WHOLE_WEEKS = UNITS.slice(0, 3);
+const WHOLE_MONTHS = UNITS.slice(0, 2);
 
 export function dayDistance(date: string, today: string): string {
   const days = daysBetween(today, date);
@@ -37,6 +38,21 @@ export function weekDistance(start: string, currentStart: string): string {
   return days > 0
     ? `Em ${span(currentStart, start, WHOLE_WEEKS)}`
     : `Há ${span(start, currentStart, WHOLE_WEEKS)}`;
+}
+
+export function monthDistance(month: string, currentMonth: string): string {
+  const from = `${currentMonth}-01`;
+  const to = `${month}-01`;
+  if (to === from) {
+    return 'Este mês';
+  }
+  if (month === addMonths(currentMonth, 1)) {
+    return 'Próximo mês';
+  }
+  if (month === addMonths(currentMonth, -1)) {
+    return 'Mês passado';
+  }
+  return to > from ? `Em ${span(from, to, WHOLE_MONTHS)}` : `Há ${span(to, from, WHOLE_MONTHS)}`;
 }
 
 function span(from: string, to: string, units = UNITS): string {

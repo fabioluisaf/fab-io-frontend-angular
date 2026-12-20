@@ -16,34 +16,27 @@ import { weekDistance } from '../../shared/day-distance';
 import {
   CalendarDay,
   CalendarEntry,
-  CalendarTotal,
   calendarWeek,
   DAYS_IN_WEEK,
+  daysTotal,
   entriesByDate,
   periodTitle,
   weekStart,
 } from '../calendar';
+import { daySteps } from '../period-turner/period-track';
 import { periodTime, PeriodTurner } from '../period-turner/period-turner';
 import { PeriodTotal } from '../period-total/period-total';
 import { TodayReturn } from '../today-return/today-return';
-
-function weekTotal(days: readonly CalendarDay[]): CalendarTotal {
-  const entries = days.flatMap(({ entries }) => entries);
-  return {
-    realized: entries.reduce(
-      (sum, { amount, state }) => sum + (state === 'realized' ? amount : 0),
-      0,
-    ),
-    total: entries.reduce((sum, { amount }) => sum + amount, 0),
-    estimated: entries.some(({ estimated }) => estimated),
-  };
-}
 
 @Component({
   selector: 'app-week-deck',
   imports: [NgTemplateOutlet, PeriodTotal, TodayReturn],
   templateUrl: './week-deck.html',
-  styleUrls: ['../period-turner/period-card.css', './week-deck.css'],
+  styleUrls: [
+    '../period-turner/period-card.css',
+    '../period-turner/side-deck.css',
+    './week-deck.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeekDeck {
@@ -62,7 +55,7 @@ export class WeekDeck {
     period: this.start,
     current: this.currentStart,
     lastDate: this.lastDate,
-    days: DAYS_IN_WEEK,
+    step: daySteps(DAYS_IN_WEEK),
     slotsAround: 2,
     content: '.card.current',
     list: '.card.current .days',
@@ -76,7 +69,7 @@ export class WeekDeck {
         start,
         days,
         title: periodTitle('week', start, this.locale),
-        total: weekTotal(days),
+        total: daysTotal(days),
         time: periodTime(start, this.currentStart()),
         distance: weekDistance(start, this.currentStart()),
       };
