@@ -1,12 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  LOCALE_ID,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CurrentDay } from '../../core/current-day';
 import { DataChanges } from '../../core/data-changes';
@@ -15,7 +7,6 @@ import { ExpensesApi } from '../../expenses/expenses-api';
 import { SelectionTotal } from '../../expenses/selection-total/selection-total';
 import { OpenInvoice } from '../../invoices/open-invoice';
 import { InvoiceStrip } from '../../invoices/invoice-strip/invoice-strip';
-import { OpenInvoiceCard } from '../../invoices/open-invoice-card/open-invoice-card';
 import { planEntries } from '../../planning/plan';
 import { PlannedStore } from '../../planning/planned-store';
 import { joinPending } from '../../recurring/recurring';
@@ -25,14 +16,7 @@ import { addMonths } from '../../shared/iso-date';
 import { mediaMatches } from '../../shared/media-matches';
 import { onChange } from '../../shared/on-change';
 import { lastLoadedValue } from '../../shared/resource-value';
-import {
-  calendarEntries,
-  calendarTotal,
-  CalendarView,
-  periodTitle,
-  totalPeriod,
-  undatedEntries,
-} from '../calendar';
+import { calendarEntries, CalendarView, undatedEntries } from '../calendar';
 import { ExpenseCalendar } from '../expense-calendar/expense-calendar';
 
 const MONTHS_BEFORE = 3;
@@ -41,14 +25,13 @@ const SUMMARY_QUERY = '(min-width: 80rem)';
 
 @Component({
   selector: 'app-calendar-page',
-  imports: [CurrencyPipe, ExpenseCalendar, InvoiceStrip, OpenInvoiceCard, SelectionTotal],
+  imports: [ExpenseCalendar, InvoiceStrip, SelectionTotal],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [OpenInvoice, ExpenseListSelection],
 })
 export class CalendarPage {
-  private readonly locale = inject(LOCALE_ID);
   private readonly expensesApi = inject(ExpensesApi);
   private readonly recurringApi = inject(RecurringApi);
   private readonly dataChanges = inject(DataChanges);
@@ -83,13 +66,6 @@ export class CalendarPage {
   });
   private readonly shownPending = lastLoadedValue(this.pending);
 
-  protected readonly loaded = computed(
-    () =>
-      this.shownRealized() !== undefined &&
-      this.shownPending() !== undefined &&
-      this.recurringStore.loaded() &&
-      this.plannedStore.loaded(),
-  );
   protected readonly failed = computed(
     () =>
       this.realized.status() === 'error' ||
@@ -108,18 +84,6 @@ export class CalendarPage {
     calendarEntries(this.realizedExpenses(), this.planned(), this.today()),
   );
   protected readonly undated = computed(() => undatedEntries(this.planned()));
-  private readonly totalPeriod = computed(() => totalPeriod(this.view(), this.period()));
-  protected readonly total = computed(() =>
-    calendarTotal(this.entries(), this.totalPeriod(), this.undated()),
-  );
-  protected readonly totalTitle = computed(() =>
-    periodTitle(
-      this.view() === 'year' ? 'year' : 'month',
-      this.totalPeriod(),
-      this.locale,
-    ).toLowerCase(),
-  );
-
   constructor() {
     onChange(this.dataChanges.expenses, () => this.selection.clear());
   }

@@ -1,66 +1,59 @@
 <header class="header">
-  <h2 class="title" aria-live="polite" [class.visually-hidden]="inDeck()">{{ title() }}</h2>
+  <h2 class="title visually-hidden" aria-live="polite">{{ title() }}</h2>
   <ng-content />
-  <div class="controls">
-    @if (!inDeck()) {
-      <button type="button" class="chip" (click)="goToToday()">Hoje</button>
-    }
-    <app-segmented-selector
-      class="views"
-      label="Ver por"
-      [options]="viewOptions"
-      [value]="view()"
-      (valueChange)="changeView($event)"
-    />
-  </div>
+  <app-segmented-selector
+    class="views"
+    label="Ver por"
+    [options]="viewOptions"
+    [value]="view()"
+    (valueChange)="changeView($event)"
+  />
 </header>
-@if (view() === 'day') {
-  <app-day-deck
-    class="deck"
-    [entries]="entries()"
-    [realized]="realized()"
-    [planned]="planned()"
-    [lastDate]="lastDate()"
-    [date]="period()"
-    (dateChange)="turnTo($event)"
-  />
-} @else if (view() === 'week') {
-  <app-week-deck
-    class="deck"
-    [entries]="entries()"
-    [lastDate]="lastDate()"
-    [dayTemplate]="dayCell"
-    [start]="period()"
-    (startChange)="turnTo($event)"
-  />
-} @else if (view() === 'month') {
-  <app-month-deck
-    class="deck"
-    [entries]="entries()"
-    [lastMonth]="lastMonth()"
-    [dayTemplate]="dayCell"
-    [month]="period()"
-    [undated]="undated()"
-    (monthChange)="turnTo($event)"
-    (undatedOpened)="editUndated($event)"
-  />
-} @else {
-  <div
-    #scroller
-    class="scroller"
-    role="region"
-    tabindex="0"
-    aria-label="Calendário de gastos"
-    (scroll)="onScroll()"
-  >
-    @for (block of years(); track block.year) {
-      <div class="year-block" [attr.data-period]="block.year">
-        @for (month of block.months; track month.month) {
-          <app-year-month [month]="month" (opened)="show('month', month.month + '-01')" />
-        }
-      </div>
-    }
-  </div>
+@switch (view()) {
+  @case ('day') {
+    <app-day-deck
+      class="deck"
+      [entries]="entries()"
+      [realized]="realized()"
+      [planned]="planned()"
+      [lastDate]="lastDate()"
+      [date]="period()"
+      (dateChange)="turnTo($event)"
+    />
+  }
+  @case ('week') {
+    <app-week-deck
+      class="deck"
+      [entries]="entries()"
+      [lastDate]="lastDate()"
+      [dayTemplate]="dayCell"
+      [start]="period()"
+      (startChange)="turnTo($event)"
+    />
+  }
+  @case ('month') {
+    <app-month-deck
+      class="deck"
+      [entries]="entries()"
+      [lastMonth]="lastMonth()"
+      [dayTemplate]="dayCell"
+      [month]="period()"
+      [undated]="undated()"
+      (monthChange)="turnTo($event)"
+      (undatedOpened)="editUndated($event)"
+    />
+  }
+  @case ('year') {
+    <app-year-deck
+      class="deck"
+      [entries]="entries()"
+      [undated]="undated()"
+      [lastYear]="lastYear()"
+      [year]="period()"
+      (yearChange)="turnTo($event)"
+      (monthOpened)="show('month', $event + '-01')"
+    />
+  }
 }
 
 <ng-template #dayCell let-day let-column="column">

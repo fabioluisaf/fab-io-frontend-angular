@@ -4,7 +4,7 @@ import { formatMonthTitle } from '../expenses/timeline';
 import { Institution } from '../payment-methods/institution';
 import { PAYMENT_TYPE_LABELS, paymentColorOf, PaymentType } from '../payment-methods/payment-type';
 import { PlanEntry } from '../planning/plan';
-import { addDays, addMonths, dayInMonth, lastDayOfMonth, parseIsoDate } from '../shared/iso-date';
+import { addDays, dayInMonth, lastDayOfMonth, parseIsoDate } from '../shared/iso-date';
 
 export type CalendarView = 'year' | 'month' | 'week' | 'day';
 
@@ -39,11 +39,6 @@ export interface CalendarMonth {
   firstColumn: number;
   weeks: number;
   days: CalendarDay[];
-}
-
-export interface CalendarYear {
-  year: string;
-  months: CalendarMonth[];
 }
 
 export interface CalendarTotal {
@@ -99,19 +94,6 @@ export function undatedEntries(planned: readonly PlanEntry[]): UndatedEntries {
   return byMonth;
 }
 
-export function calendarMonths(
-  from: string,
-  to: string,
-  entries: readonly CalendarEntry[],
-): CalendarMonth[] {
-  const byDate = entriesByDate(entries);
-  const months: CalendarMonth[] = [];
-  for (let month = from; month <= to; month = addMonths(month, 1)) {
-    months.push(calendarMonth(month, byDate));
-  }
-  return months;
-}
-
 export function calendarMonth(
   month: string,
   byDate: ReadonlyMap<string, CalendarEntry[]>,
@@ -137,18 +119,6 @@ export function calendarWeek(
     const date = addDays(start, index);
     return calendarDay(date, byDate.get(date) ?? []);
   });
-}
-
-export function calendarYears(months: readonly CalendarMonth[]): CalendarYear[] {
-  const years: CalendarYear[] = [];
-  for (const month of months) {
-    const year = month.month.slice(0, 4);
-    if (years.at(-1)?.year !== year) {
-      years.push({ year, months: [] });
-    }
-    years.at(-1)!.months.push(month);
-  }
-  return years;
 }
 
 export function weekStart(date: string): string {
@@ -192,13 +162,6 @@ export function periodTitle(view: CalendarView, period: string, locale: string):
       return title.charAt(0).toUpperCase() + title.slice(1);
     }
   }
-}
-
-export function totalPeriod(view: CalendarView, period: string): string {
-  if (view === 'week') {
-    return addDays(period, MIDDLE_OF_WEEK).slice(0, 7);
-  }
-  return view === 'year' ? period : period.slice(0, 7);
 }
 
 export function daysTotal(

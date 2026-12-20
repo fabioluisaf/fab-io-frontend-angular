@@ -55,6 +55,20 @@ export function monthDistance(month: string, currentMonth: string): string {
   return to > from ? `Em ${span(from, to, WHOLE_MONTHS)}` : `Há ${span(to, from, WHOLE_MONTHS)}`;
 }
 
+export function yearDistance(year: string, currentYear: string): string {
+  const years = Number(year) - Number(currentYear);
+  if (years === 0) {
+    return 'Este ano';
+  }
+  if (years === 1) {
+    return 'Próximo ano';
+  }
+  if (years === -1) {
+    return 'Ano passado';
+  }
+  return years > 0 ? `Em ${years} anos` : `Há ${-years} anos`;
+}
+
 function span(from: string, to: string, units = UNITS): string {
   const months = wholeMonths(from, to);
   const days = daysBetween(monthsAfter(from, months), to);

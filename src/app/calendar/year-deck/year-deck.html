@@ -1,0 +1,44 @@
+<div
+  #deck
+  class="deck"
+  role="region"
+  tabindex="0"
+  aria-label="Gastos por ano"
+  [class.returning]="turner.returning()"
+  [class.moving]="turner.moving()"
+  (mousedown)="turner.keepTextUnselected($event)"
+  (wheel)="turner.onWheel($event)"
+  (keydown.arrowLeft)="turner.onArrow($event, -1)"
+  (keydown.arrowRight)="turner.onArrow($event, 1)"
+>
+  @for (block of years(); track block.year) {
+    <div
+      class="card"
+      [class]="block.time"
+      [class.current]="block.year === year()"
+      [style.--offset]="block.slot - turner.position()"
+      [attr.data-year]="block.year"
+      (click)="turner.open(block.year)"
+    >
+      <span class="tab" [attr.aria-hidden]="block.year === year() ? null : true">
+        <span class="distance">{{ block.distance }}</span>
+      </span>
+      <div class="sheet">
+        <div class="content" [inert]="block.year !== year()">
+          <h2 class="title">
+            <span class="dates">{{ block.year }}</span>
+            <app-period-total class="total" [total]="block.total" />
+          </h2>
+          <div class="days months">
+            @for (month of block.months; track month.month) {
+              <app-year-month [month]="month" (opened)="monthOpened.emit(month.month)" />
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+@if (turner.todaySide(); as side) {
+  <app-today-return [side]="side" (returned)="returnToToday()" (wheel)="turner.onWheel($event)" />
+}

@@ -5,10 +5,10 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import {
   calendarEntries,
-  calendarMonths,
+  calendarMonth,
   calendarTotal,
   periodTitle,
-  totalPeriod,
+  entriesByDate,
   undatedEntries,
 } from './calendar';
 
@@ -105,9 +105,10 @@ describe('calendar', () => {
   });
 
   it('should keep the days of each month apart, aligned to the weekdays', () => {
-    const [november, december, ...others] = calendarMonths('2026-11', '2026-12', entries);
+    const [november, december] = ['2026-11', '2026-12'].map((month) =>
+      calendarMonth(month, entriesByDate(entries)),
+    );
 
-    expect(others).toEqual([]);
     expect(november).toMatchObject({ month: '2026-11', firstColumn: 1 });
     expect(november.days).toHaveLength(30);
     expect(december).toMatchObject({ month: '2026-12', firstColumn: 3, weeks: 5 });
@@ -122,11 +123,5 @@ describe('calendar', () => {
     expect(periodTitle('week', '2026-12-27', 'pt-BR')).toBe('5ª semana de dezembro de 2026');
     expect(periodTitle('week', '2027-01-03', 'pt-BR')).toBe('1ª semana de janeiro de 2027');
     expect(periodTitle('week', '2026-09-27', 'pt-BR')).toBe('5ª semana de setembro de 2026');
-  });
-
-  it('should total the year in the year view and the month in the others', () => {
-    expect(totalPeriod('year', '2026')).toBe('2026');
-    expect(totalPeriod('week', '2026-11-29')).toBe('2026-12');
-    expect(totalPeriod('day', '2026-12-19')).toBe('2026-12');
   });
 });

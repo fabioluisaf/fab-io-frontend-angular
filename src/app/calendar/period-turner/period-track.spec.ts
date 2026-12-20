@@ -1,4 +1,4 @@
-import { daySteps, headTo, MONTH_STEP, periodAt, stillAt } from './period-track';
+import { daySteps, headTo, MONTH_STEP, periodAt, stillAt, YEAR_STEP } from './period-track';
 
 describe('period track', () => {
   it('should pass through every day of a short way', () => {
@@ -59,5 +59,13 @@ describe('period track', () => {
     expect(periodAt(track, -6)).toBe('2026-06');
     expect(periodAt(track, -7)).toBe('2025-05');
     expect(periodAt(track, track.goal)).toBe('2024-12');
+  });
+
+  it('should move a whole year per slot', () => {
+    const track = headTo(stillAt('2026', YEAR_STEP), '2023');
+
+    expect(track.goal).toBe(-3);
+    expect(periodAt(track, -1)).toBe('2025');
+    expect(periodAt(track, track.goal)).toBe('2023');
   });
 });

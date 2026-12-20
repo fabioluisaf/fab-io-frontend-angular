@@ -27,6 +27,11 @@ export const MONTH_STEP: PeriodStep = {
   slotsBetween: (from, to) => monthIndex(to) - monthIndex(from),
 };
 
+export const YEAR_STEP: PeriodStep = {
+  shift: (year, slots) => String(Number(year) + slots),
+  slotsBetween: (from, to) => Number(to) - Number(from),
+};
+
 export function stillAt(period: string, step: PeriodStep): PeriodTrack {
   return { step, anchor: period, position: 0, goal: 0, skippedSlots: 0 };
 }

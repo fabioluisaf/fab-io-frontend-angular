@@ -5,14 +5,6 @@
   min-inline-size: 0;
   min-block-size: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  background-color: var(--color-surface);
-}
-
-:host(.in-deck) {
-  border-color: transparent;
-  background-color: transparent;
 }
 
 .deck {
@@ -23,17 +15,8 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 0.5rem 1rem;
   padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-inline-start: auto;
 }
 
 .views {
@@ -41,65 +24,7 @@
   --selector-option-height: 2rem;
 
   flex: none;
-}
-
-.title {
-  margin: 0;
-  font-size: calc(1.5rem * var(--font-scale));
-}
-
-.title::after {
-  display: block;
-  block-size: 0.1875rem;
-  margin-block-start: 0.25rem;
-  border-radius: 999px;
-  background-color: var(--color-primary);
-  content: '';
-}
-
-.scroller {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-block-size: 0;
-  overflow-y: auto;
-  overflow-anchor: none;
-  overscroll-behavior: contain;
-  border-block-start: 1px solid var(--color-border);
-  scrollbar-width: none;
-  container-type: size;
-  font-size: calc(1rem * var(--font-scale));
-}
-
-.scroller::-webkit-scrollbar {
-  display: none;
-}
-
-.scroller:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
-.year-block {
-  box-sizing: border-box;
-  flex: none;
-  min-block-size: 100cqb;
-}
-
-.year-block {
-  display: grid;
-  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  block-size: max(100cqb, 40rem);
-  padding: 1rem;
-}
-
-@container (max-width: 48rem) {
-  .year-block {
-    grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
-    block-size: max(100cqb, 48rem);
-  }
+  margin-inline-start: auto;
 }
 
 .day {
