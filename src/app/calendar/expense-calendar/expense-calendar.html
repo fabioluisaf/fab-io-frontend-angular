@@ -1,7 +1,14 @@
-<header class="header">
-  <h2 class="title" aria-live="polite">{{ title() }}</h2>
+<header class="header" [class.with-total]="dayTotal()">
+  <h2 class="title" aria-live="polite">
+    {{ title() }}
+    @if (dayTotal(); as day) {
+      <span class="title-total">· {{ day.estimated ? '~' : '' }}{{ day.total | currency }}</span>
+    }
+  </h2>
   <div class="controls">
-    <button type="button" class="chip" (click)="goToToday()">Hoje</button>
+    @if (view() !== 'day') {
+      <button type="button" class="chip" (click)="goToToday()">Hoje</button>
+    }
     <app-segmented-selector
       class="views"
       label="Ver por"
@@ -91,6 +98,23 @@
     }
   }
 </div>
+@if (todaySide(); as side) {
+  <button
+    type="button"
+    class="today-return"
+    aria-label="Voltar para hoje"
+    [class]="side"
+    (click)="returnToToday()"
+    (wheel)="onWheel($event)"
+  >
+    @if (side === 'before') {
+      <svg lucideArrowLeft aria-hidden="true"></svg>
+    } @else {
+      <svg lucideArrowRight aria-hidden="true"></svg>
+    }
+    Hoje
+  </button>
+}
 
 <ng-template #dayCell let-day let-column="column">
   @let shown = shownEntries(day.date, day.entries);

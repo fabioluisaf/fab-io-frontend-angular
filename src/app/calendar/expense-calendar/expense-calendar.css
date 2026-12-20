@@ -1,6 +1,8 @@
 :host {
+  position: relative;
   display: flex;
   flex-direction: column;
+  container: calendar / inline-size;
   min-inline-size: 0;
   min-block-size: 0;
   overflow: hidden;
@@ -43,6 +45,22 @@
   border-radius: 999px;
   background-color: var(--color-primary);
   content: '';
+}
+
+.title-total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@container calendar (max-width: 72rem) {
+  .with-total {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .with-total .controls {
+    align-self: flex-end;
+  }
 }
 
 .weekdays,
@@ -163,6 +181,55 @@
 @media (prefers-reduced-motion: reduce) {
   .day-block {
     transition: none;
+  }
+}
+
+.today-return {
+  position: absolute;
+  inset-block-start: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0.625rem;
+  border: 0;
+  border-radius: 1rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: calc(0.875rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+  translate: 0 -50%;
+}
+
+.today-return.before {
+  inset-inline-start: 0.75rem;
+}
+
+.today-return.after {
+  inset-inline-end: 0.75rem;
+}
+
+.today-return svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.today-return:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .today-return:hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+@container calendar (max-width: 56rem) {
+  .today-return {
+    inset-block: auto 0.75rem;
+    translate: none;
   }
 }
 

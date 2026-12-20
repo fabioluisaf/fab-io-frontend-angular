@@ -14,6 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 import { Expense } from '../../expenses/expense';
 import { PlanEntry } from '../../planning/plan';
 import { addDays, addMonths, todayIsoDate } from '../../shared/iso-date';
@@ -26,6 +27,7 @@ import { withMember } from '../../shared/with-member';
 import {
   CalendarEntry,
   calendarMonths,
+  calendarTotal,
   CalendarView,
   calendarWeeks,
   calendarYears,
@@ -66,7 +68,16 @@ interface EntryGroup {
 
 @Component({
   selector: 'app-expense-calendar',
-  imports: [CurrencyPipe, DatePipe, DayExpenses, NgTemplateOutlet, SegmentedSelector, YearMonth],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DayExpenses,
+    LucideArrowLeft,
+    LucideArrowRight,
+    NgTemplateOutlet,
+    SegmentedSelector,
+    YearMonth,
+  ],
   templateUrl: './expense-calendar.html',
   styleUrl: './expense-calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,6 +99,15 @@ export class ExpenseCalendar {
   protected readonly weekdays = WEEKDAYS;
   protected readonly viewOptions = VIEW_OPTIONS;
   protected readonly title = computed(() => periodTitle(this.view(), this.period(), this.locale));
+  protected readonly dayTotal = computed(() =>
+    this.view() === 'day' ? calendarTotal(this.entries(), this.period()) : null,
+  );
+  protected readonly todaySide = computed(() => {
+    if (this.view() !== 'day' || this.period() === this.today) {
+      return null;
+    }
+    return this.period() > this.today ? 'before' : 'after';
+  });
   protected readonly months = computed(() =>
     calendarMonths(this.firstMonth(), this.lastMonth(), this.entries()),
   );
@@ -176,6 +196,11 @@ export class ExpenseCalendar {
 
   protected goToToday(): void {
     this.glideTo(periodOf(this.view(), this.today));
+  }
+
+  protected returnToToday(): void {
+    this.scroller().nativeElement.focus({ preventScroll: true });
+    this.goToToday();
   }
 
   protected glideTo(period: string): void {
