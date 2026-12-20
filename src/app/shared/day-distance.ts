@@ -7,6 +7,7 @@ const UNITS = [
   { one: 'semana', many: 'semanas' },
   { one: 'dia', many: 'dias' },
 ];
+const WHOLE_WEEKS = UNITS.slice(0, 3);
 
 export function dayDistance(date: string, today: string): string {
   const days = daysBetween(today, date);
@@ -22,11 +23,28 @@ export function dayDistance(date: string, today: string): string {
   return days > 0 ? `Em ${span(today, date)}` : `Há ${span(date, today)}`;
 }
 
-function span(from: string, to: string): string {
+export function weekDistance(start: string, currentStart: string): string {
+  const days = daysBetween(currentStart, start);
+  if (days === 0) {
+    return 'Esta semana';
+  }
+  if (days === 7) {
+    return 'Próxima semana';
+  }
+  if (days === -7) {
+    return 'Semana passada';
+  }
+  return days > 0
+    ? `Em ${span(currentStart, start, WHOLE_WEEKS)}`
+    : `Há ${span(start, currentStart, WHOLE_WEEKS)}`;
+}
+
+function span(from: string, to: string, units = UNITS): string {
   const months = wholeMonths(from, to);
   const days = daysBetween(monthsAfter(from, months), to);
   return [Math.floor(months / 12), months % 12, Math.floor(days / 7), days % 7]
-    .map((count, index) => ({ count, unit: UNITS[index] }))
+    .slice(0, units.length)
+    .map((count, index) => ({ count, unit: units[index] }))
     .filter(({ count }) => count > 0)
     .slice(0, UNITS_SHOWN)
     .map(({ count, unit }) => `${count} ${count === 1 ? unit.one : unit.many}`)

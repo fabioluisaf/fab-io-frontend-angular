@@ -1,28 +1,30 @@
 <div
   #deck
   class="deck"
+  [class.returning]="turner.returning()"
   role="region"
   tabindex="0"
   aria-label="Gastos por dia"
-  (mousedown)="keepTextUnselected($event)"
-  (wheel)="onWheel($event)"
-  (keydown.arrowLeft)="onArrow($event, -1)"
-  (keydown.arrowRight)="onArrow($event, 1)"
+  (mousedown)="turner.keepTextUnselected($event)"
+  (wheel)="turner.onWheel($event)"
+  (keydown.arrowLeft)="turner.onArrow($event, -1)"
+  (keydown.arrowRight)="turner.onArrow($event, 1)"
 >
   @for (card of cards(); track card.date) {
     <div
       class="card"
       [class]="card.time"
       [class.current]="card.date === date()"
-      [style.--offset]="card.slot - position()"
+      [style.--offset]="card.slot - turner.position()"
       [attr.data-date]="card.date"
-      (click)="open(card.date)"
+      (click)="turner.open(card.date)"
     >
       <span class="tab" [attr.aria-hidden]="card.date === date() ? null : true">{{
         card.distance
       }}</span>
       <div class="sheet">
         <app-day-expenses
+          class="content"
           [inert]="card.date !== date()"
           [date]="card.date"
           [total]="card.total"
@@ -33,21 +35,6 @@
     </div>
   }
 </div>
-@if (todaySide(); as side) {
-  <button
-    type="button"
-    class="today-return"
-    aria-label="Voltar para hoje"
-    [class]="side"
-    (click)="returnToToday()"
-    (wheel)="onWheel($event)"
-  >
-    @if (side === 'before') {
-      <svg lucideArrowLeft aria-hidden="true"></svg>
-    }
-    Hoje
-    @if (side === 'after') {
-      <svg lucideArrowRight aria-hidden="true"></svg>
-    }
-  </button>
+@if (turner.todaySide(); as side) {
+  <app-today-return [side]="side" (returned)="returnToToday()" (wheel)="turner.onWheel($event)" />
 }

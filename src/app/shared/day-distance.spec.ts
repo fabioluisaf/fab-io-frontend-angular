@@ -1,4 +1,4 @@
-import { dayDistance } from './day-distance';
+import { dayDistance, weekDistance } from './day-distance';
 
 describe('dayDistance', () => {
   it.each([
@@ -24,5 +24,20 @@ describe('dayDistance', () => {
   it('should count a month up to the last day of a shorter month', () => {
     expect(dayDistance('2027-02-28', '2027-01-31')).toBe('Em 1 mês');
     expect(dayDistance('2027-03-01', '2027-01-31')).toBe('Em 1 mês e 1 dia');
+  });
+});
+
+describe('weekDistance', () => {
+  it.each([
+    ['2026-12-20', 'Esta semana'],
+    ['2026-12-27', 'Próxima semana'],
+    ['2026-12-13', 'Semana passada'],
+    ['2027-01-10', 'Em 3 semanas'],
+    ['2026-11-29', 'Há 3 semanas'],
+    ['2027-01-24', 'Em 1 mês'],
+    ['2027-01-31', 'Em 1 mês e 1 semana'],
+    ['2025-12-21', 'Há 11 meses e 4 semanas'],
+  ])('should describe the week of %s as "%s"', (start, expected) => {
+    expect(weekDistance(start, '2026-12-20')).toBe(expected);
   });
 });

@@ -1,7 +1,7 @@
 <header class="header">
-  <h2 class="title" aria-live="polite" [class.visually-hidden]="view() === 'day'">{{ title() }}</h2>
+  <h2 class="title" aria-live="polite" [class.visually-hidden]="inDeck()">{{ title() }}</h2>
   <div class="controls">
-    @if (view() !== 'day') {
+    @if (!inDeck()) {
       <button type="button" class="chip" (click)="goToToday()">Hoje</button>
     }
     <app-segmented-selector
@@ -13,7 +13,7 @@
     />
   </div>
 </header>
-@if (view() === 'month' || view() === 'week') {
+@if (view() === 'month') {
   <div class="weekdays" aria-hidden="true">
     @for (weekday of weekdays; track weekday) {
       <span>{{ weekday }}</span>
@@ -28,7 +28,16 @@
     [planned]="planned()"
     [lastDate]="lastDate()"
     [date]="period()"
-    (dateChange)="openDay($event)"
+    (dateChange)="turnTo($event)"
+  />
+} @else if (view() === 'week') {
+  <app-week-deck
+    class="deck"
+    [entries]="entries()"
+    [lastDate]="lastDate()"
+    [dayTemplate]="dayCell"
+    [start]="period()"
+    (startChange)="turnTo($event)"
   />
 } @else {
   <div
@@ -70,18 +79,6 @@
           </div>
         }
       }
-      @case ('week') {
-        @for (block of weeks(); track block.start) {
-          <div class="week-block" [attr.data-period]="block.start">
-            @for (day of block.days; track day.date) {
-              <ng-container
-                [ngTemplateOutlet]="dayCell"
-                [ngTemplateOutletContext]="{ $implicit: day, column: null }"
-              />
-            }
-          </div>
-        }
-      }
     }
   </div>
 }
@@ -97,7 +94,15 @@
     [attr.aria-current]="day.date === today() ? 'date' : null"
     (click)="show('day', day.date)"
   >
-    <div class="day-header">
+    <div class="day-header" [class.week-header]="view() === 'week'">
+      @if (view() === 'week') {
+        <span class="day-weekday" aria-hidden="true">
+          {{ day.weekday }}
+          @if (day.startsMonth) {
+            · {{ day.date | date: 'MMM' }}
+          }
+        </span>
+      }
       <button
         type="button"
         class="day-number"
@@ -105,16 +110,18 @@
       >
         {{ day.date | date: 'd' }}
       </button>
-      @if (day.startsMonth) {
+      @if (day.startsMonth && view() !== 'week') {
         <span class="day-month">{{ day.date | date: 'MMM' }}</span>
       }
-      @if (day.entries.length > 0) {
+      @if (view() === 'week') {
+        <app-period-total class="week-total stacking" [total]="day" />
+      } @else if (day.entries.length > 0) {
         <span class="day-total"> {{ day.estimated ? '~' : '' }}{{ day.total | currency }} </span>
       }
     </div>
     @for (group of entryGroups(shown); track group.title) {
       @if (group.title) {
-        <h3 class="group-title">{{ group.title }}</h3>
+        <h3 class="group-title wavy-title">{{ group.title }}</h3>
       }
       <ul class="entries" role="list">
         @for (entry of group.entries; track entry.key) {
@@ -128,12 +135,21 @@
             <span class="entry-name">{{ entry.name }}</span>
             @if (entry.state !== 'realized') {
               <span class="visually-hidden">
-                {{ entry.state === 'late' ? 'atrasado' : 'planejado' }}
+                {{ stateLabels[entry.state] }}
               </span>
             }
             <span class="entry-amount">
               {{ entry.estimated ? '~' : '' }}{{ entry.amount | currency: 'BRL' : '' }}
             </span>
+            @if (view() === 'week') {
+              <span class="entry-detail entry-summary">
+                {{ entry.category }} · {{ entry.institutionName }} · {{ entry.paymentLabel }}
+              </span>
+              <span class="entry-detail entry-category">{{ entry.category }}</span>
+              <span class="entry-detail entry-origin">
+                {{ entry.institutionName }} · {{ entry.paymentLabel }}
+              </span>
+            }
           </li>
         }
       </ul>

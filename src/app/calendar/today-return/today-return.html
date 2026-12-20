@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="today-return"
+  aria-label="Voltar para hoje"
+  [class]="side()"
+  (click)="returned.emit()"
+>
+  @if (side() === 'before') {
+    <svg lucideArrowLeft aria-hidden="true"></svg>
+  }
+  Hoje
+  @if (side() === 'after') {
+    <svg lucideArrowRight aria-hidden="true"></svg>
+  }
+</button>

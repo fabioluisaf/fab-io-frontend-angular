@@ -49,7 +49,7 @@ describe('ExpenseCalendar', () => {
     await choose('month');
 
     await choose('week');
-    expect(title()).toBe('13 a 19 de dezembro de 2026');
+    expect(title()).toBe('3ª semana de dezembro de 2026');
 
     await choose('day');
     expect(title()).toBe('Terça-feira, 15 de dezembro de 2026');

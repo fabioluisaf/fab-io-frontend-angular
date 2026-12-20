@@ -1,0 +1,47 @@
+<div
+  #deck
+  class="deck"
+  role="region"
+  tabindex="0"
+  aria-label="Gastos por semana"
+  [class.returning]="turner.returning()"
+  [class.moving]="turner.moving()"
+  (mousedown)="turner.keepTextUnselected($event)"
+  (wheel)="turner.onWheel($event)"
+  (keydown.arrowLeft)="turner.onArrow($event, -1)"
+  (keydown.arrowRight)="turner.onArrow($event, 1)"
+>
+  @for (week of weeks(); track week.start) {
+    <div
+      class="card"
+      [class]="week.time"
+      [class.current]="week.start === start()"
+      [style.--offset]="week.slot - turner.position()"
+      [attr.data-start]="week.start"
+      (click)="turner.open(week.start)"
+    >
+      <span class="tab" [attr.aria-hidden]="week.start === start() ? null : true">
+        <span class="distance">{{ week.distance }}</span>
+      </span>
+      <div class="sheet">
+        <div class="content" [inert]="week.start !== start()">
+          <h2 class="title">
+            <span class="dates">{{ week.title }}</span>
+            <app-period-total class="total" [total]="week.total" />
+          </h2>
+          <div class="days">
+            @for (day of week.days; track day.date) {
+              <ng-container
+                [ngTemplateOutlet]="dayTemplate()"
+                [ngTemplateOutletContext]="{ $implicit: day }"
+              />
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+@if (turner.todaySide(); as side) {
+  <app-today-return [side]="side" (returned)="returnToToday()" (wheel)="turner.onWheel($event)" />
+}

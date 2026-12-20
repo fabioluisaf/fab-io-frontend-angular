@@ -46,6 +46,23 @@ describe('calendar', () => {
     ]);
   });
 
+  it('should mark what is planned for today apart from what is late', () => {
+    const planned = planEntries(
+      [
+        buildExpense({ id: 'f', date: today, realized: false }),
+        buildExpense({ id: 'g', date: '2026-12-18', realized: false }),
+      ],
+      [],
+    );
+
+    const states = calendarEntries([], planned, today).map(({ key, state }) => [key, state]);
+
+    expect(states).toEqual([
+      ['g', 'late'],
+      ['f', 'today'],
+    ]);
+  });
+
   it('should sum the month by the expense date, whatever the invoice is', () => {
     expect(calendarTotal(entries, '2026-12')).toEqual({
       realized: 310,
@@ -74,14 +91,12 @@ describe('calendar', () => {
     expect(december.days[0].entries.map(({ key }) => key)).toEqual(['b', 'a']);
   });
 
-  it('should name the weeks that cross months and years', () => {
-    expect(periodTitle('week', '2026-12-13', 'pt-BR')).toBe('13 a 19 de dezembro de 2026');
-    expect(periodTitle('week', '2026-11-29', 'pt-BR')).toBe(
-      '29 de novembro a 5 de dezembro de 2026',
-    );
-    expect(periodTitle('week', '2026-12-27', 'pt-BR')).toBe(
-      '27 de dezembro de 2026 a 2 de janeiro de 2027',
-    );
+  it('should number the weeks by the month of their middle day', () => {
+    expect(periodTitle('week', '2026-11-29', 'pt-BR')).toBe('1ª semana de dezembro de 2026');
+    expect(periodTitle('week', '2026-12-20', 'pt-BR')).toBe('4ª semana de dezembro de 2026');
+    expect(periodTitle('week', '2026-12-27', 'pt-BR')).toBe('5ª semana de dezembro de 2026');
+    expect(periodTitle('week', '2027-01-03', 'pt-BR')).toBe('1ª semana de janeiro de 2027');
+    expect(periodTitle('week', '2026-09-27', 'pt-BR')).toBe('5ª semana de setembro de 2026');
   });
 
   it('should total the year in the year view and the month in the others', () => {

@@ -1,0 +1,107 @@
+:host {
+  position: relative;
+  display: block;
+  container: deck / size;
+}
+
+.deck {
+  --tab-size: calc(2rem * var(--font-scale));
+
+  position: relative;
+  block-size: 100%;
+  overflow: hidden;
+  outline: none;
+}
+
+.card {
+  position: absolute;
+  inset-block: calc(0.5rem + var(--tab-size)) 1rem;
+  inset-inline-start: calc((100cqi - var(--card-size)) / 2);
+  inline-size: var(--card-size);
+}
+
+.card:not(.current) {
+  cursor: pointer;
+}
+
+.tab {
+  --side: clamp(0, (var(--offset) + 1) / 2, 1);
+
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(1.5rem + (100% - 3rem) * var(--side));
+  translate: calc(-100% * var(--side));
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--tab-size);
+  padding-inline: 1.125rem;
+  border-radius: 0.875rem 0.875rem 0 0;
+  background-color: color-mix(in srgb, var(--tone), var(--color-background) var(--deck-shade));
+  color: var(--color-text-inverse);
+  font-size: calc(1rem * var(--font-scale));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sheet {
+  --edge-size: 1px;
+
+  box-sizing: border-box;
+  block-size: 100%;
+  border: var(--edge-size) solid
+    color-mix(in srgb, var(--edge), var(--color-background) var(--deck-shade));
+  border-radius: 1.25rem;
+  background-color: color-mix(in srgb, var(--fill), var(--color-background) var(--deck-shade));
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.3);
+}
+
+.content {
+  opacity: calc(100% - var(--deck-shade));
+}
+
+.past .content {
+  filter: saturate(0.45);
+}
+
+.returning .card {
+  pointer-events: none;
+}
+
+.past {
+  --tone: var(--color-text-muted);
+  --edge: var(--color-border);
+  --fill: var(--color-past);
+}
+
+.today {
+  --tone: var(--color-primary);
+  --edge: var(--color-primary);
+  --fill: var(--color-surface);
+}
+
+.future {
+  --tone: color-mix(in srgb, var(--color-info), var(--color-text) 15%);
+  --edge: var(--color-info);
+  --fill: var(--color-future);
+}
+
+.today .sheet,
+.future .sheet {
+  --edge-size: 2px;
+}
+
+.future .sheet {
+  border-style: dashed;
+}
+
+.deck:focus-visible .current .sheet {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .card:not(.current):hover {
+    filter: brightness(1.25);
+  }
+}

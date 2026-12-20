@@ -529,6 +529,17 @@ html {
   background-color: var(--color-border);
 }
 
+.wavy-title::after {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4Q4 -1 8 4T16 4' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+
+  flex: 1;
+  block-size: 8px;
+  background-color: var(--color-text-muted);
+  content: '';
+  mask: var(--wave) left center / 16px 8px repeat-x;
+  opacity: 0.6;
+}
+
 .search-icon {
   flex-shrink: 0;
   inline-size: 1.125rem;

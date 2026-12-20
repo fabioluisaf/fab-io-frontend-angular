@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,16 +20,17 @@ import { PlanEntry } from '../../planning/plan';
 import { PendingOccurrenceCard } from '../../recurring/pending-occurrence-card/pending-occurrence-card';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { CalendarTotal } from '../calendar';
+import { PeriodTotal } from '../period-total/period-total';
 
 @Component({
   selector: 'app-day-expenses',
   imports: [
     ConfirmDialog,
-    CurrencyPipe,
     DayLabelPipe,
     ExpenseCard,
     LucidePlus,
     PendingOccurrenceCard,
+    PeriodTotal,
   ],
   templateUrl: './day-expenses.html',
   styleUrl: './day-expenses.css',

@@ -106,8 +106,10 @@ describe('DayDeck', () => {
 
     const outlined = [...element.querySelectorAll<HTMLElement>('.card.today')];
     expect(outlined.map(({ dataset }) => dataset['date'])).toEqual([today]);
-    expect(outlined[0].querySelector('.day-total')?.textContent).toMatch(/~R\$\s1\.210,50/);
-    expect(current().querySelector('.day-total')?.textContent).toMatch(/· R\$\s0,00/);
+    expect(outlined[0].querySelector('.day-total')?.textContent).toMatch(
+      /R\$\s10,00\s+de ~R\$\s1\.210,50/,
+    );
+    expect(current().querySelector('.day-total')?.textContent).toMatch(/R\$\s0,00\s+de R\$\s0,00/);
   });
 
   it('should tell past, today and future apart, with the distance from today', async () => {

@@ -1,0 +1,51 @@
+.today-return {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: calc(1.125rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  translate: 0 -50%;
+}
+
+.today-return.before {
+  inset-inline-start: 0.75rem;
+}
+
+.today-return.after {
+  inset-inline-end: 0.75rem;
+}
+
+.today-return svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.today-return:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .today-return:hover {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+@container deck (max-width: 64rem) {
+  .today-return {
+    inset-block: auto 0.75rem;
+    translate: none;
+  }
+}

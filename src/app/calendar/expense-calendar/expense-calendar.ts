@@ -26,15 +26,18 @@ import {
 import { withMember } from '../../shared/with-member';
 import {
   CalendarEntry,
+  CalendarEntryState,
   calendarMonths,
   CalendarView,
-  calendarWeeks,
   calendarYears,
   firstDateOf,
   periodOf,
   periodTitle,
+  WEEKDAYS,
 } from '../calendar';
 import { DayDeck } from '../day-deck/day-deck';
+import { PeriodTotal } from '../period-total/period-total';
+import { WeekDeck } from '../week-deck/week-deck';
 import { YearMonth } from '../year-month/year-month';
 
 const VIEW_OPTIONS: readonly SelectorOption<CalendarView>[] = [
@@ -43,15 +46,20 @@ const VIEW_OPTIONS: readonly SelectorOption<CalendarView>[] = [
   { value: 'week', label: 'Semana' },
   { value: 'day', label: 'Dia' },
 ];
-const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const STATE_LABELS: Readonly<Record<CalendarEntryState, string>> = {
+  realized: '',
+  planned: 'planejado',
+  today: 'planejado para hoje',
+  late: 'atrasado',
+};
 const MONTHS_PER_EXTENSION: Readonly<Record<CalendarView, number>> = {
   year: 12,
   month: 6,
-  week: 3,
+  week: 6,
   day: 3,
 };
 const EXTENSION_EDGE_PX = 400;
-const EXTENSION_EDGE_DAYS = 14;
+const EXTENSION_EDGE_DAYS = { week: 56, day: 14 };
 const WEEKS_IN_VIEW = 6;
 const MIN_WEEK_REM = 8.5;
 const MIN_LINES = 3;
@@ -65,11 +73,20 @@ interface EntryGroup {
 
 @Component({
   selector: 'app-expense-calendar',
-  imports: [CurrencyPipe, DatePipe, DayDeck, NgTemplateOutlet, SegmentedSelector, YearMonth],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    DayDeck,
+    NgTemplateOutlet,
+    PeriodTotal,
+    SegmentedSelector,
+    WeekDeck,
+    YearMonth,
+  ],
   templateUrl: './expense-calendar.html',
   styleUrl: './expense-calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.by-day]': "view() === 'day'" },
+  host: { '[class.in-deck]': 'inDeck()' },
 })
 export class ExpenseCalendar {
   private readonly locale = inject(LOCALE_ID);
@@ -87,15 +104,14 @@ export class ExpenseCalendar {
 
   protected readonly today = inject(CurrentDay).date;
   protected readonly weekdays = WEEKDAYS;
+  protected readonly stateLabels = STATE_LABELS;
   protected readonly viewOptions = VIEW_OPTIONS;
+  protected readonly inDeck = computed(() => this.view() === 'day' || this.view() === 'week');
   protected readonly title = computed(() => periodTitle(this.view(), this.period(), this.locale));
   protected readonly months = computed(() =>
     calendarMonths(this.firstMonth(), this.lastMonth(), this.entries()),
   );
   protected readonly years = computed(() => calendarYears(this.months()));
-  protected readonly weeks = computed(() =>
-    calendarWeeks(this.firstMonth(), this.lastMonth(), this.entries()),
-  );
   protected readonly lastDate = computed(() => lastDayOfMonth(this.lastMonth()));
   protected readonly lines = signal(MIN_LINES);
   protected readonly expandedDays = signal<ReadonlySet<string>>(new Set());
@@ -158,8 +174,8 @@ export class ExpenseCalendar {
     }
     this.lastShownDate = date;
     this.view.set(view);
-    if (view === 'day') {
-      this.openDay(date);
+    if (view === 'day' || view === 'week') {
+      this.turnTo(periodOf(view, date));
       return;
     }
     this.period.set(periodOf(view, date));
@@ -172,10 +188,11 @@ export class ExpenseCalendar {
     );
   }
 
-  protected openDay(date: string): void {
-    this.period.set(date);
-    if (date < addDays(`${this.firstMonth()}-01`, EXTENSION_EDGE_DAYS)) {
-      this.firstMonth.update((month) => addMonths(month, -MONTHS_PER_EXTENSION.day));
+  protected turnTo(period: string): void {
+    const view = this.view() === 'week' ? 'week' : 'day';
+    this.period.set(period);
+    if (period < addDays(`${this.firstMonth()}-01`, EXTENSION_EDGE_DAYS[view])) {
+      this.firstMonth.update((month) => addMonths(month, -MONTHS_PER_EXTENSION[view]));
     }
   }
 

@@ -1,10 +1,6 @@
 <h2 class="day-label">
-  <span>
-    {{ date() | dayLabel }}
-    <span class="day-total"
-      >· {{ total().estimated ? '~' : '' }}{{ total().total | currency }}</span
-    >
-  </span>
+  <span class="day-date">{{ date() | dayLabel }}</span>
+  <app-period-total class="day-total" [total]="total()" />
 </h2>
 <button
   type="button"
@@ -36,7 +32,7 @@
   </ul>
 }
 @if (dayPlanned().length > 0) {
-  <h3 class="group-title">Planejados</h3>
+  <h3 class="group-title wavy-title">Planejados</h3>
   <ul class="cards" role="list">
     @for (entry of dayPlanned(); track entry.key) {
       <li>
