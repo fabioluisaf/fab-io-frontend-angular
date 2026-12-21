@@ -3,16 +3,21 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { ForecastApi, ForecastMonth } from '../../planning/forecast-api';
+import { valueOr } from '../../shared/resource-value';
+import { barsSpan, totalsBars } from '../totals-bars';
 import { ForecastPanel } from '../../planning/forecast-panel/forecast-panel';
 import { DataChanges } from '../../core/data-changes';
 import { DateRange } from '../../shared/date-range';
 import { mediaMatches } from '../../shared/media-matches';
 import { onChange } from '../../shared/on-change';
-import { MonthStrip } from '../../shared/month-strip/month-strip';
+import { MonthBar, MonthStrip } from '../../shared/month-strip/month-strip';
 import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { ExpenseFilter } from '../expense';
 import { ExpenseFilters } from '../expense-filters';
@@ -42,6 +47,26 @@ export class TotalsPage {
   protected readonly range = signal<DateRange | null>(null);
   protected readonly narrowed = computed(() => this.filters().length > 0 || this.range() !== null);
   protected readonly summary = monthSummary(this.period, () => true, this.range);
+  private readonly forecastApi = inject(ForecastApi);
+  private readonly dataVersion = inject(DataChanges).expenses;
+  private readonly barsSpan = computed(() => barsSpan(this.summary.months()), {
+    equal: (a, b) => a?.start === b?.start && a?.count === b?.count,
+  });
+  private readonly forecast = rxResource({
+    params: () => {
+      const span = this.barsSpan();
+      return span ? { ...span, version: this.dataVersion() } : undefined;
+    },
+    stream: ({ params }) => this.forecastApi.load(params.count, params.start),
+  });
+  protected readonly monthBars = linkedSignal<
+    ForecastMonth[] | undefined,
+    ReadonlyMap<string, MonthBar>
+  >({
+    source: () => valueOr(this.forecast, undefined),
+    computation: (forecast, previous) =>
+      forecast ? totalsBars(forecast, this.locale) : (previous?.value ?? new Map()),
+  }).asReadonly();
   protected readonly selection = inject(ExpenseListSelection);
 
   constructor() {

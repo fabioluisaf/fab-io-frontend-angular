@@ -6,6 +6,7 @@
       class="month-strip"
       label="Mês dos totais"
       [months]="summary.months()"
+      [bars]="monthBars()"
       [selected]="period()"
       (monthSelected)="period.set($event)"
     />

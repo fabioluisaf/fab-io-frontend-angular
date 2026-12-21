@@ -52,10 +52,11 @@ interface ForecastDto {
 export class ForecastApi {
   private readonly http = inject(HttpClient);
 
-  load(months: number): Observable<ForecastMonth[]> {
+  load(months: number, start: string | null = null): Observable<ForecastMonth[]> {
+    const params = new HttpParams().set('meses', months);
     return this.http
       .get<ApiResponse<ForecastDto[]>>(`${API_URL}/previsao`, {
-        params: new HttpParams().set('meses', months),
+        params: start ? params.set('inicio', start) : params,
       })
       .pipe(
         map(({ dados }) =>
