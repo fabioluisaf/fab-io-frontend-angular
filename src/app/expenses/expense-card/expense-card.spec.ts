@@ -75,6 +75,19 @@ describe('ExpenseCard', () => {
     expect(classes(render(buildExpense()))).not.toContain('planned');
   });
 
+  it('should ask for the dashed border only when asked to', () => {
+    configure();
+    const fixture = TestBed.createComponent(ExpenseCard);
+    fixture.componentRef.setInput('expense', buildExpense({ realized: false }));
+    fixture.detectChanges();
+    const card = () => fixture.nativeElement.querySelector('app-entry-card')!.classList;
+    expect(card()).not.toContain('dashed');
+
+    fixture.componentRef.setInput('dashedWhenPlanned', true);
+    fixture.detectChanges();
+    expect(card()).toContain('dashed');
+  });
+
   it('should point out the planned expenses of today and the ones whose day has passed', () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 1), toFake: ['Date'] });
     const lateness = (overrides: Partial<Expense>) => {

@@ -134,7 +134,7 @@
 
 .bar {
   --bar-color: var(--color-chart-muted);
-  --bar-planned-color: var(--bar-color);
+  --bar-planned-color: color-mix(in srgb, var(--bar-color), black 35%);
 
   display: flex;
   flex-direction: column;

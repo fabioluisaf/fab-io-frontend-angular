@@ -314,6 +314,14 @@
   rotate: 180deg;
 }
 
+:host(.planned.dashed:not(.selected, .attention)) .expense-card {
+  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+}
+
+:host(.planned.dashed:not(.selected, .attention)) .expense-card::before {
+  content: none;
+}
+
 :host(.attention:not(.selected)) .expense-card {
   border: 1px dashed var(--color-warning);
 }

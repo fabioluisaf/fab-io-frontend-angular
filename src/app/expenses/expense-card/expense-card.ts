@@ -60,6 +60,7 @@ export class ExpenseCard {
   readonly expense = input.required<Expense>();
   readonly invoiceView = input(false, { transform: booleanAttribute });
   readonly showPayment = input(false, { transform: booleanAttribute });
+  readonly dashedWhenPlanned = input(false, { transform: booleanAttribute });
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();

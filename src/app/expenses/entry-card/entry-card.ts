@@ -83,6 +83,7 @@ function isCut(element: HTMLElement): boolean {
     '[class.planned]': 'planned()',
     '[class.compact]': 'compact()',
     '[class.attention]': 'attention()',
+    '[class.dashed]': 'dashed()',
     '[class.expandable]': 'expandable()',
     '[class.selectable]': 'selectable()',
     '[class.selected]': 'selectable() && selected()',
@@ -103,6 +104,7 @@ export class EntryCard {
   readonly amountSuffix = input<string | null>(null);
   readonly planned = input(false, { transform: booleanAttribute });
   readonly attention = input(false);
+  readonly dashed = input(false, { transform: booleanAttribute });
   readonly detailsId = input<string | null>(null);
   readonly expanded = model(false);
   readonly uniform = input(true);

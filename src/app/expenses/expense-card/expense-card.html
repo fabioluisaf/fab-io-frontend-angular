@@ -8,6 +8,7 @@
   [amountSuffix]="amountSuffix()"
   [planned]="!item.realized"
   [attention]="late() !== null"
+  [dashed]="dashedWhenPlanned()"
   [detailsId]="item.installment ? detailsId : null"
   [startActions]="startActions()"
   [endAction]="endAction"
