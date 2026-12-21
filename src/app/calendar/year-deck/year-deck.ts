@@ -12,16 +12,9 @@ import {
 import { CurrentDay } from '../../core/current-day';
 import { yearDistance } from '../../shared/day-distance';
 import { isoMonth } from '../../shared/iso-date';
-import {
-  CalendarEntry,
-  calendarMonth,
-  calendarTotal,
-  entriesByDate,
-  UndatedEntries,
-} from '../calendar';
+import { CalendarEntry, calendarMonth, entriesByDate } from '../calendar';
 import { YEAR_STEP } from '../period-turner/period-track';
 import { periodTime, PeriodTurner } from '../period-turner/period-turner';
-import { PeriodTotal } from '../period-total/period-total';
 import { TodayReturn } from '../today-return/today-return';
 import { YearMonth } from '../year-month/year-month';
 
@@ -29,7 +22,7 @@ const MONTHS_IN_YEAR = 12;
 
 @Component({
   selector: 'app-year-deck',
-  imports: [PeriodTotal, TodayReturn, YearMonth],
+  imports: [TodayReturn, YearMonth],
   templateUrl: './year-deck.html',
   styleUrls: [
     '../period-turner/period-card.css',
@@ -45,7 +38,6 @@ export class YearDeck {
   private readonly currentYear = computed(() => this.today().slice(0, 4));
 
   readonly entries = input.required<readonly CalendarEntry[]>();
-  readonly undated = input<UndatedEntries>(new Map());
   readonly lastYear = input.required<string>();
   readonly year = model.required<string>();
   readonly monthOpened = output<string>();
@@ -67,7 +59,6 @@ export class YearDeck {
       months: Array.from({ length: MONTHS_IN_YEAR }, (_, index) =>
         calendarMonth(isoMonth(Number(year), index + 1), this.byDate()),
       ),
-      total: calendarTotal(this.entries(), year, this.undated()),
       time: periodTime(year, this.currentYear()),
       distance: yearDistance(year, this.currentYear()),
     })),

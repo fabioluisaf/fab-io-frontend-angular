@@ -28,7 +28,6 @@
           <div class="heading">
             <h2 class="title">
               <span class="dates">{{ block.title }}</span>
-              <app-period-total class="total" [total]="block.total" />
             </h2>
             @if (block.undated.length > 0) {
               @let listId = undatedId + '-' + block.month;

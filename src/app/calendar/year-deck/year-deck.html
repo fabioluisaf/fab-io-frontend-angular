@@ -27,7 +27,6 @@
         <div class="content" [inert]="block.year !== year()">
           <h2 class="title">
             <span class="dates">{{ block.year }}</span>
-            <app-period-total class="total" [total]="block.total" />
           </h2>
           <div class="days months">
             @for (month of block.months; track month.month) {

@@ -107,7 +107,7 @@ describe('MonthDeck', () => {
     expect(month()).toBe(thisMonth);
   });
 
-  it('should gather the undated expenses of the month behind a chip, counted in the total', async () => {
+  it('should gather the undated expenses of the month behind a chip', async () => {
     HTMLElement.prototype.hidePopover ??= vi.fn();
     const { fixture, element } = await render();
     const entry: CalendarEntry = {
@@ -128,9 +128,6 @@ describe('MonthDeck', () => {
 
     const chip = element.querySelector('.card.current .undated');
     expect(chip?.textContent).toMatch(/1 sem data · R\$\s80,00/);
-    expect(element.querySelector('.card.current .total')?.textContent).toMatch(
-      /R\$\s0,00\s+de R\$\s80,00/,
-    );
 
     element.querySelector<HTMLElement>('.card.current .undated-entry')!.click();
     expect(fixture.componentInstance.opened()).toBe('sem-data');

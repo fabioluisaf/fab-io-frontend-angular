@@ -6,10 +6,6 @@
 >
   <span class="heading">
     <span class="name">{{ month().month + '-01' | date: nameFormat() }}</span>
-    <span class="amount">{{ total().realized | currency }}</span>
-  </span>
-  <span class="planned">
-    de {{ total().estimated ? '~' : '' }}{{ total().total | currency }} planejados
   </span>
   <span class="days" aria-hidden="true">
     @for (day of days(); track day.date) {

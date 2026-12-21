@@ -6,7 +6,7 @@
 
 .card {
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   box-sizing: border-box;
   min-block-size: 0;
   padding: 0.75rem 0.875rem;
@@ -51,20 +51,6 @@
 
 .name::first-letter {
   text-transform: uppercase;
-}
-
-.amount {
-  font-variant-numeric: tabular-nums;
-}
-
-.planned {
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: calc(0.8125rem * var(--font-scale));
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .days {

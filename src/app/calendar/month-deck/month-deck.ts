@@ -28,7 +28,6 @@ import {
 import { uniqueId } from '../../shared/unique-id';
 import { MONTH_STEP } from '../period-turner/period-track';
 import { periodTime, PeriodTurner } from '../period-turner/period-turner';
-import { PeriodTotal } from '../period-total/period-total';
 import { TodayReturn } from '../today-return/today-return';
 
 export interface MonthDayContext {
@@ -38,7 +37,7 @@ export interface MonthDayContext {
 
 @Component({
   selector: 'app-month-deck',
-  imports: [CurrencyPipe, LucidePlus, NgTemplateOutlet, PeriodTotal, TodayReturn],
+  imports: [CurrencyPipe, LucidePlus, NgTemplateOutlet, TodayReturn],
   templateUrl: './month-deck.html',
   styleUrls: [
     '../period-turner/period-card.css',
@@ -85,7 +84,6 @@ export class MonthDeck {
         undated,
         undatedTotal: daysTotal([], undated),
         title: periodTitle('month', month, this.locale),
-        total: daysTotal(block.days, undated),
         time: periodTime(month, this.currentMonth()),
         distance: monthDistance(month, this.currentMonth()),
       };
