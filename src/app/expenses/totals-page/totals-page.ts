@@ -18,14 +18,13 @@ import { ExpenseFilters } from '../expense-filters';
 import { ExpenseListSelection } from '../expense-list-selection';
 import { monthSummary } from '../month-summary';
 import { MonthTotals } from '../month-totals/month-totals';
-import { SelectionTotal } from '../selection-total/selection-total';
 import { currentPeriodKey, formatPeriodLabel } from '../timeline';
 import { TotalsBreakdown } from '../totals-breakdown/totals-breakdown';
 import { TotalsExpenses } from '../totals-expenses/totals-expenses';
 
 @Component({
   selector: 'app-totals-page',
-  imports: [MonthStrip, MonthTotals, RouterLink, SelectionTotal, TotalsBreakdown, TotalsExpenses],
+  imports: [MonthStrip, MonthTotals, RouterLink, TotalsBreakdown, TotalsExpenses],
   providers: [ExpenseListSelection],
   templateUrl: './totals-page.html',
   styleUrl: './totals-page.css',

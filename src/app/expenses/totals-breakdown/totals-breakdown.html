@@ -11,19 +11,40 @@
   </div>
 }
 <div class="block" aria-live="polite">
-  <div class="line filtered" [class.empty]="!filtering()" [class.stale]="filteredLoading()">
-    <span class="label">Filtrados</span>
-    <span class="amount">{{ (filteredTotal() | currency) ?? '—' }}</span>
-    @if (filtering()) {
+  @if (selectedCount() > 0) {
+    <div class="line selected">
+      <span class="label">
+        Selecionados
+        <span class="note">
+          {{ selectedCount() }} {{ selectedCount() === 1 ? 'gasto' : 'gastos' }}
+        </span>
+      </span>
+      <span class="amount">{{ selectedTotal() | currency }}</span>
       <button
         type="button"
         class="clear"
-        aria-label="Limpar filtros"
-        title="Limpar filtros"
-        (click)="filtersCleared.emit()"
+        aria-label="Limpar seleção"
+        title="Limpar seleção"
+        (click)="selectionCleared.emit()"
       >
         <svg lucideX aria-hidden="true"></svg>
       </button>
-    }
-  </div>
+    </div>
+  } @else {
+    <div class="line filtered" [class.empty]="!filtering()" [class.stale]="filteredLoading()">
+      <span class="label">Filtrados</span>
+      <span class="amount">{{ (filteredTotal() | currency) ?? '—' }}</span>
+      @if (filtering()) {
+        <button
+          type="button"
+          class="clear"
+          aria-label="Limpar filtros"
+          title="Limpar filtros"
+          (click)="filtersCleared.emit()"
+        >
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      }
+    </div>
+  }
 </div>

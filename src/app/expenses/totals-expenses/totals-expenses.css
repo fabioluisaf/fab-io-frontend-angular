@@ -31,8 +31,18 @@
   align-content: start;
   gap: 1.25rem;
   min-block-size: 0;
+  padding-block-end: 2.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+  mask-image:
+    linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent), linear-gradient(#000, #000);
+  mask-position:
+    left top,
+    right top;
+  mask-size:
+    calc(100% - var(--scrollbar-size, 0px)) 100%,
+    var(--scrollbar-size, 0px) 100%;
+  mask-repeat: no-repeat;
   transition: opacity var(--motion-duration-fast) ease;
 }
 

@@ -22,6 +22,9 @@
           [filteredTotal]="summary.filtered()?.realized ?? null"
           [filteredLoading]="summary.filteredLoading()"
           (filtersCleared)="clearFilters()"
+          [selectedCount]="selection.count()"
+          [selectedTotal]="selection.total()"
+          (selectionCleared)="selection.clear()"
         />
         @if (filters().length > 0 && !wide()) {
           <a class="open-expenses" routerLink="/gastos">Ver gastos filtrados</a>
@@ -48,7 +51,3 @@
     <p class="feedback">Carregando totais…</p>
   }
 </section>
-
-@if (selection.count(); as count) {
-  <app-selection-total [count]="count" [total]="selection.total()" (cleared)="selection.clear()" />
-}

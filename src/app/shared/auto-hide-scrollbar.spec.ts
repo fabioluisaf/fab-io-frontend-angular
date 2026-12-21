@@ -42,4 +42,27 @@ describe('AutoHideScrollbar', () => {
     await settle(900);
     expect(element.classList).toContain('scrollbar-idle');
   });
+  it('should keep the scrollbar while the pointer rests on it', async () => {
+    const { element, settle } = await render();
+    Object.defineProperty(element, 'clientWidth', { value: 100 });
+    const move = (clientX: number) =>
+      element.dispatchEvent(new MouseEvent('pointermove', { clientX }));
+
+    element.dispatchEvent(new Event('pointerenter'));
+    move(105);
+    await settle(5000);
+    expect(element.classList).not.toContain('scrollbar-idle');
+
+    move(50);
+    await settle(900);
+    expect(element.classList).toContain('scrollbar-idle');
+
+    move(105);
+    await settle();
+    expect(element.classList).not.toContain('scrollbar-idle');
+
+    element.dispatchEvent(new Event('pointerleave'));
+    await settle(900);
+    expect(element.classList).toContain('scrollbar-idle');
+  });
 });

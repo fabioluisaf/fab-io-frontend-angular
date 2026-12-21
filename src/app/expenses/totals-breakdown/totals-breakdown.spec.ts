@@ -62,6 +62,23 @@ describe('TotalsBreakdown', () => {
     expect(filtersCleared).toHaveBeenCalledOnce();
   });
 
+  it('should show the selected total in place of the filtered one', async () => {
+    const { fixture, element, text } = await render([], {
+      filtering: true,
+      filteredTotal: 120.5,
+      selectedCount: 2,
+      selectedTotal: 35.4,
+    });
+    const selectionCleared = vi.fn();
+    fixture.componentInstance.selectionCleared.subscribe(selectionCleared);
+
+    expect(element.querySelector('.filtered')).toBeNull();
+    expect(text('.selected')).toBe('Selecionados 2 gastos R$ 35,40');
+
+    element.querySelector<HTMLButtonElement>('.selected .clear')!.click();
+    expect(selectionCleared).toHaveBeenCalledOnce();
+  });
+
   it('should add up the open invoices of every card and link to them', async () => {
     const { element, text, listInvoices } = await render([card('nu'), card('inter')]);
 
