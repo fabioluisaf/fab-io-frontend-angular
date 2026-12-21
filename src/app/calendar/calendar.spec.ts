@@ -64,6 +64,13 @@ describe('calendar', () => {
     ]);
   });
 
+  it('should flag the days with a late planned expense or one for today', () => {
+    const days = calendarMonth('2026-12', entriesByDate(entries)).days;
+    const flagged = days.filter(({ needsAction }) => needsAction).map(({ date }) => date);
+
+    expect(flagged).toEqual(['2026-12-18']);
+  });
+
   it('should sum the month by the expense date, whatever the invoice is', () => {
     expect(calendarTotal(entries, '2026-12')).toEqual({
       realized: 310,

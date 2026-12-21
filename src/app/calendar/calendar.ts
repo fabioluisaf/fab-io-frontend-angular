@@ -32,6 +32,7 @@ export interface CalendarDay {
   realized: number;
   total: number;
   estimated: boolean;
+  needsAction: boolean;
 }
 
 export interface CalendarMonth {
@@ -231,6 +232,7 @@ function calendarDay(date: string, entries: CalendarEntry[]): CalendarDay {
     ),
     total: entries.reduce((sum, { amount }) => sum + amount, 0),
     estimated: entries.some(({ estimated }) => estimated),
+    needsAction: entries.some(({ state }) => state === 'today' || state === 'late'),
   };
 }
 

@@ -62,6 +62,7 @@
     class="day"
     [style.grid-column-start]="column"
     [class.today]="day.date === today()"
+    [class.needs-action]="day.needsAction"
     [attr.data-date]="day.date"
     [attr.aria-label]="day.date | date: 'fullDate'"
     [attr.aria-current]="day.date === today() ? 'date' : null"
@@ -80,7 +81,11 @@
       <button
         type="button"
         class="day-number"
-        [attr.aria-label]="'Ver gastos de ' + (day.date | date: 'd MMMM')"
+        [attr.aria-label]="
+          'Ver gastos de ' +
+          (day.date | date: 'd MMMM') +
+          (day.needsAction ? ', com planejado precisando de ação' : '')
+        "
       >
         {{ day.date | date: 'd' }}
       </button>
