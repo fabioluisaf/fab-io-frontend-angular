@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ForecastPanel } from '../../planning/forecast-panel/forecast-panel';
 import { DataChanges } from '../../core/data-changes';
 import { DateRange } from '../../shared/date-range';
 import { mediaMatches } from '../../shared/media-matches';
@@ -24,7 +25,7 @@ import { TotalsExpenses } from '../totals-expenses/totals-expenses';
 
 @Component({
   selector: 'app-totals-page',
-  imports: [MonthStrip, MonthTotals, RouterLink, TotalsBreakdown, TotalsExpenses],
+  imports: [ForecastPanel, MonthStrip, MonthTotals, RouterLink, TotalsBreakdown, TotalsExpenses],
   providers: [ExpenseListSelection],
   templateUrl: './totals-page.html',
   styleUrl: './totals-page.css',
