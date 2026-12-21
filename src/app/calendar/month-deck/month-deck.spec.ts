@@ -17,6 +17,8 @@ import { MonthDeck } from './month-deck';
       [(month)]="month"
       [undated]="undated()"
       (undatedOpened)="opened.set($event)"
+      [plansUndated]="plans()"
+      (undatedPlanned)="planned.set($event)"
     />
     <ng-template #day let-day let-column="column"
       ><span class="day" [attr.data-column]="column">{{ day.date }}</span></ng-template
@@ -27,6 +29,8 @@ class Host {
   readonly entries = signal<CalendarEntry[]>([]);
   readonly undated = signal<ReadonlyMap<string, CalendarEntry[]>>(new Map());
   readonly opened = signal('');
+  readonly plans = signal(true);
+  readonly planned = signal('');
   readonly month = signal(todayIsoDate().slice(0, 7));
   readonly lastMonth = addMonths(todayIsoDate().slice(0, 7), 3);
 }
@@ -130,5 +134,21 @@ describe('MonthDeck', () => {
 
     element.querySelector<HTMLElement>('.card.current .undated-entry')!.click();
     expect(fixture.componentInstance.opened()).toBe('sem-data');
+  });
+
+  it('should plan an undated expense for the month, except for past months', async () => {
+    const { fixture, element, month } = await render();
+
+    element.querySelector<HTMLButtonElement>('.card.current .plan-undated')!.click();
+    expect(fixture.componentInstance.planned()).toBe(thisMonth);
+
+    month.set(addMonths(thisMonth, -1));
+    await fixture.whenStable();
+    expect(element.querySelector('.card.current .plan-undated')).toBeNull();
+
+    month.set(thisMonth);
+    fixture.componentInstance.plans.set(false);
+    await fixture.whenStable();
+    expect(element.querySelector('.card.current .plan-undated')).toBeNull();
   });
 });

@@ -86,6 +86,7 @@ describe('calendar', () => {
         [
           buildExpense({ id: 'e', date: null, invoiceDueDate: '2026-12-18', realized: false }),
           buildExpense({ id: 'h', date: null, invoiceDueDate: '2027-01-18', realized: false }),
+          buildExpense({ id: 'm', date: null, plannedMonth: '2027-02', realized: false }),
           buildExpense({ id: 'd', date: '2026-12-31', realized: false }),
         ],
         [],
@@ -95,6 +96,7 @@ describe('calendar', () => {
     expect([...undated].map(([month, list]) => [month, list.map(({ key }) => key)])).toEqual([
       ['2026-12', ['e']],
       ['2027-01', ['h']],
+      ['2027-02', ['m']],
     ]);
     expect(calendarTotal(entries, '2026-12', undated)).toEqual({
       realized: 310,

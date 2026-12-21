@@ -10,7 +10,11 @@ export interface ExpenseDay {
 }
 
 export function referenceDate(expense: Expense): string | null {
-  return expense.date ?? expense.invoiceDueDate;
+  return (
+    expense.date ??
+    expense.invoiceDueDate ??
+    (expense.plannedMonth ? `${expense.plannedMonth}-01` : null)
+  );
 }
 
 export function groupByDay(expenses: readonly Expense[]): ExpenseDay[] {

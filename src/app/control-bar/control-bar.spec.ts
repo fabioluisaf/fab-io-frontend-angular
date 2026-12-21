@@ -17,7 +17,7 @@ describe('ControlBar', () => {
 
     expect(controls.map((control) => control.getAttribute('aria-label'))).toEqual([
       'Gastos',
-      'Planejamento',
+      'Recorrentes',
       'Faturas',
       'Configurações',
     ]);
@@ -45,15 +45,14 @@ describe('ControlBar', () => {
   it('should show how many planned items need the user', () => {
     const fixture = TestBed.createComponent(ControlBar);
     fixture.detectChanges();
-    const planning: HTMLElement = fixture.nativeElement.querySelector(
-      '[href="/gastos/planejamento"]',
-    );
-    expect(planning.querySelector('.badge')).toBeNull();
+    const expenses: HTMLElement = fixture.nativeElement.querySelector('[href="/gastos"]');
+    expect(expenses.querySelector('.badge')).toBeNull();
 
     fixture.componentRef.setInput('pendingCount', 2);
     fixture.detectChanges();
-    expect(planning.querySelector('.badge')?.textContent).toBe('2');
-    expect(planning.getAttribute('aria-label')).toBe('Planejamento, 2 para resolver');
+    expect(expenses.querySelector('.badge')?.textContent).toBe('2');
+    expect(expenses.getAttribute('aria-label')).toBe('Gastos, 2 para resolver');
+    expect(fixture.nativeElement.querySelector('[href="/gastos/planejamento"] .badge')).toBeNull();
   });
 
   it('should navigate to the sections and keep the actions as buttons', () => {

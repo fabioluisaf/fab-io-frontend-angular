@@ -90,6 +90,7 @@ export class ExpenseForm {
   protected readonly realized = signal(true);
   protected readonly date = linkedSignal(() => this.initialDate() ?? todayIsoDate());
   protected readonly invoiceMonth = signal('');
+  protected readonly plannedMonth = signal('');
   protected readonly category = signal('');
   protected readonly description = signal('');
   private readonly group = signal<string | null>(null);
@@ -134,9 +135,8 @@ export class ExpenseForm {
       ? this.methodsByUsage().filter(isCreditCard)
       : this.methodsByUsage(),
   );
-  protected readonly dateOptional = computed(
-    () => !this.realized() && this.plan.count() === 1 && this.isCredit(),
-  );
+  protected readonly dateOptional = computed(() => !this.realized() && this.plan.count() === 1);
+  protected readonly choosesMonth = computed(() => this.dateOptional() && !this.isCredit());
 
   protected readonly errors = computed<Record<Field, string | null>>(() => {
     const name = this.name().trim();
@@ -168,7 +168,10 @@ export class ExpenseForm {
     if (!this.dateOptional()) {
       return 'Informe a data.';
     }
-    return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
+    if (this.isCredit()) {
+      return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
+    }
+    return this.plannedMonth() ? null : 'Escolha data ou mês.';
   }
 
   protected errorFor(field: Field): string | null {
@@ -194,6 +197,7 @@ export class ExpenseForm {
       realized: this.realized(),
       installments: this.plan.count(),
       invoicePeriod: this.isCredit() ? this.invoiceMonth() || null : null,
+      plannedMonth: this.choosesMonth() && !this.date() ? this.plannedMonth() || null : null,
       installmentAmounts: this.plan.customAmounts(),
       group: this.realized() ? this.group() : null,
     };
@@ -209,6 +213,7 @@ export class ExpenseForm {
     this.realized.set(draft.realized);
     this.date.set(this.copying() ? '' : (draft.date ?? ''));
     this.invoiceMonth.set(this.copying() ? '' : (draft.invoicePeriod ?? ''));
+    this.plannedMonth.set(this.copying() ? '' : (draft.plannedMonth ?? ''));
     this.category.set(draft.category);
     this.description.set(draft.description ?? '');
     this.group.set(this.copying() ? null : draft.group);

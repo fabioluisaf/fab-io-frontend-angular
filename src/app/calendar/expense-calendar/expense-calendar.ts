@@ -127,6 +127,10 @@ export class ExpenseCalendar {
     }
   }
 
+  protected planUndated(month: string): void {
+    this.editRequests.newUndatedPlan(month);
+  }
+
   protected changeView(view: CalendarView): void {
     const current = this.period();
     const shown = [this.lastShownDate, this.today()].find(

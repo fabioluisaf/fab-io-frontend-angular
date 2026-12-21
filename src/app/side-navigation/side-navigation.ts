@@ -12,7 +12,6 @@ import {
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { InvoiceCards } from '../invoices/invoice-cards';
-import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planning/planned-view';
 import { PlanningAttention } from '../planning/planning-attention';
 import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
 
@@ -34,8 +33,6 @@ interface Section {
   count: number;
   subsections: readonly Subsection[];
 }
-
-const PLANNED_VIEWS: readonly PlannedView[] = ['date', 'recurring', 'once'];
 
 @Component({
   selector: 'app-side-navigation',
@@ -61,7 +58,6 @@ const PLANNED_VIEWS: readonly PlannedView[] = ['date', 'recurring', 'once'];
 export class SideNavigation {
   private readonly router = inject(Router);
   private readonly attention = inject(PlanningAttention);
-  private readonly plannedView = inject(PlannedViewChoice);
   private readonly cards = inject(InvoiceCards).selection;
 
   private readonly url = toSignal(
@@ -77,22 +73,6 @@ export class SideNavigation {
   protected readonly openSection = signal<SectionId | null>(null);
   protected readonly exactMatch = { exact: true };
   protected readonly prefixMatch = { exact: false };
-
-  private readonly plannedSubsections = computed<Subsection[]>(() => {
-    const counts: Record<PlannedView, number> = {
-      date: this.attention.total(),
-      recurring: this.attention.recurringCount(),
-      once: this.attention.onceCount(),
-    };
-    return PLANNED_VIEWS.map((view) => ({
-      id: view,
-      label: PLANNED_VIEW_LABELS[view],
-      path: '/gastos/planejamento',
-      count: counts[view],
-      selected: this.plannedView.view() === view,
-      choose: () => this.plannedView.change(view),
-    }));
-  });
 
   private readonly cardSubsections = computed<Subsection[]>(() => {
     const cards = this.cards.cards();
@@ -124,16 +104,16 @@ export class SideNavigation {
       id: 'calendar',
       label: 'Calendário',
       path: '/gastos/calendario',
-      count: 0,
+      count: this.attention.total(),
       subsections: [],
     },
     { id: 'totals', label: 'Totais', path: '/gastos/totais', count: 0, subsections: [] },
     {
       id: 'planning',
-      label: 'Planejamento',
+      label: 'Recorrentes',
       path: '/gastos/planejamento',
-      count: this.attention.total(),
-      subsections: this.plannedSubsections(),
+      count: 0,
+      subsections: [],
     },
     {
       id: 'invoices',

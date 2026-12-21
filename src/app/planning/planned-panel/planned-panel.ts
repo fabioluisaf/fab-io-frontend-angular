@@ -4,19 +4,11 @@ import {
   Component,
   computed,
   inject,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  LucideCalendar1,
-  LucideCalendarDays,
-  LucideChevronDown,
-  LucidePlus,
-  LucideRepeat,
-  LucideSparkles,
-} from '@lucide/angular';
+import { LucideChevronDown, LucidePlus, LucideSparkles } from '@lucide/angular';
 import { tap } from 'rxjs';
 import { BrowserStorage } from '../../core/browser-storage';
 import { DataChanges } from '../../core/data-changes';
@@ -37,16 +29,10 @@ import { RecurringStore } from '../../recurring/recurring-store';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { addDays, todayIsoDate } from '../../shared/iso-date';
 import { lastLoadedValue } from '../../shared/resource-value';
-import {
-  SegmentedSelector,
-  SelectorOption,
-} from '../../shared/segmented-selector/segmented-selector';
 import { withMember } from '../../shared/with-member';
 import { planEntries, planGroups, totalUntil } from '../plan';
 import { listUpcomingPending, PlanningAttention } from '../planning-attention';
-import { PlannedList } from '../planned-list/planned-list';
 import { PlannedStore } from '../planned-store';
-import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planned-view';
 
 const DISMISSED_KEY = 'sugestoes-recorrentes-dispensadas';
 const UPCOMING_DAYS = 30;
@@ -68,16 +54,11 @@ function parseDismissed(text: string | null): string[] {
     ConfirmDialog,
     CurrencyPipe,
     DatePipe,
-    LucideCalendar1,
-    LucideCalendarDays,
     LucideChevronDown,
     LucidePlus,
-    LucideRepeat,
     LucideSparkles,
     PendingOccurrenceCard,
-    PlannedList,
     RecurringCard,
-    SegmentedSelector,
   ],
   templateUrl: './planned-panel.html',
   styleUrl: './planned-panel.css',
@@ -96,21 +77,7 @@ export class PlannedPanel {
   private readonly today = todayIsoDate();
 
   protected readonly describeFrequency = describeFrequency;
-  protected readonly views = computed<SelectorOption<PlannedView>[]>(() => [
-    { value: 'date', label: PLANNED_VIEW_LABELS.date, count: this.attention.total() },
-    {
-      value: 'recurring',
-      label: PLANNED_VIEW_LABELS.recurring,
-      count: this.attention.recurringCount(),
-    },
-    { value: 'once', label: PLANNED_VIEW_LABELS.once, count: this.attention.onceCount() },
-  ]);
-  protected readonly viewChoice = inject(PlannedViewChoice);
-  protected readonly view = this.viewChoice.view;
-  protected readonly openSections = linkedSignal<PlannedView, ReadonlySet<string>>({
-    source: this.view,
-    computation: () => new Set(),
-  });
+  protected readonly openSections = signal<ReadonlySet<string>>(new Set());
   protected readonly monthly = computed(() => yearlyCost(this.recurringStore.recurring()) / 12);
 
   private readonly versions = computed(() => ({
@@ -134,12 +101,6 @@ export class PlannedPanel {
   );
   protected readonly entries = computed(() =>
     planEntries(this.plannedStore.expenses(), this.occurrences()),
-  );
-  protected readonly onceEntries = computed(() =>
-    this.entries().filter(({ kind }) => kind === 'expense'),
-  );
-  protected readonly shownEntries = computed(() =>
-    this.view() === 'once' ? this.onceEntries() : this.entries(),
   );
   protected readonly upcomingTotal = computed(() =>
     totalUntil(this.entries(), addDays(this.today, UPCOMING_DAYS)),

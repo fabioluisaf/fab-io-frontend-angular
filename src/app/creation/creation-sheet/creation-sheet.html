@@ -21,6 +21,8 @@
         <app-recurring-form
           [suggestion]="request.suggestion"
           [initialDate]="request.date"
+          [onlyRecurring]="request.onlyRecurring"
+          [initialMonth]="request.month"
           (saved)="saved(request)"
         />
       }

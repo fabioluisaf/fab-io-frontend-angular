@@ -43,7 +43,7 @@ export const routes: Routes = [
       { path: 'planejados', redirectTo: 'planejamento' },
       {
         path: 'planejamento',
-        title: 'Planejamento',
+        title: 'Recorrentes',
         loadComponent: () =>
           import('./planning/planning-page/planning-page').then((m) => m.PlanningPage),
       },

@@ -5,23 +5,23 @@
     routerLinkActive="active"
     [routerLinkActiveOptions]="{ exact: true }"
     ariaCurrentWhenActive="page"
-    aria-label="Gastos"
+    [attr.aria-label]="
+      pendingCount() > 0 ? 'Gastos, ' + pendingCount() + ' para resolver' : 'Gastos'
+    "
   >
     <svg lucideReceiptText aria-hidden="true"></svg>
+    @if (pendingCount() > 0) {
+      <span class="badge" aria-hidden="true">{{ pendingCount() }}</span>
+    }
   </a>
   <a
     class="control"
     routerLink="/gastos/planejamento"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
-    [attr.aria-label]="
-      pendingCount() > 0 ? 'Planejamento, ' + pendingCount() + ' para resolver' : 'Planejamento'
-    "
+    aria-label="Recorrentes"
   >
     <svg lucideChartColumn aria-hidden="true"></svg>
-    @if (pendingCount() > 0) {
-      <span class="badge" aria-hidden="true">{{ pendingCount() }}</span>
-    }
   </a>
   <a
     class="control"

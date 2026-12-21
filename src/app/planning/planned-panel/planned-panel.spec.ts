@@ -101,27 +101,14 @@ describe('PlannedPanel', () => {
     return { fixture, element, text };
   }
 
-  async function chooseView(
-    { fixture, element }: Awaited<ReturnType<typeof render>>,
-    value: string,
-  ): Promise<void> {
-    element.querySelector<HTMLInputElement>(`input[value="${value}"]`)!.click();
-    await fixture.whenStable();
-  }
-
-  it('should list what repeats and what happens once together by date', async () => {
+  it('should list only the recurring ones, without choosing a view', async () => {
     const { element, text } = await render();
 
     expect(text('.costs dd')).toEqual(['~R$ 180,00', 'R$ 380,00']);
     expect(text('.group-title')).toEqual(['Sugestões pelo histórico 1']);
-    expect(text('.month-label')).toEqual([
-      'Novembro de 2020 ~R$ 180,00',
-      'Dezembro de 2999 R$ 410,00',
-    ]);
-    expect(element.querySelectorAll('.day-label')).toHaveLength(3);
-    expect(text('app-planned-list .name')).toEqual(['Luz', 'Internet', 'Roller Jam', '1Password']);
-    expect(text('app-planned-list .tag.warning')[0]).toMatch(/^Atrasado \d+ dias$/);
-    expect(element.textContent).toContain('Fibra');
+    expect(element.querySelector('app-segmented-selector')).toBeNull();
+    expect(element.querySelector('app-planned-list')).toBeNull();
+    expect(element.textContent).not.toContain('Roller Jam');
   });
 
   it('should realize a planned expense after confirmation', async () => {
@@ -135,34 +122,12 @@ describe('PlannedPanel', () => {
     expect(realize).toHaveBeenCalledWith(skates, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
   });
 
-  it('should list only what happens once in its own view', async () => {
-    const panel = await render();
-    expect(panel.text('app-segmented-selector .option')).toEqual([
-      'Por data 1 para resolver',
-      'Recorrentes 1 para resolver',
-      'Uma vez',
-    ]);
-    await chooseView(panel, 'once');
-
-    expect(panel.text('app-planned-list .name')).toEqual(['Roller Jam', '1Password']);
-    expect(panel.text('.month-label')).toEqual(['Dezembro de 2999 R$ 310,00']);
-    expect(panel.element.querySelector('app-pending-occurrence-card')).toBeNull();
-    expect(panel.element.querySelector('.suggestion')).toBeNull();
-    expect((await render()).text('app-planned-list .name')).toEqual(['Roller Jam', '1Password']);
-  });
-
   it('should keep the late planned expenses out of the recurring ones that need attention', async () => {
     vi.spyOn(TestBed.inject(ExpensesApi), 'listPlanned').mockReturnValue(
       of([{ ...skates, date: '2020-11-12' }, undated]),
     );
     const panel = await render();
-    expect(panel.text('app-segmented-selector .option')).toEqual([
-      'Por data 2 para resolver',
-      'Recorrentes 1 para resolver',
-      'Uma vez 1 para resolver',
-    ]);
 
-    await chooseView(panel, 'recurring');
     expect(panel.text('.section.attention .section-summary')).toEqual([
       'Precisa de você 1 ~R$ 180,00',
     ]);
@@ -189,7 +154,6 @@ describe('PlannedPanel', () => {
     async function renderWith(items: Recurring[]) {
       vi.spyOn(TestBed.inject(RecurringApi), 'list').mockReturnValue(of(items));
       const panel = await render();
-      await chooseView(panel, 'recurring');
       const chips = () => [
         ...panel.element.querySelectorAll<HTMLButtonElement>(
           '[aria-label="Filtrar recorrentes"] .chip',
@@ -242,12 +206,12 @@ describe('PlannedPanel', () => {
       expect((await renderWith(recurring)).pressed()).toEqual(['true', 'false']);
     });
 
-    it('should keep the selector when all the recurring ones are finished', async () => {
+    it('should keep the filter when all the recurring ones are finished', async () => {
       vi.spyOn(TestBed.inject(ExpensesApi), 'listPlanned').mockReturnValue(of([]));
       vi.spyOn(TestBed.inject(RecurringApi), 'listPending').mockReturnValue(of([]));
       const { element, toggle, groups } = await renderWith([finished]);
 
-      expect(element.querySelector('app-segmented-selector')).not.toBeNull();
+      expect(element.querySelector('[aria-label="Filtrar recorrentes"]')).not.toBeNull();
       expect(element.textContent).toContain('Nenhum recorrente ativo.');
       await toggle(1);
       await toggle(0);
@@ -255,21 +219,10 @@ describe('PlannedPanel', () => {
     });
   });
 
-  it('should open the recurring view for who had chosen to see by group', async () => {
-    localStorage.setItem('visao-dos-planejados', 'group');
-    const { text } = await render();
-
-    expect(text('.section-summary')).toHaveLength(3);
-  });
-
-  it('should group the recurring ones by name with their totals and remember the view', async () => {
+  it('should group the recurring ones by name with their totals', async () => {
     const panel = await render();
     const { text } = panel;
-    await chooseView(panel, 'recurring');
 
-    const selector = panel.element.querySelector('app-segmented-selector')!;
-    const attention = panel.element.querySelector('.section.attention')!;
-    expect(selector.compareDocumentPosition(attention)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(panel.element.querySelectorAll('.section[open], .section .list')).toHaveLength(0);
     const toggled = [...panel.element.querySelectorAll<HTMLDetailsElement>('.section')].map(
       (section) => {
@@ -291,13 +244,6 @@ describe('PlannedPanel', () => {
     expect(text('app-recurring-card .description')).toEqual(['Fibra']);
     expect(panel.element.querySelector('app-expense-card')).toBeNull();
     expect(text('.increase')).toEqual(['Subiu de R$ 90,00 para R$ 100,00 em 05/11/2026']);
-
-    await chooseView(panel, 'date');
-    await chooseView(panel, 'recurring');
-    expect(panel.element.querySelectorAll('.section')).toHaveLength(3);
-    expect(panel.element.querySelectorAll('.section[open], .section .list')).toHaveLength(0);
-
-    expect((await render()).text('.section-summary')[1]).toContain('Casa');
   });
 
   it('should add a suggestion through the form and remember the dismissed ones', async () => {
@@ -309,6 +255,8 @@ describe('PlannedPanel', () => {
       kind: 'new-recurring',
       suggestion,
       date: null,
+      onlyRecurring: true,
+      month: null,
     });
 
     dismiss.click();

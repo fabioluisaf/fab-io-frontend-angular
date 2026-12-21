@@ -10,13 +10,23 @@
         emptyLabel="Sem data"
         [value]="date()"
         [clearLabel]="dateOptional() ? 'Sem data' : null"
-        [labelNote]="dateOptional() ? 'opcional com a fatura' : null"
+        [labelNote]="
+          dateOptional() ? (isCredit() ? 'opcional com a fatura' : 'opcional com o mês') : null
+        "
         [error]="errorFor('date')"
         [startOpen]="copying()"
         (valueChange)="date.set($event)"
       />
       @if (isCredit()) {
         <app-invoice-month-field [installments]="plan.count()" [(value)]="invoiceMonth" />
+      } @else if (choosesMonth() && !date()) {
+        <app-date-field
+          label="Mês"
+          mode="month"
+          emptyLabel="Escolha o mês"
+          [value]="plannedMonth()"
+          (valueChange)="plannedMonth.set($event)"
+        />
       }
     </app-date-row>
 

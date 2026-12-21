@@ -30,6 +30,7 @@ export interface ExpenseDto {
     valorTotalCompra: number;
   };
   dataVencimentoFatura?: string;
+  mesPlanejado?: string;
 }
 
 export interface InstallmentPurchaseDto {
@@ -54,6 +55,7 @@ export interface ExpenseDetailDto {
   descricao: string | null;
   realizado: boolean;
   grupoPlanejamento?: string | null;
+  mesPlanejado?: string | null;
 }
 
 export interface PurchaseDetailDto {
@@ -148,6 +150,7 @@ export function toExpense(dto: ExpenseDto): Expense {
         }
       : null,
     invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
+    plannedMonth: dto.mesPlanejado ?? null,
   };
 }
 
@@ -164,7 +167,12 @@ function toBody(expense: NewExpense) {
 }
 
 export function toExpenseBody(expense: NewExpense) {
-  return { ...toBody(expense), valor: expense.amount, grupoPlanejamento: expense.group };
+  return {
+    ...toBody(expense),
+    valor: expense.amount,
+    grupoPlanejamento: expense.group,
+    mesPlanejado: expense.plannedMonth ?? null,
+  };
 }
 
 export function toPurchaseBody(expense: NewExpense) {
@@ -191,6 +199,7 @@ export function expenseChanges(dados: ExpenseDetailDto): NewExpense {
     realized: dados.realizado,
     installments: 1,
     invoicePeriod: dados.fatura?.dataFechamento.slice(0, 7) ?? null,
+    plannedMonth: dados.mesPlanejado ?? null,
     group: dados.grupoPlanejamento ?? null,
   };
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { LucideChartColumn, LucideClock } from '@lucide/angular';
 import {
   SegmentedSelector,
@@ -9,7 +9,6 @@ import { mediaMatches } from '../../shared/media-matches';
 import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 import { useTimelineScroll } from '../../shared/timeline-scroll';
 import { PlannedPanel } from '../planned-panel/planned-panel';
-import { PlanningAttention } from '../planning-attention';
 
 type PlanningView = 'planned' | 'forecast';
 
@@ -21,12 +20,10 @@ type PlanningView = 'planned' | 'forecast';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlanningPage {
-  private readonly attention = inject(PlanningAttention);
-
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly view = signal<PlanningView>('planned');
   protected readonly views = computed<SelectorOption<PlanningView>[]>(() => [
-    { value: 'planned', label: 'Planejados', count: this.attention.total() },
+    { value: 'planned', label: 'Recorrentes' },
     { value: 'forecast', label: 'Previsão' },
   ]);
 

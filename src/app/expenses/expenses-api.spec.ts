@@ -99,6 +99,7 @@ describe('ExpensesApi', () => {
           },
           installment: { number: 2, count: 3, purchaseId: 'compra', purchaseAmount: 37.5 },
           invoiceDueDate: '2026-12-21',
+          plannedMonth: null,
         },
         {
           id: 'b',
@@ -112,6 +113,7 @@ describe('ExpensesApi', () => {
           institution: { id: 'banco', name: 'Banco', iconUrl: null, color: null },
           installment: null,
           invoiceDueDate: null,
+          plannedMonth: null,
         },
       ],
     });
@@ -449,6 +451,7 @@ describe('ExpensesApi', () => {
       valor: 123.45,
       realizado: true,
       grupoPlanejamento: 'Patins',
+      mesPlanejado: null,
     });
     request.flush({ dados: {} }, { status: 201, statusText: 'Created' });
     expect(done).toHaveBeenCalled();
@@ -548,6 +551,7 @@ describe('ExpensesApi', () => {
       realized: true,
       installments: 1,
       invoicePeriod: '2026-12',
+      plannedMonth: null,
       group: null,
     });
   });
@@ -661,6 +665,7 @@ describe('ExpensesApi', () => {
       faturaPeriodo: '2026-12',
       realizado: true,
       grupoPlanejamento: 'Lazer',
+      mesPlanejado: null,
     });
     update.flush({ dados: {} });
     expect(done).toHaveBeenCalled();

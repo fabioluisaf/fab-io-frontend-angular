@@ -1,3 +1,4 @@
+import { LucidePlus } from '@lucide/angular';
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -37,7 +38,7 @@ export interface MonthDayContext {
 
 @Component({
   selector: 'app-month-deck',
-  imports: [CurrencyPipe, NgTemplateOutlet, PeriodTotal, TodayReturn],
+  imports: [CurrencyPipe, LucidePlus, NgTemplateOutlet, PeriodTotal, TodayReturn],
   templateUrl: './month-deck.html',
   styleUrls: [
     '../period-turner/period-card.css',
@@ -59,6 +60,8 @@ export class MonthDeck {
   readonly month = model.required<string>();
   readonly undated = input<UndatedEntries>(new Map());
   readonly undatedOpened = output<string>();
+  readonly plansUndated = input(false);
+  readonly undatedPlanned = output<string>();
 
   protected readonly weekdays = WEEKDAYS;
   protected readonly undatedId = uniqueId('sem-data');

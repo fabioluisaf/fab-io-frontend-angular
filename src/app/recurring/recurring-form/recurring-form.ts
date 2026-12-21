@@ -9,7 +9,6 @@ import {
   linkedSignal,
   LOCALE_ID,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -83,6 +82,8 @@ export class RecurringForm {
   readonly copyOf = input<Recurring | null>(null);
   readonly suggestion = input<RecurringSuggestion | null>(null);
   readonly initialDate = input<string | null>(null);
+  readonly onlyRecurring = input(false);
+  readonly initialMonth = input<string | null>(null);
   readonly saved = output<void>();
   readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
@@ -110,11 +111,11 @@ export class RecurringForm {
   protected readonly description = linkedSignal(() => this.original()?.description ?? '');
   protected readonly group = linkedSignal(() => this.original()?.group ?? '');
   protected readonly repetition = linkedSignal<Repetition>(
-    () => this.source()?.frequency ?? 'UMA_VEZ',
+    () => this.source()?.frequency ?? (this.onlyRecurring() ? 'MENSAL' : 'UMA_VEZ'),
   );
   protected readonly interval = linkedSignal(() => this.original()?.interval ?? 1);
   private readonly initialStart = computed(() =>
-    this.copying()
+    this.copying() || this.initialMonth()
       ? ''
       : (this.source()?.nextDate ?? this.recurring()?.start ?? this.initialDate() ?? this.today),
   );
@@ -149,8 +150,12 @@ export class RecurringForm {
     return this.once() && !!method && isCreditCard(method);
   });
   protected readonly plan = installmentPlan(this.cents, this.onceOnCredit);
-  protected readonly invoiceMonth = signal('');
-  protected readonly dateOptional = computed(() => this.onceOnCredit() && this.plan.count() === 1);
+  protected readonly invoiceMonth = linkedSignal(() => this.initialMonth() ?? '');
+  protected readonly plannedMonth = linkedSignal(() => this.initialMonth() ?? '');
+  protected readonly dateOptional = computed(() => this.once() && this.plan.count() === 1);
+  protected readonly choosesMonth = computed(
+    () => this.once() && !this.onceOnCredit() && !this.start(),
+  );
   protected readonly visibleMethods = computed(() =>
     this.plan.count() > 1 ? this.methodsByUsage().filter(isCreditCard) : this.methodsByUsage(),
   );
@@ -235,6 +240,7 @@ export class RecurringForm {
           realized: false,
           installments: this.plan.count(),
           invoicePeriod: this.onceOnCredit() ? this.invoiceMonth() || null : null,
+          plannedMonth: this.choosesMonth() ? this.plannedMonth() || null : null,
           installmentAmounts: this.plan.customAmounts(),
         }),
         () => this.saved.emit(),
@@ -267,7 +273,10 @@ export class RecurringForm {
       if (!this.dateOptional()) {
         return 'Informe a data.';
       }
-      return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
+      if (this.onceOnCredit()) {
+        return this.invoiceMonth() ? null : 'Escolha data ou fatura.';
+      }
+      return this.plannedMonth() ? null : 'Escolha data ou mês.';
     }
     return this.editing() && this.scheduleChanged() && this.start() < this.today
       ? 'Já passou.'

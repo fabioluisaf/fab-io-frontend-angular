@@ -74,6 +74,17 @@
                 </ul>
               </div>
             }
+            @if (plansUndated() && block.time !== 'past') {
+              <button
+                type="button"
+                class="plan-undated"
+                [attr.aria-label]="'Planejar gasto sem data em ' + block.title"
+                (click)="undatedPlanned.emit(block.month)"
+              >
+                <svg lucidePlus aria-hidden="true"></svg>
+                Sem data
+              </button>
+            }
           </div>
           <div class="weekdays" aria-hidden="true">
             @for (weekday of weekdays; track weekday) {

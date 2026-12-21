@@ -41,6 +41,8 @@
       [undated]="undated()"
       (monthChange)="turnTo($event)"
       (undatedOpened)="editUndated($event)"
+      [plansUndated]="!addition.disabled()"
+      (undatedPlanned)="planUndated($event)"
     />
   }
   @case ('year') {

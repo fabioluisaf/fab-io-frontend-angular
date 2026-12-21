@@ -37,7 +37,7 @@
   }
 
   <app-schedule-fields
-    [allowOnce]="!editing()"
+    [allowOnce]="!editing() && !onlyRecurring()"
     [(repetition)]="repetition"
     [(interval)]="interval"
     [weekdays]="weekdays()"
@@ -65,7 +65,9 @@
       [label]="startLabel()"
       [clearLabel]="dateOptional() ? 'Sem data' : null"
       [value]="start()"
-      [labelNote]="dateOptional() ? 'opcional com a fatura' : null"
+      [labelNote]="
+        dateOptional() ? (onceOnCredit() ? 'opcional com a fatura' : 'opcional com o mês') : null
+      "
       [hint]="startHint()"
       [error]="errorFor('start')"
       [startOpen]="copying()"
@@ -73,6 +75,14 @@
     />
     @if (onceOnCredit()) {
       <app-invoice-month-field [installments]="plan.count()" [(value)]="invoiceMonth" />
+    } @else if (choosesMonth()) {
+      <app-date-field
+        label="Mês"
+        mode="month"
+        emptyLabel="Escolha o mês"
+        [value]="plannedMonth()"
+        (valueChange)="plannedMonth.set($event)"
+      />
     } @else if (!once()) {
       <app-date-field
         label="Termina em"
@@ -136,7 +146,7 @@
 
   @if (submission.failed()) {
     <p class="form-error" role="alert">
-      Não foi possível salvar o planejamento. Confira os dados e tente de novo.
+      Não foi possível salvar. Confira os dados e tente de novo.
     </p>
   }
 

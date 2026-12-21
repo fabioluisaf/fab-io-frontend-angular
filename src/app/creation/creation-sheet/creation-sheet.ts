@@ -57,6 +57,9 @@ export class CreationSheet {
 
   protected readonly title = computed(() => {
     const request = this.request();
+    if (request?.kind === 'new-recurring' && request.onlyRecurring) {
+      return 'Novo recorrente';
+    }
     return request ? TITLES[request.kind] : '';
   });
   protected readonly requests = computed(() => {

@@ -16,7 +16,7 @@ import { ControlBarState } from './control-bar-state';
     RouterLinkActive,
     LucideCalendarClock,
     LucideChartColumn,
-      LucideReceiptText,
+    LucideReceiptText,
     LucideSettings,
     SlidingIndicator,
   ],

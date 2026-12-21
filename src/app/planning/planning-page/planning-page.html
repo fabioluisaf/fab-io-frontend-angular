@@ -1,8 +1,8 @@
-<h1 class="title">Planejamento</h1>
+<h1 class="title">Recorrentes</h1>
 @if (!wide()) {
   <app-segmented-selector
     class="views"
-    label="Visão do planejamento"
+    label="Visão dos recorrentes"
     [options]="views()"
     [value]="view()"
     (valueChange)="view.set($event)"
@@ -20,11 +20,9 @@
 @if (wide() || view() === 'planned') {
   <app-planned-panel />
 }
-@if (wide() || view() === 'forecast') {
+@if (!wide() && view() === 'forecast') {
   <section class="forecast" aria-labelledby="planejamento-previsao">
-    <h2 class="forecast-title" id="planejamento-previsao" [class.visually-hidden]="!wide()">
-      Previsão
-    </h2>
+    <h2 class="visually-hidden" id="planejamento-previsao">Previsão</h2>
     <app-forecast-panel />
   </section>
 }

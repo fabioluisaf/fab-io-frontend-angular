@@ -130,6 +130,7 @@ describe('RecurringForm', () => {
       realized: false,
       installments: 1,
       invoicePeriod: null,
+      plannedMonth: null,
       installmentAmounts: null,
     });
   });
@@ -210,7 +211,7 @@ describe('RecurringForm', () => {
     );
   });
 
-  it('should offer installments, the invoice and no date only once and on credit', async () => {
+  it('should offer installments and the invoice only once and on credit', async () => {
     await fillOnce();
     await chooseInstallments(2);
     await choose('Mensal');
@@ -223,7 +224,6 @@ describe('RecurringForm', () => {
     await choose('Uma vez');
     expect(element.querySelector('app-installments-field')).toBeNull();
     expect(element.querySelector('app-invoice-month-field')).toBeNull();
-    expect(shortcutLabels(await openDateField('Data'))).not.toContain('Sem data');
 
     await submit();
     expect(createExpense).toHaveBeenCalledWith(
@@ -231,9 +231,45 @@ describe('RecurringForm', () => {
         paymentMethodId: 'pix',
         installments: 1,
         invoicePeriod: null,
+        plannedMonth: null,
         group: null,
       }),
     );
+  });
+
+  it('should plan an expense without date for the chosen month outside the credit', async () => {
+    await fillOnce();
+    await click('.method input[value="pix"]');
+    const date = await openDateField('Data');
+    [...date.querySelectorAll<HTMLButtonElement>('.shortcuts .chip')]
+      .find((chip) => chip.textContent?.trim() === 'Sem data')!
+      .click();
+    await fixture.whenStable();
+    createExpense.mockClear();
+    await submit();
+    expect(element.textContent).toContain('Escolha data ou mês.');
+    expect(createExpense).not.toHaveBeenCalled();
+
+    const month = await openDateField('Mês');
+    month.querySelectorAll<HTMLButtonElement>('.month')[5].click();
+    await submit();
+
+    expect(createExpense).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paymentMethodId: 'pix',
+        date: null,
+        invoicePeriod: null,
+        plannedMonth: expect.stringMatching(/^\d{4}-06$/),
+      }),
+    );
+  });
+
+  it('should start without date in the month it was asked for', async () => {
+    fixture.componentRef.setInput('initialMonth', '2027-02');
+    await fixture.whenStable();
+    await click('.method input[value="pix"]');
+
+    expect(element.textContent).toContain('fev 2027');
   });
 
   it('should repeat on the chosen weekdays and keep at least one', async () => {
@@ -326,6 +362,14 @@ describe('RecurringForm', () => {
       'internet',
       expect.objectContaining({ weekdays: ['QUARTA', 'SABADO'], start: '2026-12-02' }),
     );
+  });
+
+  it('should offer only the repetitions when it creates only recurring ones', async () => {
+    fixture.componentRef.setInput('onlyRecurring', true);
+    await fixture.whenStable();
+
+    expect(element.querySelector('input[value="UMA_VEZ"]')).toBeNull();
+    expect(element.querySelector<HTMLInputElement>('input[value="MENSAL"]')!.checked).toBe(true);
   });
 
   it('should start on the day it was asked for', async () => {

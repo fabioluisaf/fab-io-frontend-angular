@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { InvoiceCards } from '../invoices/invoice-cards';
-import { PlannedViewChoice } from '../planning/planned-view';
 import { PlanningAttention } from '../planning/planning-attention';
 import { SideNavigation } from './side-navigation';
 
@@ -17,7 +16,7 @@ describe('SideNavigation', () => {
         provideRouter([{ path: '**', children: [] }]),
         {
           provide: PlanningAttention,
-          useValue: { total: signal(3), recurringCount: signal(2), onceCount: signal(1) },
+          useValue: { total: signal(3) },
         },
         {
           provide: InvoiceCards,
@@ -60,9 +59,9 @@ describe('SideNavigation', () => {
       sections().map((section) => section.querySelector('.control')!.getAttribute('aria-label')),
     ).toEqual([
       'Voltar ao Fab.io',
-      'Calendário',
+      'Calendário, 3 para resolver',
       'Totais',
-      'Planejamento, 3 para resolver',
+      'Recorrentes',
       'Faturas',
       'Configurações',
     ]);
@@ -72,15 +71,15 @@ describe('SideNavigation', () => {
 
   it('should show the title and the subsections of the hovered section', async () => {
     const { element, sections, labels, dispatch } = await render();
-    const [, , totals, planning] = sections();
+    const [, , totals, , invoices] = sections();
 
-    await dispatch(planning, new MouseEvent('mouseenter'));
-    expect(planning.querySelector('.submenu-title')?.textContent).toBe('Planejamento');
-    expect(labels(planning)).toEqual(['Por data', 'Recorrentes', 'Uma vez']);
+    await dispatch(invoices, new MouseEvent('mouseenter'));
+    expect(invoices.querySelector('.submenu-title')?.textContent).toBe('Faturas');
+    expect(labels(invoices)).toEqual(['Cartão Cometa', 'Cartão Girassol']);
 
-    await dispatch(planning, new MouseEvent('mouseleave'));
+    await dispatch(invoices, new MouseEvent('mouseleave'));
     await dispatch(totals, new MouseEvent('mouseenter'));
-    expect(planning.querySelector('.submenu')).toBeNull();
+    expect(invoices.querySelector('.submenu')).toBeNull();
     expect(totals.querySelector('.submenu')?.textContent?.trim()).toBe('Totais');
 
     await dispatch(element, new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -111,7 +110,7 @@ describe('SideNavigation', () => {
       'Voltar ao Fab.io',
       'Calendário',
       'Totais',
-      'Planejamento',
+      'Recorrentes',
       'Faturas',
       'Configurações',
     ]);
@@ -134,14 +133,7 @@ describe('SideNavigation', () => {
 
   it('should go to the chosen subsection and mark it', async () => {
     const { fixture, sections } = await render(true);
-    const [, , , planning, invoices] = sections();
-
-    planning.querySelectorAll<HTMLElement>('.subsection')[1].click();
-    await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/gastos/planejamento');
-    expect(TestBed.inject(PlannedViewChoice).view()).toBe('recurring');
-    expect(planning.querySelector('.subsection.active')?.textContent).toContain('Recorrentes');
-    expect(invoices.querySelector('.subsection.active')).toBeNull();
+    const invoices = sections()[4];
 
     invoices.querySelectorAll<HTMLElement>('.subsection')[1].click();
     await fixture.whenStable();

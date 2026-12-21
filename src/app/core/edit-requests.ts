@@ -8,7 +8,13 @@ export type EditRequest =
   | { kind: 'copy-expense'; expense: Expense }
   | { kind: 'recurring'; recurring: Recurring }
   | { kind: 'copy-recurring'; recurring: Recurring }
-  | { kind: 'new-recurring'; suggestion: RecurringSuggestion | null; date: string | null };
+  | {
+      kind: 'new-recurring';
+      suggestion: RecurringSuggestion | null;
+      date: string | null;
+      onlyRecurring: boolean;
+      month: string | null;
+    };
 
 @Injectable({ providedIn: 'root' })
 export class EditRequests {
@@ -37,7 +43,33 @@ export class EditRequests {
   }
 
   newRecurring(suggestion: RecurringSuggestion | null = null, date: string | null = null): void {
-    this.pending.set({ kind: 'new-recurring', suggestion, date });
+    this.pending.set({
+      kind: 'new-recurring',
+      suggestion,
+      date,
+      onlyRecurring: false,
+      month: null,
+    });
+  }
+
+  newUndatedPlan(month: string): void {
+    this.pending.set({
+      kind: 'new-recurring',
+      suggestion: null,
+      date: null,
+      onlyRecurring: false,
+      month,
+    });
+  }
+
+  newOnlyRecurring(suggestion: RecurringSuggestion | null = null): void {
+    this.pending.set({
+      kind: 'new-recurring',
+      suggestion,
+      date: null,
+      onlyRecurring: true,
+      month: null,
+    });
   }
 
   consume(): void {

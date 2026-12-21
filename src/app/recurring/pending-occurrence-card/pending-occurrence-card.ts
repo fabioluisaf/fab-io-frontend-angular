@@ -128,7 +128,7 @@ export class PendingOccurrenceCard {
 
   protected confirmSkip(): void {
     const { recurring, date } = this.occurrence();
-    const message = `"${recurring.name}" de ${this.dateLabel()} não será lançado. Para desfazer, abra o histórico dele em Planejamento, na visão Recorrentes.`;
+    const message = `"${recurring.name}" de ${this.dateLabel()} não será lançado. Para desfazer, abra o histórico dele em Recorrentes.`;
     this.skipRequested.set(true);
     afterNextRender(
       () =>

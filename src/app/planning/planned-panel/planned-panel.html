@@ -9,156 +9,105 @@
       <dd>{{ monthly() | currency }}</dd>
     </div>
   </dl>
-  <button type="button" class="chip add" (click)="editRequests.newRecurring()">
+  <button type="button" class="chip add" (click)="editRequests.newOnlyRecurring()">
     <svg lucidePlus aria-hidden="true"></svg>
-    Planejar
+    Novo recorrente
   </button>
 </div>
 
 @if (failed()) {
   <p class="status" role="alert">
-    Não foi possível carregar o planejamento.
+    Não foi possível carregar os recorrentes.
     <button type="button" class="inline-retry" (click)="reload()">Tentar de novo</button>
   </p>
 }
 
-@if (entries().length > 0 || hasRecurring()) {
-  <app-segmented-selector
-    class="views"
-    label="Organizar planejados"
-    scrollable
-    [options]="views()"
-    [value]="view()"
-    (valueChange)="viewChoice.change($event)"
-  >
-    <ng-template let-option>
-      @switch (option.value) {
-        @case ('date') {
-          <svg lucideCalendarDays class="view-icon" aria-hidden="true"></svg>
-        }
-        @case ('recurring') {
-          <svg lucideRepeat class="view-icon" aria-hidden="true"></svg>
-        }
-        @case ('once') {
-          <svg lucideCalendar1 class="view-icon" aria-hidden="true"></svg>
-        }
-      }
-    </ng-template>
-  </app-segmented-selector>
-} @else if (loaded()) {
-  <p class="status">
-    Nada planejado ainda. Planeje gastos que se repetem ou que vão acontecer uma vez só.
-  </p>
-} @else if (!failed()) {
+@if (!loaded() && !failed()) {
   <p class="status" aria-live="polite">Carregando…</p>
 }
 
-@if (view() === 'date') {
-  <app-planned-list
-    [entries]="entries()"
-    (realizeRequested)="confirmations.realize($event)"
-    (deleteRequested)="confirmations.delete($event)"
-  />
-} @else if (view() === 'once') {
-  <app-planned-list
-    [entries]="onceEntries()"
-    (realizeRequested)="confirmations.realize($event)"
-    (deleteRequested)="confirmations.delete($event)"
-  />
-  @if (loaded() && onceEntries().length === 0 && (entries().length > 0 || hasRecurring())) {
-    <p class="status">Nenhum gasto planejado para acontecer uma vez só.</p>
-  }
-} @else {
-  @if (pending().length > 0) {
-    <details
-      class="section attention"
-      [open]="openSections().has('pendentes')"
-      (toggle)="onToggle('pendentes', $event)"
-    >
-      <summary class="section-summary">
-        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
-        <h3 class="section-title">
-          Precisa de você
-          <span class="count">{{ pending().length }}</span>
-        </h3>
-        <strong class="section-total">
-          {{ pendingEstimated() ? '~' : '' }}{{ pendingTotal() | currency }}
-        </strong>
-      </summary>
-      @if (openSections().has('pendentes')) {
-        <ul class="list" role="list">
-          @for (entry of pending(); track entry.key) {
-            <li>
-              @if (entry.kind === 'occurrence') {
-                <app-pending-occurrence-card showDate [occurrence]="entry.occurrence" />
-              }
-            </li>
-          }
-        </ul>
-      }
-    </details>
-  }
-  @if (hasRecurring()) {
-    <div class="chip-row" role="group" aria-label="Filtrar recorrentes">
-      @for (option of statusOptions(); track option.value) {
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="selectedStatuses().has(option.value)"
-          (click)="toggleStatus(option.value)"
-        >
-          {{ option.label }} ({{ option.count }})
-        </button>
-      }
-    </div>
-  }
-  @for (group of groups(); track group.id) {
-    <details
-      class="section"
-      [open]="openSections().has(group.id)"
-      (toggle)="onToggle(group.id, $event)"
-    >
-      <summary class="section-summary">
-        <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
-        <h3 class="section-title">
-          {{ group.title }}
-          <span class="count">{{ group.recurring.length }}</span>
-        </h3>
-        @if (group.monthly !== 0) {
-          <strong class="section-total">
-            {{ group.estimated ? '~' : '' }}{{ group.monthly | currency }}/mês
-          </strong>
+@if (pending().length > 0) {
+  <details
+    class="section attention"
+    [open]="openSections().has('pendentes')"
+    (toggle)="onToggle('pendentes', $event)"
+  >
+    <summary class="section-summary">
+      <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+      <h3 class="section-title">
+        Precisa de você
+        <span class="count">{{ pending().length }}</span>
+      </h3>
+      <strong class="section-total">
+        {{ pendingEstimated() ? '~' : '' }}{{ pendingTotal() | currency }}
+      </strong>
+    </summary>
+    @if (openSections().has('pendentes')) {
+      <ul class="list" role="list">
+        @for (entry of pending(); track entry.key) {
+          <li>
+            @if (entry.kind === 'occurrence') {
+              <app-pending-occurrence-card showDate [occurrence]="entry.occurrence" />
+            }
+          </li>
         }
-      </summary>
-      @if (openSections().has(group.id)) {
-        <ul class="list" role="list">
-          @for (recurring of group.recurring; track recurring.id) {
-            <li>
-              <app-recurring-card
-                [recurring]="recurring"
-                (editRequested)="editRequests.editRecurring(recurring)"
-                (copyRequested)="editRequests.copyRecurring(recurring)"
-                (deleteRequested)="confirmDelete(recurring)"
-              />
-            </li>
-          }
-        </ul>
+      </ul>
+    }
+  </details>
+}
+@if (hasRecurring()) {
+  <div class="chip-row" role="group" aria-label="Filtrar recorrentes">
+    @for (option of statusOptions(); track option.value) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="selectedStatuses().has(option.value)"
+        (click)="toggleStatus(option.value)"
+      >
+        {{ option.label }} ({{ option.count }})
+      </button>
+    }
+  </div>
+}
+@for (group of groups(); track group.id) {
+  <details
+    class="section"
+    [open]="openSections().has(group.id)"
+    (toggle)="onToggle(group.id, $event)"
+  >
+    <summary class="section-summary">
+      <svg lucideChevronDown class="toggle-icon" aria-hidden="true"></svg>
+      <h3 class="section-title">
+        {{ group.title }}
+        <span class="count">{{ group.recurring.length }}</span>
+      </h3>
+      @if (group.monthly !== 0) {
+        <strong class="section-total">
+          {{ group.estimated ? '~' : '' }}{{ group.monthly | currency }}/mês
+        </strong>
       }
-    </details>
-  }
-  @if (loaded() && groups().length === 0 && (entries().length > 0 || hasRecurring())) {
-    <p class="status">{{ emptyRecurringMessage() }}</p>
-  }
+    </summary>
+    @if (openSections().has(group.id)) {
+      <ul class="list" role="list">
+        @for (recurring of group.recurring; track recurring.id) {
+          <li>
+            <app-recurring-card
+              [recurring]="recurring"
+              (editRequested)="editRequests.editRecurring(recurring)"
+              (copyRequested)="editRequests.copyRecurring(recurring)"
+              (deleteRequested)="confirmDelete(recurring)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  </details>
+}
+@if (loaded() && groups().length === 0) {
+  <p class="status">{{ emptyRecurringMessage() }}</p>
 }
 
-@if (view() !== 'recurring' && shownEntries().length > 0) {
-  <p class="field-hint">
-    Cada gasto aparece no mês da própria data. Na Previsão, o crédito entra no mês em que a fatura
-    vence.
-  </p>
-}
-
-@if (view() !== 'once' && suggestions().length > 0) {
+@if (suggestions().length > 0) {
   <section class="group" aria-labelledby="recorrentes-sugestoes">
     <h3 class="group-title" id="recorrentes-sugestoes">
       <svg lucideSparkles aria-hidden="true"></svg>
@@ -179,7 +128,7 @@
             · próxima em {{ suggestion.nextDate | date: 'dd/MM/yyyy' }}
           </p>
           <div class="chip-row">
-            <button type="button" class="chip" (click)="editRequests.newRecurring(suggestion)">
+            <button type="button" class="chip" (click)="editRequests.newOnlyRecurring(suggestion)">
               Adicionar
             </button>
             <button type="button" class="chip" (click)="dismiss(suggestion)">Dispensar</button>
