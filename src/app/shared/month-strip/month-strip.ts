@@ -23,6 +23,7 @@ import { WIDE_SCREEN_QUERY } from '../wide-screen';
 
 export interface MonthBar {
   amount: number;
+  planned?: number;
   description: string;
 }
 
@@ -121,6 +122,11 @@ export class MonthStrip {
   protected barSize(key: string): number {
     const amount = this.bars()?.get(key)?.amount ?? 0;
     return amount > 0 ? (amount / this.largestBar()) * 100 : 0;
+  }
+
+  protected plannedShare(key: string): number {
+    const bar = this.bars()?.get(key);
+    return bar?.planned && bar.amount > 0 ? Math.min(100, (bar.planned / bar.amount) * 100) : 0;
   }
 
   protected updateScrollEdges(): void {

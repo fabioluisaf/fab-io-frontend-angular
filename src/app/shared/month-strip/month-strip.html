@@ -29,7 +29,10 @@
           >
             @if (bars()) {
               <span class="bar-area" aria-hidden="true">
-                <span class="bar" [style.block-size.%]="barSize(month.key)"></span>
+                <span class="bar" [style.block-size.%]="barSize(month.key)">
+                  <span class="bar-planned" [style.block-size.%]="plannedShare(month.key)"></span>
+                  <span class="bar-spent"></span>
+                </span>
               </span>
             }
             {{ month.label }}

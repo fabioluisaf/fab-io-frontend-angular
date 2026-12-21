@@ -151,7 +151,11 @@ export class InvoicesPage {
           const amount = formatCurrency(total, this.locale, 'R$', 'BRL');
           return [
             invoice.dueDate.slice(0, 7),
-            { amount: total, description: `${estimated ? '~' : ''}${amount} planejados` },
+            {
+              amount: total,
+              planned: total - invoice.total,
+              description: `${estimated ? '~' : ''}${amount} planejados`,
+            },
           ];
         }),
       ),
