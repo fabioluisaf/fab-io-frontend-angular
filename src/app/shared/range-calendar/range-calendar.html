@@ -1,0 +1,47 @@
+@let current = shown();
+<div class="header">
+  <button type="button" class="nav" aria-label="Mês anterior" (click)="step(-1)">
+    <svg lucideChevronLeft aria-hidden="true"></svg>
+  </button>
+  <p class="hint" aria-live="polite">{{ hint() }}</p>
+  <button type="button" class="nav" aria-label="Próximo mês" (click)="step(1)">
+    <svg lucideChevronRight aria-hidden="true"></svg>
+  </button>
+</div>
+
+<div class="months" (mouseleave)="hovered.set(null)">
+  @for (month of months(); track month.key) {
+    <section class="month" role="group" [attr.aria-label]="month.title">
+      <h3 class="month-title">{{ month.title }}</h3>
+      <div class="weekdays" aria-hidden="true">
+        @for (weekday of weekdays; track $index) {
+          <span>{{ weekday }}</span>
+        }
+      </div>
+      <div class="days">
+        @for (cell of month.cells; track $index) {
+          @if (cell) {
+            <button
+              type="button"
+              class="day"
+              [class.in-range]="inRange(cell.iso)"
+              [class.range-start]="cell.iso === current?.start"
+              [class.range-end]="cell.iso === current?.end"
+              [class.today]="cell.iso === today"
+              [attr.aria-label]="cell.label"
+              [attr.aria-pressed]="inRange(cell.iso)"
+              [attr.aria-current]="cell.iso === today ? 'date' : null"
+              (mouseenter)="hovered.set(cell.iso)"
+              (focus)="hovered.set(cell.iso)"
+              (click)="pick(cell.iso)"
+            >
+              <span class="number">{{ cell.day }}</span>
+            </button>
+          } @else {
+            <span class="blank" aria-hidden="true"></span>
+          }
+        }
+      </div>
+    </section>
+  }
+</div>

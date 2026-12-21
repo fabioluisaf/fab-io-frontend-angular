@@ -972,3 +972,18 @@ dialog .sheet-body:has(> .sheet-panel) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+.auto-hide-scrollbar {
+  scrollbar-color: color-mix(in srgb, var(--color-text) 35%, transparent) transparent;
+  transition: scrollbar-color var(--motion-duration-default) ease;
+}
+
+.auto-hide-scrollbar.scrollbar-idle {
+  scrollbar-color: transparent transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-hide-scrollbar {
+    transition: none;
+  }
+}

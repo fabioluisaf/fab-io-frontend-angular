@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { monthDates } from '../shared/date-range';
 import { ExpensesApi } from './expenses-api';
 import { buildExpense } from './testing/expense-builder';
 
@@ -144,7 +145,7 @@ describe('ExpensesApi', () => {
       { kind: 'name' as const, id: 'açaí', label: '“açaí”' },
       { kind: 'category' as const, id: 'Lazer', label: 'Lazer' },
     ];
-    api.getFilteredTotals('2026-02', filters).subscribe(result);
+    api.getFilteredTotals(monthDates('2026-02'), filters).subscribe(result);
 
     const request = http.expectOne((req) => req.url === '/api/gastos/totais');
     expect(request.request.params.get('inicio')).toBe('2026-02-01');

@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { API_URL, ApiPage, ApiResponse, MAX_PAGE_SIZE, Page, toPage } from '../core/api';
 import { PaymentUsageApi } from '../payment-methods/payment-usage-api';
+import { DateRange, monthDates } from '../shared/date-range';
 import {
   Expense,
   ExpenseFilter,
@@ -30,7 +31,6 @@ import {
   toPeriod,
   toPurchaseBody,
 } from './expense-dto';
-import { parsePeriodKey } from './timeline';
 
 export const EXPENSE_PAGE_SIZE = 50;
 
@@ -52,10 +52,8 @@ function withFilters(params: HttpParams, filters: readonly ExpenseFilter[]): Htt
   );
 }
 
-function monthParams(periodKey: string): HttpParams {
-  const { year, month } = parsePeriodKey(periodKey);
-  const lastDay = new Date(year, month, 0).getDate();
-  return new HttpParams().set('inicio', `${periodKey}-01`).set('fim', `${periodKey}-${lastDay}`);
+function rangeParams({ start, end }: DateRange): HttpParams {
+  return new HttpParams().set('inicio', start).set('fim', end);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -130,6 +128,17 @@ export class ExpensesApi {
     });
   }
 
+  listRange(
+    range: DateRange,
+    filters: readonly ExpenseFilter[],
+  ): Observable<{ realized: Expense[]; planned: Expense[] }> {
+    const params = withFilters(rangeParams(range), filters);
+    return forkJoin({
+      realized: this.listAll('realized', params),
+      planned: this.listAll('planned', params),
+    });
+  }
+
   listRealizedSince(date: string): Observable<Expense[]> {
     const reachedStart = (items: readonly Expense[]) => (items.at(-1)?.date ?? date) < date;
 
@@ -160,7 +169,7 @@ export class ExpensesApi {
   }
 
   getMonthTotals(periodKey: string): Observable<MonthTotals> {
-    const params = monthParams(periodKey).set('size', MAX_PAGE_SIZE);
+    const params = rangeParams(monthDates(periodKey)).set('size', MAX_PAGE_SIZE);
     return forkJoin([
       this.http.get<ApiPage<CategoryTotalDto>>(`${API_URL}/gastos/totais/categoria`, { params }),
       this.http.get<ApiPage<PaymentTotalDto>>(`${API_URL}/gastos/totais/metodo-pagamento`, {
@@ -175,12 +184,12 @@ export class ExpensesApi {
   }
 
   getFilteredTotals(
-    periodKey: string,
+    range: DateRange,
     filters: readonly ExpenseFilter[],
   ): Observable<FilteredTotals> {
     return this.http
       .get<ApiResponse<{ realizado: number; planejado: number }>>(`${API_URL}/gastos/totais`, {
-        params: withFilters(monthParams(periodKey), filters),
+        params: withFilters(rangeParams(range), filters),
       })
       .pipe(map(({ dados }) => ({ realized: dados.realizado, planned: dados.planejado })));
   }

@@ -19,18 +19,18 @@ export class ExpenseListSelection {
     return this.amounts().has(id);
   }
 
-  set(expense: Expense, selected: boolean): void {
+  set(expense: Expense, selected: boolean, amount = listedAmount(expense)): void {
     const next = new Map(this.amounts());
     if (selected) {
-      next.set(expense.id, listedAmount(expense));
+      next.set(expense.id, amount);
     } else {
       next.delete(expense.id);
     }
     this.amounts.set(next);
   }
 
-  toggle(expense: Expense): void {
-    this.set(expense, !this.has(expense.id));
+  toggle(expense: Expense, amount = listedAmount(expense)): void {
+    this.set(expense, !this.has(expense.id), amount);
   }
 
   retain(ids: ReadonlySet<string>): void {

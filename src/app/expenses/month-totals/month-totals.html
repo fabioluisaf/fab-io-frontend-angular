@@ -1,14 +1,16 @@
 @let data = totals();
-<h2 class="title">Totais de {{ periodLabel() }}</h2>
+<div class="summary">
+  <h2 class="title">Totais de {{ periodLabel() }}</h2>
 
-<div class="overall">
-  <p class="overall-realized">{{ data.realized | currency }}</p>
-  <p class="overall-planned">de {{ data.planned | currency }} planejados</p>
+  <div class="overall">
+    <p class="overall-realized">{{ data.realized | currency }}</p>
+    <p class="overall-planned">de {{ data.planned | currency }} planejados</p>
+  </div>
+
+  <ng-content />
 </div>
 
-<ng-content />
-
-<section class="group" [attr.aria-labelledby]="idPrefix + '-metodo'">
+<section class="group" appAutoHideScrollbar [attr.aria-labelledby]="idPrefix + '-metodo'">
   <h3 class="group-title" [id]="idPrefix + '-metodo'">Por método de pagamento</h3>
   <ul class="rows" role="list">
     @for (row of paymentRows(); track row.line.id) {
@@ -37,7 +39,7 @@
   </ul>
 </section>
 
-<section class="group" [attr.aria-labelledby]="idPrefix + '-categoria'">
+<section class="group" appAutoHideScrollbar [attr.aria-labelledby]="idPrefix + '-categoria'">
   <h3 class="group-title" [id]="idPrefix + '-categoria'">Por categoria</h3>
   <ul class="rows" role="list">
     @for (row of categoryRows(); track row.line.id) {
@@ -64,3 +66,5 @@
     }
   </ul>
 </section>
+
+<ng-content select="[totalsAside]" />

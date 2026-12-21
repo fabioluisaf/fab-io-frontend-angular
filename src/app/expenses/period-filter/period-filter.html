@@ -1,0 +1,32 @@
+<button
+  type="button"
+  class="trigger"
+  aria-haspopup="dialog"
+  [class.active]="range() !== null"
+  [attr.aria-label]="description()"
+  [attr.title]="description()"
+  [attr.popovertarget]="panelId"
+  [style.anchor-name]="'--' + panelId"
+>
+  <svg lucideCalendarRange aria-hidden="true"></svg>
+  <span class="label">{{ label() }}</span>
+</button>
+<div
+  #panel
+  popover
+  class="panel"
+  role="dialog"
+  aria-label="Escolher período"
+  [id]="panelId"
+  [style.position-anchor]="'--' + panelId"
+  (toggle)="onToggle($event)"
+>
+  @if (open()) {
+    <app-range-calendar [range]="range()" (picked)="choose($event)" />
+    <div class="actions">
+      <button type="button" class="clear" [disabled]="range() === null" (click)="choose(null)">
+        Limpar período
+      </button>
+    </div>
+  }
+</div>

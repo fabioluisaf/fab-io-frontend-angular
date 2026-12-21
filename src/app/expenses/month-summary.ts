@@ -2,6 +2,7 @@ import { computed, inject, linkedSignal, Signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { DataChanges } from '../core/data-changes';
+import { DateRange, monthDates } from '../shared/date-range';
 import { isoMonth } from '../shared/iso-date';
 import { onChange } from '../shared/on-change';
 import { valueOr } from '../shared/resource-value';
@@ -23,10 +24,13 @@ export interface MonthSummary {
 export function monthSummary(
   period: Signal<string>,
   enabled: () => boolean = () => true,
+  range: () => DateRange | null = () => null,
 ): MonthSummary {
   const api = inject(ExpensesApi);
   const filters = inject(ExpenseFilters).active;
   const dataVersion = inject(DataChanges).expenses;
+
+  const narrowed = () => filters().length > 0 || range() !== null;
 
   const periods = rxResource({
     params: () => (enabled() ? {} : undefined),
@@ -38,10 +42,10 @@ export function monthSummary(
   });
   const filtered = rxResource({
     params: () =>
-      enabled() && filters().length > 0
-        ? { period: period(), filters: filters(), version: dataVersion() }
+      enabled() && narrowed()
+        ? { range: range() ?? monthDates(period()), filters: filters(), version: dataVersion() }
         : undefined,
-    stream: ({ params }) => api.getFilteredTotals(params.period, params.filters),
+    stream: ({ params }) => api.getFilteredTotals(params.range, params.filters),
   });
   const totalsFailed = computed(() => totals.status() === 'error');
 
@@ -74,8 +78,7 @@ export function monthSummary(
     totalsFailed,
     filtered: linkedSignal<FilteredTotals | undefined, FilteredTotals | undefined>({
       source: () => valueOr(filtered, undefined),
-      computation: (value, previous) =>
-        value ?? (filters().length > 0 ? previous?.value : undefined),
+      computation: (value, previous) => value ?? (narrowed() ? previous?.value : undefined),
     }).asReadonly(),
     filteredLoading: filtered.isLoading,
     refresh,

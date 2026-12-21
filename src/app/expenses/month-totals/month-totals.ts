@@ -8,6 +8,7 @@ import {
   TotalLine,
 } from '../expense';
 import { TotalRow } from './total-row';
+import { AutoHideScrollbar } from '../../shared/auto-hide-scrollbar';
 import { uniqueId } from '../../shared/unique-id';
 
 interface FilterRow<T extends TotalLine> {
@@ -24,7 +25,7 @@ function largestPlanned(lines: readonly TotalLine[]): number {
 
 @Component({
   selector: 'app-month-totals',
-  imports: [CurrencyPipe, TotalRow],
+  imports: [AutoHideScrollbar, CurrencyPipe, TotalRow],
   templateUrl: './month-totals.html',
   styleUrl: './month-totals.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

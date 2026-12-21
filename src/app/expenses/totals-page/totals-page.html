@@ -18,15 +18,24 @@
     >
       <div class="breakdown">
         <app-totals-breakdown
-          [filtering]="filters().length > 0"
+          [filtering]="narrowed()"
           [filteredTotal]="summary.filtered()?.realized ?? null"
           [filteredLoading]="summary.filteredLoading()"
           (filtersCleared)="clearFilters()"
         />
-        @if (filters().length > 0) {
+        @if (filters().length > 0 && !wide()) {
           <a class="open-expenses" routerLink="/gastos">Ver gastos filtrados</a>
         }
       </div>
+      @if (wide()) {
+        <app-totals-expenses
+          totalsAside
+          class="aside"
+          [month]="period()"
+          [filters]="filters()"
+          [(customRange)]="range"
+        />
+      }
     </app-month-totals>
   } @else if (summary.totalsFailed()) {
     <p class="feedback" role="alert">
@@ -39,3 +48,7 @@
     <p class="feedback">Carregando totais…</p>
   }
 </section>
+
+@if (selection.count(); as count) {
+  <app-selection-total [count]="count" [total]="selection.total()" (cleared)="selection.clear()" />
+}
