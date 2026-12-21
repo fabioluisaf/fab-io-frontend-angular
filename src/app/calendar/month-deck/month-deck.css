@@ -139,6 +139,6 @@
 
 .days {
   flex: 1;
-  grid-auto-rows: minmax(max(8.75em, calc((100% - (var(--weeks) - 1) * 1px) / var(--weeks))), auto);
+  grid-auto-rows: minmax(max(10em, calc((100% - (var(--weeks) - 1) * 1px) / var(--weeks))), auto);
   gap: 1px;
 }

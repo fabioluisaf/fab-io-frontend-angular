@@ -134,17 +134,17 @@
       </ul>
     }
     @if (view() === 'month') {
-      <div class="day-footer">
-        @if (day.entries.length > shown.length) {
-          <span class="more"
-            >+ {{ day.entries.length - shown.length }}
-            {{ day.entries.length - shown.length === 1 ? 'gasto' : 'gastos' }}</span
-          >
-        }
-        @if (shown.length >= monthDayEntries) {
+      @if (shown.length >= monthDayEntries) {
+        <div class="day-footer">
+          @if (day.entries.length > shown.length) {
+            <span class="more"
+              >+ {{ day.entries.length - shown.length }}
+              {{ day.entries.length - shown.length === 1 ? 'gasto' : 'gastos' }}</span
+            >
+          }
           <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
-        }
-      </div>
+        </div>
+      }
     } @else {
       <div class="ghost-slot">
         <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
