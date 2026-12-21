@@ -23,9 +23,7 @@
           class="control"
           [routerLink]="section.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="
-            section.id === 'home' || section.id === 'expenses' ? exactMatch : prefixMatch
-          "
+          [routerLinkActiveOptions]="section.id === 'home' ? exactMatch : prefixMatch"
           ariaCurrentWhenActive="page"
           [attr.aria-label]="
             section.count > 0
@@ -39,9 +37,6 @@
             }
             @case ('calendar') {
               <svg lucideCalendarDays class="icon" aria-hidden="true"></svg>
-            }
-            @case ('expenses') {
-              <svg lucideReceiptText class="icon" aria-hidden="true"></svg>
             }
             @case ('totals') {
               <svg lucideChartPie class="icon" aria-hidden="true"></svg>

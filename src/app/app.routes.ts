@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { WIDE_SCREEN_QUERY } from './shared/wide-screen';
 import type { SettingsPage } from './settings/settings-page/settings-page';
 
 export const routes: Routes = [
@@ -19,6 +21,11 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'Gastos',
+        canActivate: [
+          () =>
+            !matchMedia(WIDE_SCREEN_QUERY).matches ||
+            inject(Router).createUrlTree(['/gastos/calendario']),
+        ],
         loadComponent: () =>
           import('./expenses/expenses-page/expenses-page').then((m) => m.ExpensesPage),
       },

@@ -8,7 +8,6 @@ import {
   LucideChartPie,
   LucideLayoutGrid,
   LucideMenu,
-  LucideReceiptText,
   LucideSettings,
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
@@ -17,7 +16,7 @@ import { PLANNED_VIEW_LABELS, PlannedView, PlannedViewChoice } from '../planning
 import { PlanningAttention } from '../planning/planning-attention';
 import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
 
-type SectionId = 'home' | 'calendar' | 'expenses' | 'totals' | 'planning' | 'invoices' | 'settings';
+type SectionId = 'home' | 'calendar' | 'totals' | 'planning' | 'invoices' | 'settings';
 
 interface Subsection {
   id: string;
@@ -47,7 +46,6 @@ const PLANNED_VIEWS: readonly PlannedView[] = ['date', 'recurring', 'once'];
     LucideChartPie,
     LucideLayoutGrid,
     LucideMenu,
-    LucideReceiptText,
     LucideSettings,
     RouterLink,
     RouterLinkActive,
@@ -129,7 +127,6 @@ export class SideNavigation {
       count: 0,
       subsections: [],
     },
-    { id: 'expenses', label: 'Gastos', path: '/gastos', count: 0, subsections: [] },
     { id: 'totals', label: 'Totais', path: '/gastos/totais', count: 0, subsections: [] },
     {
       id: 'planning',
