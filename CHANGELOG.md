@@ -3,6 +3,27 @@
 ## 3.1.0
 - Calendário: os gastos recorrentes têm a ponta direita em seta, nas visões de mês, semana e dia, para diferenciar dos planejados uma única vez. Com o back dos gastos 2.12.0, os já lançados ou vinculados a um recorrente também, e ganham a tag "Recorrente" na visão de dia.
 
+## 3.0.1
+- Correção: o calendário não mostra mais os totais do mês e do ano. Eles somavam pela data da compra, sem considerar a fatura.
+
+## 3.0.0
+- Precisa da API dos gastos 2.11.0.
+- Totais: os meses aparecem em um gráfico de barras, com o realizado e o planejado de cada um.
+- Faturas: os gastos não realizados têm borda tracejada, e a parte planejada das barras do gráfico ficou mais escura.
+
+## 2.29.0
+- Precisa da API dos gastos 2.10.0.
+- Computador: barra lateral no lugar da barra de controles. Mostra só os ícones, com o nome e as subtelas ao passar o mouse, e expande pelo botão de menu.
+- Calendário: nova tela principal dos gastos no computador, no lugar da lista, com visões de ano, mês, semana e dia em um baralho de cards. Tem a fatura aberta no topo, a distância até hoje na aba de cada card e o botão "Hoje". Dias com planejado de hoje ou atrasado ficam amarelados. No celular, a lista continua sendo a tela principal.
+- Totais: nova tela no computador, com faturas abertas, totais por método e por categoria, a lista dos gastos do mês com busca, período e seleção, e a previsão embaixo.
+- Recorrentes: a tela de planejamento passa a ter só os recorrentes e o botão "Novo recorrente". O contador de pendências vai para o Calendário no menu lateral e para Gastos na barra do celular.
+- Planejar um gasto sem data em um mês, com qualquer método de pagamento, pelo botão "Sem data" da visão de mês.
+- Criar e editar: o cadastro abre em uma janela central no computador, um botão alterna entre realizado e planejado, e os erros aparecem ao lado do nome do campo, sem deslocar a tela.
+- Cards de gasto: todos com a mesma altura quando fechados e, no computador, com categoria, instituição e tipo de pagamento em um bloco à esquerda. Sai a etiqueta "Automático".
+- Faturas: em duas colunas no computador, com o gráfico mais alto e a parte planejada no mês em destaque.
+- Configurações: viram uma página no computador, com tema e tamanho da fonte em lista. No celular continuam na gaveta.
+- O aviso de sem conexão segue o back da tela aberta: o dos alongamentos fora do ar não bloqueia mais os gastos, e vice-versa.
+
 ## 2.28.0
 - Gavetas (em todos os apps): com o conteúdo já no topo, arrastar para baixo em qualquer ponto da gaveta funciona como puxar a barrinha e fecha ou baixa a gaveta. Com o conteúdo já no fim, arrastar para cima a expande. Só vale se o arrasto começar com a rolagem já no limite: quem rola até o topo e continua puxando precisa soltar e arrastar de novo.
 - Correção: no alongamentos, arrastar o dedo sobre o cronômetro não rola mais a lista de trás.
