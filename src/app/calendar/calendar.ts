@@ -17,6 +17,7 @@ export interface CalendarEntry {
   amount: number;
   estimated: boolean;
   state: CalendarEntryState;
+  recurring: boolean;
   category: string;
   institutionName: string;
   paymentLabel: string;
@@ -69,6 +70,7 @@ export function calendarEntries(
               amount: expense.installment?.purchaseAmount ?? expense.amount,
               estimated: false,
               state: 'realized',
+              recurring: expense.recurring,
               ...entryOrigin(expense),
             },
           ],
@@ -245,6 +247,7 @@ function plannedEntry(entry: PlanEntry, date: string, state: CalendarEntryState)
     amount: entry.amount,
     estimated: entry.estimated,
     state,
+    recurring: entry.kind === 'occurrence',
     ...entryOrigin(source),
   };
 }

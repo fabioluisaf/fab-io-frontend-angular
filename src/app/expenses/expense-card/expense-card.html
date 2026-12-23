@@ -9,6 +9,7 @@
   [planned]="!item.realized"
   [attention]="late() !== null"
   [dashed]="dashedWhenPlanned()"
+  [arrow]="recurring()"
   [detailsId]="item.installment ? detailsId : null"
   [startActions]="startActions()"
   [endAction]="endAction"

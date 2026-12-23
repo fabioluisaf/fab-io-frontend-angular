@@ -11,6 +11,11 @@
     [style.--institution-color]="item.institution.color"
     [style.--payment-color]="paymentColor()"
   >
+    @if (arrow()) {
+      <app-arrow-shape
+        [dashed]="!(selectable() && selected()) && (attention() || (planned() && dashed()))"
+      />
+    }
     @if (wide()) {
       <div class="origin">
         <p class="origin-category origin-text">{{ category() }}</p>

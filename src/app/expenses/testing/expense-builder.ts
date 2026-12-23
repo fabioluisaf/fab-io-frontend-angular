@@ -19,6 +19,7 @@ export function buildExpense(overrides: Partial<Expense> = {}): Expense {
     installment: null,
     invoiceDueDate: null,
     plannedMonth: null,
+    recurring: false,
     ...overrides,
   };
 }

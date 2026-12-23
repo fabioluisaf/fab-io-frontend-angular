@@ -64,6 +64,27 @@ describe('calendar', () => {
     ]);
   });
 
+  it('should tell the recurring expenses apart, planned or already realized', () => {
+    const realized = [
+      buildExpense({ id: 'r', date: today, recurring: true }),
+      buildExpense({ id: 's', date: today }),
+    ];
+
+    const marks = [...calendarEntries(realized, [], today), ...entries].map(
+      ({ key, recurring }) => [key, recurring],
+    );
+
+    expect(marks).toEqual([
+      ['r', true],
+      ['s', false],
+      ['a', false],
+      ['b', false],
+      ['c', false],
+      ['internet-2026-12-18', true],
+      ['d', false],
+    ]);
+  });
+
   it('should flag the days with a late planned expense or one for today', () => {
     const days = calendarMonth('2026-12', entriesByDate(entries)).days;
     const flagged = days.filter(({ needsAction }) => needsAction).map(({ date }) => date);

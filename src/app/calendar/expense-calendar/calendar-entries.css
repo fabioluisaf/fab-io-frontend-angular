@@ -58,6 +58,29 @@
   border-color: var(--color-warning);
 }
 
+.entry.recurring {
+  --arrow-tip: 0.75em;
+  --arrow-radius: 0.375em;
+  --line-start: transparent;
+  --line-end: transparent;
+
+  position: relative;
+  border-color: transparent;
+  background: none;
+  isolation: isolate;
+}
+
+.recurring.planned {
+  --line-start: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  --line-end: var(--line-start);
+}
+
+.recurring.today,
+.recurring.late {
+  --line-start: var(--color-warning);
+  --line-end: var(--color-warning);
+}
+
 .entry-name,
 .entry-amount {
   font-size: 0.75em;

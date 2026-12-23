@@ -1,0 +1,72 @@
+/*
+ * Fundo e contorno de um item com a ponta à direita. Quem usa define as cores:
+ * --start-color, --end-color, --fill-strength e --fill-base no fundo, e
+ * --line-start e --line-end no contorno.
+ */
+:host {
+  --tip-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 70' preserveAspectRatio='none'%3E%3Cpath d='M0 0H2Q5 0 9 7.6L19.4 27.4Q23.4 35 19.4 42.6L9 62.4Q5 70 2 70H0' /%3E%3C/svg%3E");
+  --tip-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 70' preserveAspectRatio='none'%3E%3Cpath d='M0 0H2Q5 0 9 7.6L19.4 27.4Q23.4 35 19.4 42.6L9 62.4Q5 70 2 70H0' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: var(--arrow-radius) 0 0 var(--arrow-radius);
+  pointer-events: none;
+}
+
+:host(.dashed) {
+  --tip-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 70' preserveAspectRatio='none'%3E%3Cpath d='M0 0H2Q5 0 9 7.6L19.4 27.4Q23.4 35 19.4 42.6L9 62.4Q5 70 2 70H0' fill='none' stroke='%23000' vector-effect='non-scaling-stroke' stroke-dasharray='3 2.5'/%3E%3C/svg%3E");
+}
+
+:host::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--start-color) var(--fill-strength), var(--fill-base)),
+    color-mix(in srgb, var(--end-color) var(--fill-strength), var(--fill-base))
+  );
+  content: '';
+  mask:
+    linear-gradient(#000 0 0) left / calc(100% - var(--arrow-tip) + 0.5px) 100% no-repeat,
+    var(--tip-fill) right / var(--arrow-tip) 100% no-repeat;
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.line::before {
+  position: absolute;
+  inset: 0 var(--arrow-tip) 0 0;
+  padding: 1px 0 1px 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--line-start), var(--line-end));
+  content: '';
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.line::after {
+  position: absolute;
+  inset: 0 0 0 auto;
+  inline-size: var(--arrow-tip);
+  background-color: var(--line-end);
+  content: '';
+  mask:
+    var(--tip-line) center / 100% 100% no-repeat,
+    linear-gradient(#000 0 0) 0 0 / 12% 1px no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 12% 1px no-repeat;
+}
+
+:host(.dashed) .line::before {
+  padding: 0;
+  border: 1px dashed var(--line-start);
+  border-inline-end: 0;
+  background: none;
+  mask: none;
+}

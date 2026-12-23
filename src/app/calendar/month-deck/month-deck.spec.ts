@@ -117,6 +117,7 @@ describe('MonthDeck', () => {
       amount: 80,
       estimated: false,
       state: 'planned',
+      recurring: false,
       category: 'Outros',
       institutionName: 'Banco',
       paymentLabel: 'Crédito',

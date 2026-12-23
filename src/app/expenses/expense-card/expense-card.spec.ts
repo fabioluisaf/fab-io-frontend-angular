@@ -88,6 +88,25 @@ describe('ExpenseCard', () => {
     expect(card()).toContain('dashed');
   });
 
+  it('should mark the recurring expenses only when asked to', () => {
+    configure();
+    const fixture = TestBed.createComponent(ExpenseCard);
+    fixture.componentRef.setInput('expense', buildExpense({ recurring: true }));
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('app-arrow-shape')).toBeNull();
+    expect(tags(element)).not.toContain('Recorrente');
+
+    fixture.componentRef.setInput('markRecurring', true);
+    fixture.detectChanges();
+    expect(element.querySelector('app-arrow-shape')).not.toBeNull();
+    expect(tags(element)).toContain('Recorrente');
+
+    fixture.componentRef.setInput('expense', buildExpense());
+    fixture.detectChanges();
+    expect(element.querySelector('app-arrow-shape')).toBeNull();
+  });
+
   it('should point out the planned expenses of today and the ones whose day has passed', () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 1), toFake: ['Date'] });
     const lateness = (overrides: Partial<Expense>) => {

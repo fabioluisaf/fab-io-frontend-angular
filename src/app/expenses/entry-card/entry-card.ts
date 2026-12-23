@@ -24,6 +24,7 @@ import {
 import { ActionSwipe } from '../../shared/action-swipe/action-swipe';
 import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
 import { ActionId, ItemAction, StartActions } from '../../shared/actions-menu/item-action';
+import { ArrowShape } from '../../shared/arrow-shape/arrow-shape';
 import { checkedValue } from '../../shared/input-value';
 import { mediaMatches } from '../../shared/media-matches';
 import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
@@ -71,19 +72,21 @@ function isCut(element: HTMLElement): boolean {
   imports: [
     ActionsMenu,
     ActionSwipe,
+    ArrowShape,
     CurrencyPipe,
     LucideChevronDown,
     LucideRepeat,
     NgOptimizedImage,
   ],
   templateUrl: './entry-card.html',
-  styleUrl: './entry-card.css',
+  styleUrls: ['./entry-card.css', './entry-card-arrow.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.planned]': 'planned()',
     '[class.compact]': 'compact()',
     '[class.attention]': 'attention()',
     '[class.dashed]': 'dashed()',
+    '[class.arrow]': 'arrow()',
     '[class.expandable]': 'expandable()',
     '[class.selectable]': 'selectable()',
     '[class.selected]': 'selectable() && selected()',
@@ -105,6 +108,7 @@ export class EntryCard {
   readonly planned = input(false, { transform: booleanAttribute });
   readonly attention = input(false);
   readonly dashed = input(false, { transform: booleanAttribute });
+  readonly arrow = input(false, { transform: booleanAttribute });
   readonly detailsId = input<string | null>(null);
   readonly expanded = model(false);
   readonly uniform = input(true);

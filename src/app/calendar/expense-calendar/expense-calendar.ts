@@ -13,6 +13,7 @@ import { CurrentDay } from '../../core/current-day';
 import { EditRequests } from '../../core/edit-requests';
 import { Expense } from '../../expenses/expense';
 import { PlanEntry } from '../../planning/plan';
+import { ArrowShape } from '../../shared/arrow-shape/arrow-shape';
 import { addDays, addMonths, lastDayOfMonth } from '../../shared/iso-date';
 import {
   SegmentedSelector,
@@ -68,6 +69,7 @@ interface EntryGroup {
 @Component({
   selector: 'app-expense-calendar',
   imports: [
+    ArrowShape,
     CurrencyPipe,
     DatePipe,
     DayDeck,
@@ -97,7 +99,6 @@ export class ExpenseCalendar {
   readonly period = model.required<string>();
 
   protected readonly today = inject(CurrentDay).date;
-  protected readonly stateLabels = STATE_LABELS;
   protected readonly viewOptions = VIEW_OPTIONS;
   protected readonly title = computed(() => periodTitle(this.view(), this.period(), this.locale));
   protected readonly lastDate = computed(() => lastDayOfMonth(this.lastMonth()));
@@ -118,6 +119,10 @@ export class ExpenseCalendar {
       { title: null, entries: entries.filter(({ state }) => state === 'realized') },
       { title: 'Planejados', entries: entries.filter(({ state }) => state !== 'realized') },
     ].filter((group) => group.entries.length > 0);
+  }
+
+  protected spokenDetails({ state, recurring }: CalendarEntry): string {
+    return [STATE_LABELS[state], recurring ? 'recorrente' : ''].filter(Boolean).join(', ');
   }
 
   protected editUndated(key: string): void {

@@ -31,6 +31,7 @@ export interface ExpenseDto {
   };
   dataVencimentoFatura?: string;
   mesPlanejado?: string;
+  recorrente?: boolean;
 }
 
 export interface InstallmentPurchaseDto {
@@ -151,6 +152,7 @@ export function toExpense(dto: ExpenseDto): Expense {
       : null,
     invoiceDueDate: fromBrazilianDate(dto.dataVencimentoFatura ?? null),
     plannedMonth: dto.mesPlanejado ?? null,
+    recurring: dto.recorrente ?? false,
   };
 }
 
