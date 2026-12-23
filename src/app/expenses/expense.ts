@@ -29,6 +29,7 @@ export interface Expense {
   installment: Installment | null;
   invoiceDueDate: string | null;
   plannedMonth: string | null;
+  recurring: boolean;
 }
 
 export function totalAmount(expenses: readonly Pick<Expense, 'amount'>[]): number {

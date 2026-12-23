@@ -45,6 +45,7 @@ describe('ExpensesApi', () => {
           categoria: 'Casa',
           descricao: '',
           realizado: true,
+          recorrente: true,
           metodoPagamento: {
             tipo: 'PIX',
             instituicaoFinanceira: {
@@ -100,6 +101,7 @@ describe('ExpensesApi', () => {
           installment: { number: 2, count: 3, purchaseId: 'compra', purchaseAmount: 37.5 },
           invoiceDueDate: '2026-12-21',
           plannedMonth: null,
+          recurring: true,
         },
         {
           id: 'b',
@@ -114,6 +116,7 @@ describe('ExpensesApi', () => {
           installment: null,
           invoiceDueDate: null,
           plannedMonth: null,
+          recurring: false,
         },
       ],
     });

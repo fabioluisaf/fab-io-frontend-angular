@@ -65,6 +65,7 @@ export class PendingOccurrenceCard {
   readonly occurrence = input.required<PendingOccurrence>();
   readonly showDate = input(false, { transform: booleanAttribute });
   readonly dashed = input(false, { transform: booleanAttribute });
+  readonly arrow = input(false, { transform: booleanAttribute });
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();

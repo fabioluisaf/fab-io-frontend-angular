@@ -105,15 +105,17 @@
           <li
             class="entry"
             [class]="entry.state"
+            [class.recurring]="entry.recurring"
             [style.--institution-color]="entry.institutionColor"
             [style.--payment-color]="entry.paymentColor"
             [title]="entry.name"
           >
+            @if (entry.recurring) {
+              <app-arrow-shape [dashed]="entry.state !== 'realized'" />
+            }
             <span class="entry-name">{{ entry.name }}</span>
-            @if (entry.state !== 'realized') {
-              <span class="visually-hidden">
-                {{ stateLabels[entry.state] }}
-              </span>
+            @if (spokenDetails(entry); as details) {
+              <span class="visually-hidden">{{ details }}</span>
             }
             <span class="entry-amount">
               {{ entry.estimated ? '~' : '' }}{{ entry.amount | currency: 'BRL' : '' }}

@@ -98,6 +98,29 @@ describe('ExpenseCalendar', () => {
     expect(element.querySelectorAll('.group-title')).toHaveLength(1);
   });
 
+  it('should shape the recurring expenses as an arrow and say so to screen readers', async () => {
+    const { fixture, element } = await render();
+    const entry = { date: '2026-12-15', amount: 10, estimated: false };
+    fixture.componentRef.setInput('entries', [
+      { ...entry, key: 'a', name: 'Aluguel', state: 'realized', recurring: true },
+      { ...entry, key: 'b', name: 'Internet', state: 'planned', recurring: true },
+      { ...entry, key: 'c', name: 'Cinema', state: 'planned', recurring: false },
+    ]);
+    await fixture.whenStable();
+
+    const shown = [
+      ...element.querySelectorAll('[data-date="2026-12-15"] .entry:not(.entry-ghost)'),
+    ].map((item) => [
+      item.querySelector('app-arrow-shape')?.classList.contains('dashed') ?? null,
+      item.querySelector('.visually-hidden')?.textContent,
+    ]);
+    expect(shown).toEqual([
+      [false, 'recorrente'],
+      [true, 'planejado, recorrente'],
+      [null, 'planejado'],
+    ]);
+  });
+
   it('should load older months when the day view gets close to the first one', async () => {
     const { fixture, element, openDay } = await render();
     element.querySelector<HTMLElement>('.card[data-month="2026-11"]')!.click();

@@ -1,0 +1,60 @@
+:host(.arrow) .expense-card {
+  --arrow-tip: 1.25rem;
+  --arrow-radius: 1rem;
+  --line-start: color-mix(in srgb, var(--start-color) var(--border-strength), var(--border-base));
+  --line-end: color-mix(in srgb, var(--end-color) var(--border-strength), var(--border-base));
+
+  border: 1px solid transparent !important;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+:host(.arrow) .expense-card::before {
+  content: none;
+}
+
+:host(.arrow.planned.dashed) .expense-card {
+  --line-start: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+  --line-end: var(--line-start);
+}
+
+:host(.arrow.attention) .expense-card {
+  --line-start: var(--color-warning);
+  --line-end: var(--color-warning);
+}
+
+:host(.arrow.selected) .expense-card {
+  --line-start: var(--color-primary);
+  --line-end: var(--color-primary);
+}
+
+:host(.arrow.selected) app-arrow-shape {
+  filter: drop-shadow(0 0 1px var(--color-primary)) drop-shadow(0 0 1px var(--color-primary));
+}
+
+:host(.arrow) .side {
+  align-self: center;
+}
+
+@media (min-width: 64rem) {
+  :host(.arrow.attention:not(.compact, .expanded)) .body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+
+  :host(.arrow.attention:not(.compact, .expanded)) .overview {
+    display: contents;
+  }
+
+  :host(.arrow.attention:not(.compact, .expanded)) .extra {
+    display: grid;
+    grid-column: 1;
+    gap: 0.5rem;
+  }
+
+  :host(.arrow.attention:not(.compact, .expanded)) .amount {
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+}

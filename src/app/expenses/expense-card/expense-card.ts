@@ -13,7 +13,13 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LucideCircle, LucideCircleCheck, LucideCircleDot } from '@lucide/angular';
-import { categoryTag, EntryCard, EntryTag, paymentTag } from '../entry-card/entry-card';
+import {
+  categoryTag,
+  EntryCard,
+  EntryTag,
+  paymentTag,
+  RECURRING_TAG,
+} from '../entry-card/entry-card';
 import { Expense } from '../expense';
 import { ExpensesApi } from '../expenses-api';
 import {
@@ -61,6 +67,7 @@ export class ExpenseCard {
   readonly invoiceView = input(false, { transform: booleanAttribute });
   readonly showPayment = input(false, { transform: booleanAttribute });
   readonly dashedWhenPlanned = input(false, { transform: booleanAttribute });
+  readonly markRecurring = input(false, { transform: booleanAttribute });
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selected = input(false);
   readonly selectedChange = output<boolean>();
@@ -91,6 +98,7 @@ export class ExpenseCard {
     }
     return lateLabel(date, this.today) ?? (date === this.today ? TODAY_LABEL : null);
   });
+  protected readonly recurring = computed(() => this.markRecurring() && this.expense().recurring);
   protected readonly tags = computed<EntryTag[]>(() => {
     const expense = this.expense();
     const late = this.late();
@@ -98,6 +106,7 @@ export class ExpenseCard {
       ...(late ? [{ label: late, warning: true }] : []),
       categoryTag(expense.category),
       ...(!this.invoiceView() || this.showPayment() ? [paymentTag(expense)] : []),
+      ...(this.recurring() ? [RECURRING_TAG] : []),
     ];
   });
   protected readonly nameSuffix = computed(() => {

@@ -18,6 +18,7 @@
       <li>
         <app-expense-card
           [expense]="expense"
+          markRecurring
           offerSelection
           [selectable]="selection.active()"
           [selected]="selection.has(expense.id)"
@@ -45,7 +46,7 @@
             (deleteRequested)="confirm.delete(entry.expense)"
           />
         } @else {
-          <app-pending-occurrence-card [occurrence]="entry.occurrence" />
+          <app-pending-occurrence-card arrow [occurrence]="entry.occurrence" />
         }
       </li>
     }

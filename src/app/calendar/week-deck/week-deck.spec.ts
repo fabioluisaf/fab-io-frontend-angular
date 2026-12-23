@@ -80,6 +80,7 @@ describe('WeekDeck', () => {
       name: 'Luz',
       estimated: false,
       state: 'realized',
+      recurring: false,
       category: 'Casa',
       institutionName: 'Banco',
       paymentLabel: 'Pix',
