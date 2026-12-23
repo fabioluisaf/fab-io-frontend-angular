@@ -1,7 +1,7 @@
 # Changelog
 
-## 2.29.0
-- Calendário: os gastos recorrentes têm a ponta direita em seta, nas visões de mês, semana e dia, para diferenciar dos planejados uma única vez. Com o back dos gastos 2.10.0, os já lançados ou vinculados a um recorrente também, e ganham a tag "Recorrente" na visão de dia.
+## 3.1.0
+- Calendário: os gastos recorrentes têm a ponta direita em seta, nas visões de mês, semana e dia, para diferenciar dos planejados uma única vez. Com o back dos gastos 2.12.0, os já lançados ou vinculados a um recorrente também, e ganham a tag "Recorrente" na visão de dia.
 
 ## 2.28.0
 - Gavetas (em todos os apps): com o conteúdo já no topo, arrastar para baixo em qualquer ponto da gaveta funciona como puxar a barrinha e fecha ou baixa a gaveta. Com o conteúdo já no fim, arrastar para cima a expande. Só vale se o arrasto começar com a rolagem já no limite: quem rola até o topo e continua puxando precisa soltar e arrastar de novo.
