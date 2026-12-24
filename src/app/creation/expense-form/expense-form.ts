@@ -126,10 +126,7 @@ export class ExpenseForm {
     () => this.methodsByUsage().find(({ id }) => id === this.methodId()) ?? null,
   );
   protected readonly isCredit = computed(() => this.selectedMethod()?.paymentType === 'CREDITO');
-  protected readonly installmentsAvailable = computed(() =>
-    this.editing() ? this.editingPurchase() : this.isCredit(),
-  );
-  protected readonly plan = installmentPlan(this.amountCents, this.installmentsAvailable);
+  protected readonly plan = installmentPlan(this.amountCents, this.isCredit);
   protected readonly visibleMethods = computed(() =>
     this.editingPurchase() || this.plan.count() > 1
       ? this.methodsByUsage().filter(isCreditCard)

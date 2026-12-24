@@ -370,7 +370,7 @@ describe('ExpenseForm', () => {
           name: 'Cinema',
           amount: 42.5,
           category: 'Lazer',
-          paymentMethodId: 'pix',
+          paymentMethodId: installment ? 'credito' : 'pix',
           date: '2026-11-10',
           description: 'Com pipoca',
           realized: true,
@@ -409,6 +409,19 @@ describe('ExpenseForm', () => {
         }),
       ]);
       expect(saved).toHaveBeenCalledOnce();
+    });
+
+    it('should let a single expense on credit be split into installments', async () => {
+      await renderEditing(null);
+      element.querySelector<HTMLInputElement>('.method input[value="credito"]')!.click();
+      fixture.detectChanges();
+
+      chooseInstallments(3);
+      submit();
+
+      expect(updated).toEqual([
+        expect.objectContaining({ paymentMethodId: 'credito', amount: 42.5, installments: 3 }),
+      ]);
     });
 
     it('should let an installment purchase change its installments, only on credit', async () => {

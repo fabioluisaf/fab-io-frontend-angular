@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0
+- Precisa da API dos gastos 2.13.0.
+- Correção: ao editar um gasto à vista no crédito, dá para escolher "Parcelado". O gasto vira a primeira parcela da compra.
+
 ## 3.2.0
 - Barra lateral dos gastos: "Configurações" e "Voltar ao Fab.io" ficam no pé da barra, nessa ordem, e o ícone do Fab.io virou uma casinha.
 - Ícones novos: seta circular nos Recorrentes e recibo nas Faturas, na barra lateral e na barra do celular.

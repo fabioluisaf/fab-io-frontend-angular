@@ -105,11 +105,7 @@ export class ExpensesApi {
   }
 
   update(expense: Expense, changes: NewExpense): Observable<void> {
-    const purchaseId = expense.installment?.purchaseId;
-    const request = purchaseId
-      ? this.http.put(`${API_URL}/compras-parceladas/${purchaseId}`, toPurchaseBody(changes))
-      : this.http.put(`${API_URL}/gastos/${expense.id}`, toExpenseBody(changes));
-    return request.pipe(map(() => undefined));
+    return this.updateRequest(expense, changes).pipe(map(() => undefined));
   }
 
   realize(expense: Expense, today: string): Observable<void> {
@@ -192,6 +188,20 @@ export class ExpensesApi {
         params: withFilters(rangeParams(range), filters),
       })
       .pipe(map(({ dados }) => ({ realized: dados.realizado, planned: dados.planejado })));
+  }
+
+  private updateRequest(expense: Expense, changes: NewExpense): Observable<unknown> {
+    const purchaseId = expense.installment?.purchaseId;
+    if (purchaseId) {
+      return this.http.put(`${API_URL}/compras-parceladas/${purchaseId}`, toPurchaseBody(changes));
+    }
+    if (changes.installments > 1) {
+      return this.http.post(`${API_URL}/compras-parceladas`, {
+        ...toPurchaseBody(changes),
+        gastoId: expense.id,
+      });
+    }
+    return this.http.put(`${API_URL}/gastos/${expense.id}`, toExpenseBody(changes));
   }
 
   private listAll(

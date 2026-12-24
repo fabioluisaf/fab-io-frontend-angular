@@ -76,7 +76,7 @@
       }
     </app-amount-field>
 
-    @if (installmentsAvailable()) {
+    @if (isCredit()) {
       <app-installment-count [plan]="plan" />
     }
 
@@ -103,7 +103,7 @@
       }
     </div>
 
-    @if (installmentsAvailable() && plan.count() > 1) {
+    @if (isCredit() && plan.count() > 1) {
       <app-installments-field [plan]="plan" />
     }
 

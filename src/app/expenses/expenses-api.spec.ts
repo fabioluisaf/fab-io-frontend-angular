@@ -639,6 +639,30 @@ describe('ExpensesApi', () => {
     purchase.flush({ dados: {} });
   });
 
+  it('should turn a single expense into an installment purchase that keeps it', () => {
+    api
+      .update(buildExpense({ id: 'gasto-9' }), {
+        name: 'Geladeira',
+        amount: 600,
+        category: 'Casa',
+        paymentMethodId: 'credito',
+        date: '2026-11-10',
+        description: null,
+        realized: true,
+        installments: 3,
+        invoicePeriod: null,
+        group: null,
+      })
+      .subscribe();
+
+    const purchase = http.expectOne('/api/compras-parceladas');
+    expect(purchase.request.method).toBe('POST');
+    expect(purchase.request.body).toEqual(
+      expect.objectContaining({ gastoId: 'gasto-9', valorTotal: 600, quantidadeParcelas: 3 }),
+    );
+    purchase.flush({ dados: {} });
+  });
+
   it('should realize a planned expense keeping its data, dating it today when undated', () => {
     const done = vi.fn();
     api.realize(buildExpense({ id: 'gasto-9', realized: false }), '2026-11-24').subscribe(done);
