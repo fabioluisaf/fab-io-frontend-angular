@@ -279,6 +279,10 @@
 - Seletores com indicador deslizante e seletor de datas próprio, no visual do app.
 - Requer o backend 2.0.0.
 
+## 1.1.1
+- Primeira versão publicada como imagem Docker, servida pelo nginx, que também repassa `/api` para o back.
+- Workflows Pipeline (imagem no GHCR) e Release (publica no prod), os dois disparados a partir de uma tag. Sem mudança na tela.
+
 ## 1.1.0
 - Modais de criação e edição padronizados com os detalhes, com seleção de categorias e pagamentos por tags.
 - Valores individuais das parcelas com validação da soma, prévia das faturas e recálculo automático na edição.
