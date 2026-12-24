@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, model, signal } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
-  LucideCalendarClock,
   LucideCalendarDays,
-  LucideChartColumn,
   LucideChartPie,
-  LucideLayoutGrid,
+  LucideHouse,
   LucideMenu,
+  LucideReceipt,
+  LucideRotateCw,
   LucideSettings,
 } from '@lucide/angular';
 import { filter, map } from 'rxjs';
@@ -37,12 +37,12 @@ interface Section {
 @Component({
   selector: 'app-side-navigation',
   imports: [
-    LucideCalendarClock,
     LucideCalendarDays,
-    LucideChartColumn,
     LucideChartPie,
-    LucideLayoutGrid,
+    LucideHouse,
     LucideMenu,
+    LucideReceipt,
+    LucideRotateCw,
     LucideSettings,
     RouterLink,
     RouterLinkActive,
@@ -99,7 +99,6 @@ export class SideNavigation {
   );
 
   protected readonly sections = computed<Section[]>(() => [
-    { id: 'home', label: 'Voltar ao Fab.io', path: '/', count: 0, subsections: [] },
     {
       id: 'calendar',
       label: 'Calendário',
@@ -129,6 +128,7 @@ export class SideNavigation {
       count: 0,
       subsections: this.settingsSubsections(),
     },
+    { id: 'home', label: 'Voltar ao Fab.io', path: '/', count: 0, subsections: [] },
   ]);
 
   protected toggle(): void {

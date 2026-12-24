@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0
+- Barra lateral dos gastos: "Configurações" e "Voltar ao Fab.io" ficam no pé da barra, nessa ordem, e o ícone do Fab.io virou uma casinha.
+- Ícones novos: seta circular nos Recorrentes e recibo nas Faturas, na barra lateral e na barra do celular.
+
 ## 3.1.0
 - Calendário: os gastos recorrentes têm a ponta direita em seta, nas visões de mês, semana e dia, para diferenciar dos planejados uma única vez. Com o back dos gastos 2.12.0, os já lançados ou vinculados a um recorrente também, e ganham a tag "Recorrente" na visão de dia.
 

@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import {
-  LucideCalendarClock,
-  LucideChartColumn,
-  LucideReceiptText,
-  LucideSettings,
-} from '@lucide/angular';
+import { LucideReceipt, LucideRotateCw, LucideReceiptText, LucideSettings } from '@lucide/angular';
 import { SlidingIndicator } from '../shared/sliding-indicator';
 import { ControlBarState } from './control-bar-state';
 
@@ -14,8 +9,8 @@ import { ControlBarState } from './control-bar-state';
   imports: [
     RouterLink,
     RouterLinkActive,
-    LucideCalendarClock,
-    LucideChartColumn,
+    LucideReceipt,
+    LucideRotateCw,
     LucideReceiptText,
     LucideSettings,
     SlidingIndicator,

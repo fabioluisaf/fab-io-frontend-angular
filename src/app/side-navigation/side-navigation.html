@@ -13,6 +13,8 @@
     @for (section of sections(); track section.id) {
       <li
         class="section"
+        [class.footer]="section.id === 'settings'"
+        [class.upward]="section.id === 'settings' || section.id === 'home'"
         (mouseenter)="openSection.set(section.id)"
         (mouseleave)="openSection.set(null)"
         (focusin)="openSection.set(section.id)"
@@ -33,7 +35,7 @@
         >
           @switch (section.id) {
             @case ('home') {
-              <svg lucideLayoutGrid class="icon" aria-hidden="true"></svg>
+              <svg lucideHouse class="icon" aria-hidden="true"></svg>
             }
             @case ('calendar') {
               <svg lucideCalendarDays class="icon" aria-hidden="true"></svg>
@@ -42,10 +44,10 @@
               <svg lucideChartPie class="icon" aria-hidden="true"></svg>
             }
             @case ('planning') {
-              <svg lucideChartColumn class="icon" aria-hidden="true"></svg>
+              <svg lucideRotateCw class="icon" aria-hidden="true"></svg>
             }
             @case ('invoices') {
-              <svg lucideCalendarClock class="icon" aria-hidden="true"></svg>
+              <svg lucideReceipt class="icon" aria-hidden="true"></svg>
             }
             @case ('settings') {
               <svg lucideSettings class="icon" aria-hidden="true"></svg>

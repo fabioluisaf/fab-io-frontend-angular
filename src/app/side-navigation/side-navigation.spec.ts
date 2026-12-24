@@ -58,20 +58,20 @@ describe('SideNavigation', () => {
     expect(
       sections().map((section) => section.querySelector('.control')!.getAttribute('aria-label')),
     ).toEqual([
-      'Voltar ao Fab.io',
       'Calendário, 3 para resolver',
       'Totais',
       'Recorrentes',
       'Faturas',
       'Configurações',
+      'Voltar ao Fab.io',
     ]);
-    expect(sections()[0].querySelector('a')?.getAttribute('href')).toBe('/');
+    expect(sections()[5].querySelector('a')?.getAttribute('href')).toBe('/');
     expect(element.querySelector('.toggle')?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('should show the title and the subsections of the hovered section', async () => {
     const { element, sections, labels, dispatch } = await render();
-    const [, , totals, , invoices] = sections();
+    const [, totals, , invoices] = sections();
 
     await dispatch(invoices, new MouseEvent('mouseenter'));
     expect(invoices.querySelector('.submenu-title')?.textContent).toBe('Faturas');
@@ -88,7 +88,7 @@ describe('SideNavigation', () => {
 
   it('should open the submenu by keyboard focus and close it when the focus leaves', async () => {
     const { element, sections, dispatch } = await render();
-    const invoices = sections()[4];
+    const invoices = sections()[3];
     const control = invoices.querySelector('.control')!;
 
     await dispatch(control, new FocusEvent('focusin', { bubbles: true }));
@@ -107,16 +107,16 @@ describe('SideNavigation', () => {
     const { element, sections, labels } = await render(true);
 
     expect([...element.querySelectorAll('.label')].map(({ textContent }) => textContent)).toEqual([
-      'Voltar ao Fab.io',
       'Calendário',
       'Totais',
       'Recorrentes',
       'Faturas',
       'Configurações',
+      'Voltar ao Fab.io',
     ]);
     expect(element.querySelector('.submenu-title')).toBeNull();
-    expect(labels(sections()[4])).toEqual(['Cartão Cometa', 'Cartão Girassol']);
-    expect(labels(sections()[5])).toContain('Métodos de pagamento');
+    expect(labels(sections()[3])).toEqual(['Cartão Cometa', 'Cartão Girassol']);
+    expect(labels(sections()[4])).toContain('Métodos de pagamento');
   });
 
   it('should ask to expand from the menu button', async () => {
@@ -133,7 +133,7 @@ describe('SideNavigation', () => {
 
   it('should go to the chosen subsection and mark it', async () => {
     const { fixture, sections } = await render(true);
-    const invoices = sections()[4];
+    const invoices = sections()[3];
 
     invoices.querySelectorAll<HTMLElement>('.subsection')[1].click();
     await fixture.whenStable();
@@ -143,7 +143,7 @@ describe('SideNavigation', () => {
 
   it('should open the settings as pages and mark the current one', async () => {
     const { fixture, sections } = await render(true);
-    const settings = sections()[5];
+    const settings = sections()[4];
 
     expect(settings.querySelector('.control')?.getAttribute('href')).toBe('/gastos/configuracoes');
 
