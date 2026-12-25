@@ -92,5 +92,19 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'abastecimentos',
+    loadComponent: () =>
+      import('./fueling/fueling-shell/fueling-shell').then((m) => m.FuelingShell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Abastecimentos',
+        loadComponent: () =>
+          import('./fueling/fueling-page/fueling-page').then((m) => m.FuelingPage),
+      },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];

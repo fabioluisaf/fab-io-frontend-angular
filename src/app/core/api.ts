@@ -1,5 +1,6 @@
 export const API_URL = '/api';
 export const STRETCHING_API_URL = `${API_URL}/alongamentos`;
+export const FUELING_API_URL = `${API_URL}/abastecimentos`;
 export const MAX_PAGE_SIZE = 200;
 
 export interface ApiResponse<T> {

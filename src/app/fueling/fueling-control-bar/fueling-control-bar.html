@@ -1,0 +1,22 @@
+<nav class="control-bar" aria-label="Controles">
+  <button
+    type="button"
+    class="control add"
+    aria-label="Novo abastecimento"
+    aria-haspopup="dialog"
+    [disabled]="!canAdd()"
+    (click)="addRequested.emit()"
+  >
+    <svg lucidePlus aria-hidden="true"></svg>
+  </button>
+  <button
+    type="button"
+    class="control"
+    aria-label="Configurações"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="settingsOpen()"
+    (click)="settingsRequested.emit()"
+  >
+    <svg lucideSettings aria-hidden="true"></svg>
+  </button>
+</nav>

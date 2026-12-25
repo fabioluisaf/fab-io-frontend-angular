@@ -17,5 +17,6 @@ function backend(target, prefix) {
 
 module.exports = {
   '/api/alongamentos': backend('http://localhost:8081', '/api/alongamentos'),
+  '/api/abastecimentos': backend('http://localhost:8083', '/api/abastecimentos'),
   '/api': backend('http://localhost:8080', '/api'),
 };

@@ -20,9 +20,7 @@ export class StatusBanner {
 
   protected readonly connection = computed(() => {
     const url = this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? '';
-    return url.startsWith('/alongamentos')
-      ? this.connectivity.stretching
-      : this.connectivity.expenses;
+    return this.connectivity.forPage(url);
   });
 
   protected readonly lastSyncText = computed(() => {

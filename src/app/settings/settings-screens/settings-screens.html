@@ -80,6 +80,21 @@
           <p class="field-hint">Carregando…</p>
         }
       }
+      @case ('cars') {
+        <button type="button" class="add-button" (click)="push({ kind: 'car-form', car: null })">
+          <svg lucidePlus aria-hidden="true"></svg>
+          Novo carro
+        </button>
+        <app-cars-list (editRequested)="push({ kind: 'car-form', car: $event })" />
+      }
+      @case ('car-form') {
+        <app-car-form
+          [car]="screen.car"
+          (input)="markDirty()"
+          (change)="markDirty()"
+          (saved)="carSaved()"
+        />
+      }
       @case ('appearance') {
         <app-appearance-section />
       }

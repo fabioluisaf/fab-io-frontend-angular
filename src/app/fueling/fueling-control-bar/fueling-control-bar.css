@@ -1,0 +1,18 @@
+.control-bar {
+  inline-size: fit-content;
+}
+
+.control {
+  flex: none;
+  inline-size: calc(var(--control-size) * 1.75);
+}
+
+.add {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

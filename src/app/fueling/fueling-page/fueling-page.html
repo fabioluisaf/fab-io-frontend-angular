@@ -1,0 +1,84 @@
+<header class="header">
+  <div class="heading">
+    <h1 class="title">Abastecimentos</h1>
+    @if (store.cars().length > 1) {
+      <div class="chip-row" role="group" aria-label="Carro">
+        @for (car of store.cars(); track car.id) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="car.id === store.car()?.id"
+            (click)="store.chooseCar(car.id)"
+          >
+            {{ car.name }}
+          </button>
+        }
+      </div>
+    } @else if (store.car(); as car) {
+      <p class="car-name">{{ car.name }}</p>
+    }
+  </div>
+  @if (wide()) {
+    <button
+      type="button"
+      class="add"
+      aria-haspopup="dialog"
+      [disabled]="store.car() === null"
+      (click)="editor.create()"
+    >
+      <svg lucidePlus class="add-icon" aria-hidden="true"></svg>
+      Novo abastecimento
+    </button>
+  }
+</header>
+
+@if (!store.carsLoaded()) {
+  @if (store.carsFailed()) {
+    <p class="status" role="alert">
+      Não foi possível carregar os carros.
+      <button type="button" class="inline-retry" (click)="store.reload()">Tentar de novo</button>
+    </p>
+  } @else {
+    <p class="status">Carregando…</p>
+  }
+} @else if (store.cars().length === 0) {
+  <section class="first-car" aria-labelledby="primeiro-carro">
+    <h2 class="section-heading" id="primeiro-carro">Cadastre o seu carro</h2>
+    <p class="status">Os abastecimentos ficam guardados por carro.</p>
+    <app-car-form (saved)="store.carsSaved()" />
+  </section>
+} @else if (!store.fillsLoaded()) {
+  @if (store.fillsFailed()) {
+    <p class="status" role="alert">
+      Não foi possível carregar os abastecimentos.
+      <button type="button" class="inline-retry" (click)="store.reload()">Tentar de novo</button>
+    </p>
+  } @else {
+    <p class="status">Carregando…</p>
+  }
+} @else if (store.fills().length === 0) {
+  <p class="status">
+    Nenhum abastecimento ainda. Use o botão {{ wide() ? 'Novo abastecimento' : '+' }} para registrar
+    o primeiro.
+  </p>
+} @else if (wide()) {
+  <app-fills-table
+    [fills]="store.fills()"
+    (editRequested)="editor.edit($event)"
+    (deleteRequested)="confirmDelete($event)"
+  />
+} @else {
+  <ul class="fills" role="list">
+    @for (fill of store.fills(); track fill.id) {
+      <li>
+        <app-fill-card
+          [fill]="fill"
+          (editRequested)="editor.edit(fill)"
+          (deleteRequested)="confirmDelete(fill)"
+        />
+      </li>
+    }
+  </ul>
+}
+
+<app-confirm-dialog />

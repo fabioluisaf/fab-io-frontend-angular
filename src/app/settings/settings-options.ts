@@ -1,7 +1,7 @@
 export type SettingsScreen =
-  'account' | 'sharing' | 'methods' | 'institutions' | 'appearance' | 'data' | 'about';
+  'account' | 'sharing' | 'methods' | 'institutions' | 'cars' | 'appearance' | 'data' | 'about';
 
-export type SettingsApp = 'expenses' | 'stretching';
+export type SettingsApp = 'expenses' | 'stretching' | 'fueling';
 
 export const SETTINGS_MENUS: Readonly<Record<SettingsApp, readonly (readonly SettingsScreen[])[]>> =
   {
@@ -11,6 +11,7 @@ export const SETTINGS_MENUS: Readonly<Record<SettingsApp, readonly (readonly Set
       ['appearance', 'data', 'about'],
     ],
     stretching: [['appearance', 'about']],
+    fueling: [['cars'], ['appearance', 'about']],
   };
 
 export const SETTINGS_TITLES: Readonly<Record<SettingsScreen, string>> = {
@@ -18,6 +19,7 @@ export const SETTINGS_TITLES: Readonly<Record<SettingsScreen, string>> = {
   sharing: 'Compartilhamento',
   methods: 'Métodos de pagamento',
   institutions: 'Instituições',
+  cars: 'Carros',
   appearance: 'Aparência',
   data: 'Dados e backup',
   about: 'Sobre',
@@ -28,6 +30,7 @@ export const SETTINGS_PATHS: Readonly<Record<SettingsScreen, string>> = {
   sharing: 'compartilhamento',
   methods: 'metodos-pagamento',
   institutions: 'instituicoes',
+  cars: 'carros',
   appearance: 'aparencia',
   data: 'dados',
   about: 'sobre',

@@ -1,0 +1,77 @@
+<form class="form" novalidate (submit)="save($event)">
+  <div class="field">
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-nome'">Nome</label>
+      @if (errorFor('name'); as message) {
+        <p class="field-error" [id]="id + '-nome-erro'">{{ message }}</p>
+      }
+    </div>
+    <input
+      class="field-input"
+      autocomplete="off"
+      placeholder="Ex.: Celta"
+      [id]="id + '-nome'"
+      [maxLength]="nameMax"
+      [value]="name()"
+      [attr.aria-invalid]="errorFor('name') ? true : null"
+      [attr.aria-describedby]="errorFor('name') ? id + '-nome-erro' : null"
+      (input)="name.set(textValue($event))"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-tanque'">Capacidade do tanque (L)</label>
+      @if (errorFor('tank'); as message) {
+        <p class="field-error" [id]="id + '-tanque-erro'">{{ message }}</p>
+      }
+    </div>
+    <input
+      class="field-input"
+      inputmode="decimal"
+      autocomplete="off"
+      placeholder="Ex.: 54"
+      [id]="id + '-tanque'"
+      [value]="tank()"
+      [attr.aria-invalid]="errorFor('tank') ? true : null"
+      [attr.aria-describedby]="errorFor('tank') ? id + '-tanque-erro' : null"
+      (input)="tank.set(textValue($event))"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-alcool'">Álcool no tanque no início (%)</label>
+      @if (errorFor('ethanol'); as message) {
+        <p class="field-error" [id]="id + '-alcool-erro'">{{ message }}</p>
+      }
+    </div>
+    <input
+      class="field-input"
+      inputmode="decimal"
+      autocomplete="off"
+      placeholder="Ex.: 27,5"
+      [id]="id + '-alcool'"
+      [value]="ethanol()"
+      [attr.aria-invalid]="errorFor('ethanol') ? true : null"
+      [attr.aria-describedby]="
+        (errorFor('ethanol') ? id + '-alcool-erro ' : '') + id + '-alcool-detalhe'
+      "
+      (input)="ethanol.set(textValue($event))"
+    />
+    <p class="field-hint" [id]="id + '-alcool-detalhe'">
+      Quanto do tanque era álcool antes do primeiro abastecimento registrado. Com só gasolina no
+      tanque, use 27,5.
+    </p>
+  </div>
+
+  @if (submission.failed()) {
+    <p class="form-error" role="alert">
+      Não foi possível salvar o carro. O tanque não pode ser menor que um abastecimento já feito.
+    </p>
+  }
+
+  <button type="submit" class="primary-button floating-save" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
+  </button>
+</form>

@@ -17,6 +17,10 @@ import { LucideChevronLeft, LucideDownload, LucidePlus } from '@lucide/angular';
 import { WEB_VERSION } from '../../core/app-version';
 import { DataChanges } from '../../core/data-changes';
 import { InstitutionForm } from '../../creation/institution-form/institution-form';
+import { CarForm } from '../../fueling/car-form/car-form';
+import { CarsList } from '../../fueling/cars-list/cars-list';
+import { Car } from '../../fueling/fueling';
+import { FuelingStore } from '../../fueling/fueling-store';
 import { PaymentMethodForm } from '../../creation/payment-method-form/payment-method-form';
 import { Institution } from '../../payment-methods/institution';
 import { InstitutionsList } from '../../payment-methods/institutions-list/institutions-list';
@@ -39,7 +43,8 @@ export interface ScreenScroller {
 type Screen =
   | { kind: SettingsScreen }
   | { kind: 'method-form'; method: PaymentMethod | null }
-  | { kind: 'institution-form'; institution: Institution | null };
+  | { kind: 'institution-form'; institution: Institution | null }
+  | { kind: 'car-form'; car: Car | null };
 
 interface Departure {
   scrollTop: number;
@@ -57,6 +62,8 @@ function titleOf(screen: Screen | undefined): string {
       return screen.method ? 'Editar método' : 'Novo método';
     case 'institution-form':
       return screen.institution ? 'Editar instituição' : 'Nova instituição';
+    case 'car-form':
+      return screen.car ? 'Editar carro' : 'Novo carro';
     default:
       return SETTINGS_TITLES[screen.kind];
   }
@@ -67,6 +74,8 @@ function titleOf(screen: Screen | undefined): string {
   imports: [
     AccountSection,
     AppearanceSection,
+    CarForm,
+    CarsList,
     InstitutionForm,
     InstitutionsList,
     LucideChevronLeft,
@@ -84,6 +93,7 @@ function titleOf(screen: Screen | undefined): string {
 export class SettingsScreens {
   private readonly dataChanges = inject(DataChanges);
   private readonly backupApi = inject(BackupApi);
+  private readonly fuelingStore = inject(FuelingStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private departures: Departure[] = [];
@@ -146,7 +156,7 @@ export class SettingsScreens {
 
   protected markDirty(): void {
     const { kind } = this.screens().at(-1) ?? {};
-    if (kind === 'method-form' || kind === 'institution-form') {
+    if (kind === 'method-form' || kind === 'institution-form' || kind === 'car-form') {
       this.dirtyState.set(true);
     }
   }
@@ -158,6 +168,11 @@ export class SettingsScreens {
 
   protected institutionSaved(): void {
     this.dataChanges.institutionSaved();
+    this.pop();
+  }
+
+  protected carSaved(): void {
+    this.fuelingStore.carsSaved();
     this.pop();
   }
 

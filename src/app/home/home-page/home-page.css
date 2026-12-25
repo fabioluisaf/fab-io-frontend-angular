@@ -68,6 +68,11 @@
   color: var(--color-secondary);
 }
 
+.app-icon.fueling {
+  background-color: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: var(--color-warning);
+}
+
 .app-text {
   display: grid;
   flex: 1;

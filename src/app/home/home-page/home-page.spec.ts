@@ -17,8 +17,13 @@ describe('HomePage', () => {
 
     const cards = [...fixture.nativeElement.querySelectorAll('a.app-card')] as HTMLAnchorElement[];
 
-    expect(cards.map((card) => card.getAttribute('href'))).toEqual(['/gastos', '/alongamentos']);
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual([
+      '/gastos',
+      '/alongamentos',
+      '/abastecimentos',
+    ]);
     expect(cards[0].querySelector('.app-name')?.textContent).toBe('Gastos');
     expect(cards[1].querySelector('.app-name')?.textContent).toBe('Alongamentos');
+    expect(cards[2].querySelector('.app-name')?.textContent).toBe('Abastecimentos');
   });
 });

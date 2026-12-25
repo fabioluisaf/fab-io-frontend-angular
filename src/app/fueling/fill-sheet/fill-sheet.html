@@ -1,0 +1,6 @@
+<app-bottom-sheet #sheet windowOnWide [label]="title()" (closed)="onClosed()">
+  @if (request(); as current) {
+    <h2 class="title">{{ title() }}</h2>
+    <app-fill-form [fill]="current.fill" (saved)="sheet.close()" />
+  }
+</app-bottom-sheet>

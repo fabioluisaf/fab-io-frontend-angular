@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.scroller {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: calc(0.875rem * var(--font-scale));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  border-block-end: 1px solid var(--color-border);
+  text-align: end;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+thead th {
+  color: var(--color-text-muted);
+  font-size: calc(0.75rem * var(--font-scale));
+  font-weight: 600;
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+tbody th {
+  font-weight: 600;
+}
+
+.text {
+  text-align: start;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.actions {
+  padding-block: 0;
+  padding-inline: 0 0.25rem;
+}
+
+@media (hover: hover) {
+  tbody tr:hover {
+    background-color: var(--color-hover);
+  }
+}

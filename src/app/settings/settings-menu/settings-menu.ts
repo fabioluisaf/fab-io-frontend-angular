@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  LucideCar,
   LucideChevronRight,
   LucideDatabase,
   LucideInfo,
@@ -28,6 +29,7 @@ import { SETTINGS_MENUS, SETTINGS_TITLES, SettingsApp, SettingsScreen } from '..
 @Component({
   selector: 'app-settings-menu',
   imports: [
+    LucideCar,
     LucideChevronRight,
     LucideDatabase,
     LucideInfo,

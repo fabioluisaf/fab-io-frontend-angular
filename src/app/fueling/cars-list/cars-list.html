@@ -1,0 +1,28 @@
+@if (store.carsLoaded()) {
+  <ul class="list" role="list">
+    @for (car of store.cars(); track car.id) {
+      <li class="item">
+        <button type="button" class="name" (click)="editRequested.emit(car)">
+          <span class="name-text">{{ car.name }}</span>
+          <span class="detail">Tanque de {{ car.tankLiters | number: '1.0-3' }} L</span>
+        </button>
+        <app-actions-menu
+          [label]="'Ações de ' + car.name"
+          (editRequested)="editRequested.emit(car)"
+          (deleteRequested)="confirmDelete(car)"
+        />
+      </li>
+    } @empty {
+      <li class="status">Nenhum carro cadastrado.</li>
+    }
+  </ul>
+} @else if (store.carsFailed()) {
+  <p class="status">
+    Não foi possível carregar os carros.
+    <button type="button" class="inline-retry" (click)="store.reload()">Tentar de novo</button>
+  </p>
+} @else {
+  <p class="status" aria-live="polite">Carregando…</p>
+}
+
+<app-confirm-dialog />

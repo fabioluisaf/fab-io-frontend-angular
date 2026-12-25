@@ -1,0 +1,88 @@
+@let item = fill();
+<article class="card">
+  <header class="head">
+    <div class="when">
+      <h2 class="date">{{ item.date | date: 'd MMM y' }}</h2>
+      <p class="odometer">{{ item.odometer | number }} km</p>
+    </div>
+    <p class="paid">{{ item.totalPaid | currency: 'BRL' }}</p>
+    <app-actions-menu
+      [label]="'Ações do abastecimento de ' + (item.date | date: 'dd/MM/y')"
+      (editRequested)="editRequested.emit()"
+      (deleteRequested)="deleteRequested.emit()"
+    />
+  </header>
+
+  <dl class="fuels">
+    <div class="fuel">
+      <dt>Gasolina</dt>
+      <dd>
+        @if (item.gasolineLiters > 0) {
+          {{ item.gasolineLiters | number: '1.0-3' }} L a
+          {{ item.gasolinePrice | currency: 'BRL' }}
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div class="fuel">
+      <dt>Álcool</dt>
+      <dd>
+        @if (item.ethanolLiters > 0) {
+          {{ item.ethanolLiters | number: '1.0-3' }} L a {{ item.ethanolPrice | currency: 'BRL' }}
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <dl class="metrics">
+    <div class="metric">
+      <dt>Consumo</dt>
+      <dd>
+        @if (item.kmPerLiter !== null) {
+          {{ item.kmPerLiter | number: '1.2-2' }} km/L
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div class="metric">
+      <dt>Custo por km</dt>
+      <dd>
+        @if (item.costPerKm !== null) {
+          {{ item.costPerKm | currency: 'BRL' }}
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div class="metric">
+      <dt>Rodou</dt>
+      <dd>
+        @if (item.distance !== null) {
+          {{ item.distance | number }} km em {{ item.days }}
+          {{ item.days === 1 ? 'dia' : 'dias' }}
+        } @else {
+          —
+        }
+      </dd>
+    </div>
+    <div class="metric">
+      <dt>Custo por litro</dt>
+      <dd>{{ item.costPerLiter | currency: 'BRL' }}</dd>
+    </div>
+    <div class="metric">
+      <dt>Álcool no tanque</dt>
+      <dd>
+        {{ item.tankEthanolShare | percent: '1.1-1' }}
+        <span class="aside">({{ item.tankEthanolLiters | number: '1.1-1' }} L)</span>
+      </dd>
+    </div>
+    <div class="metric">
+      <dt>Litros</dt>
+      <dd>{{ item.liters | number: '1.0-3' }} L</dd>
+    </div>
+  </dl>
+</article>

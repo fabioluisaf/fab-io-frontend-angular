@@ -1,0 +1,85 @@
+<form class="form" novalidate (submit)="save($event)">
+  <app-date-field
+    label="Data"
+    [value]="date()"
+    [error]="errorFor('date')"
+    (valueChange)="date.set($event)"
+  />
+
+  <div class="field">
+    <div class="label-line">
+      <label class="field-label" [for]="id + '-km'">Km total</label>
+      @if (errorFor('odometer'); as message) {
+        <p class="field-error" [id]="id + '-km-erro'">{{ message }}</p>
+      }
+    </div>
+    <input
+      class="field-input"
+      inputmode="numeric"
+      autocomplete="off"
+      [id]="id + '-km'"
+      [placeholder]="odometerHint()"
+      [value]="odometer()"
+      [attr.aria-invalid]="errorFor('odometer') ? true : null"
+      [attr.aria-describedby]="errorFor('odometer') ? id + '-km-erro' : null"
+      (input)="odometer.set(textValue($event))"
+    />
+  </div>
+
+  @for (fuel of fuels; track fuel.field) {
+    <div class="field" role="group" [attr.aria-labelledby]="id + '-' + fuel.field">
+      <div class="label-line">
+        <span class="field-label" [id]="id + '-' + fuel.field">{{ fuel.label }}</span>
+        @if (errorFor(fuel.field); as message) {
+          <p class="field-error" [id]="id + '-' + fuel.field + '-erro'">{{ message }}</p>
+        }
+      </div>
+      <div class="field-row">
+        <label class="unit-field">
+          <span class="visually-hidden">Preço por litro de {{ fuel.label }}</span>
+          <input
+            class="field-input"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0,00"
+            [value]="fuel.price()"
+            [attr.aria-invalid]="errorFor(fuel.field) ? true : null"
+            [attr.aria-describedby]="errorFor(fuel.field) ? id + '-' + fuel.field + '-erro' : null"
+            (input)="fuel.price.set(textValue($event))"
+          />
+          <span class="unit" aria-hidden="true">R$/L</span>
+        </label>
+        <label class="unit-field">
+          <span class="visually-hidden">Litros de {{ fuel.label }}</span>
+          <input
+            class="field-input"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0"
+            [value]="fuel.liters()"
+            [attr.aria-invalid]="errorFor(fuel.field) ? true : null"
+            [attr.aria-describedby]="errorFor(fuel.field) ? id + '-' + fuel.field + '-erro' : null"
+            (input)="fuel.liters.set(textValue($event))"
+          />
+          <span class="unit" aria-hidden="true">L</span>
+        </label>
+      </div>
+    </div>
+  }
+
+  <p class="total">
+    <span class="total-label">Total</span>
+    <strong class="total-value">{{ total() | currency: 'BRL' }}</strong>
+    <span class="total-liters">{{ liters() | number: '1.0-3' }} L</span>
+  </p>
+
+  @if (submission.failed()) {
+    <p class="form-error" role="alert">
+      Não foi possível salvar o abastecimento. Confira os dados e tente de novo.
+    </p>
+  }
+
+  <button type="submit" class="primary-button floating-save" [disabled]="submission.saving()">
+    {{ submission.saving() ? 'Salvando…' : 'Salvar' }}
+  </button>
+</form>

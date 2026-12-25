@@ -1,6 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideChevronRight, LucidePersonStanding, LucideReceiptText } from '@lucide/angular';
+import {
+  LucideChevronRight,
+  LucideFuel,
+  LucidePersonStanding,
+  LucideReceiptText,
+} from '@lucide/angular';
 import { AccountService } from '../../core/account';
 import { PlanningAttention } from '../../planning/planning-attention';
 import { mediaMatches } from '../../shared/media-matches';
@@ -8,7 +13,7 @@ import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, LucideChevronRight, LucidePersonStanding, LucideReceiptText],
+  imports: [RouterLink, LucideChevronRight, LucideFuel, LucidePersonStanding, LucideReceiptText],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

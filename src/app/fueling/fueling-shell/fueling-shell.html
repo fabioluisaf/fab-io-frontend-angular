@@ -1,0 +1,19 @@
+@if (wide()) {
+  <app-side-navigation
+    [sections]="sections"
+    [expanded]="menu.expanded()"
+    (expandedChange)="menu.change($event)"
+  />
+} @else {
+  <app-fueling-control-bar
+    [canAdd]="store.car() !== null"
+    [settingsOpen]="settings.isOpen()"
+    (addRequested)="editor.create()"
+    (settingsRequested)="settings.open()"
+  />
+}
+<div class="content">
+  <router-outlet />
+</div>
+<app-fill-sheet />
+<app-settings-sheet #settings app="fueling" [apiVersion]="store.apiVersion()" />

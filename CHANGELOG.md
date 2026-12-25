@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0 (em desenvolvimento)
+- Precisa da API de abastecimentos 1.0.0 no ar, com o `/api/abastecimentos/` no nginx.
+- Novo app Abastecimentos na central: registra data, km, litros e preço de gasolina e álcool por carro, e mostra consumo, custo por litro e por km, km rodados, intervalo e o álcool no tanque. No celular em cards, no computador em tabela.
+- Abastecimentos: os carros ficam em Configurações > Carros, e o formulário já traz os preços do último abastecimento.
+- Abastecimentos no computador: usa a barra lateral, como os Gastos, com "Configurações" e "Voltar ao Fab.io" no pé.
+- A barra lateral passou a receber as seções de cada app, sem mudar nada nos Gastos.
+
 ## 3.3.0
 - Precisa da API dos gastos 2.13.0.
 - Correção: ao editar um gasto à vista no crédito, dá para escolher "Parcelado". O gasto vira a primeira parcela da compra.
