@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { routes } from '../../app.routes';
 import { AccountService } from '../../core/account';
+import { FuelingStore } from '../../fueling/fueling-store';
 import { InstitutionsApi } from '../../payment-methods/institutions-api';
 import { stubDialogs } from '../../shared/testing/dialog-stub';
 import { BackupApi } from '../backup-api';
@@ -12,9 +13,12 @@ import { SettingsPage } from './settings-page';
 
 describe('SettingsPage', () => {
   let restoreDialogs: () => void;
-  const route = routes
-    .find(({ path }) => path === 'gastos')!
-    .children!.find(({ path }) => path === 'configuracoes/:tela')!;
+  const settingsRoute = (app: string) => ({
+    ...routes
+      .find(({ path }) => path === app)!
+      .children!.find(({ path }) => path === 'configuracoes/:tela')!,
+    path: `${app}/configuracoes/:tela`,
+  });
 
   beforeEach(() => {
     restoreDialogs = stubDialogs();
@@ -22,16 +26,27 @@ describe('SettingsPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
-          [
-            { ...route, path: 'gastos/configuracoes/:tela' },
-            { path: '**', children: [] },
-          ],
+          [settingsRoute('gastos'), settingsRoute('abastecimentos'), { path: '**', children: [] }],
           withComponentInputBinding(),
         ),
         { provide: BackupApi, useValue: {} },
         {
           provide: AccountService,
           useValue: { user: signal({ name: 'Fulano' }), apiVersion: signal('2.9.3') },
+        },
+        {
+          provide: FuelingStore,
+          useValue: {
+            apiVersion: signal('1.0.0'),
+            cars: signal([
+              { id: 'celta', name: 'Celta', tankLiters: 54, initialEthanolShare: 0.48 },
+            ]),
+            car: signal(null),
+            carsLoaded: signal(true),
+            carsFailed: signal(false),
+            fills: signal([]),
+            fillsLoaded: signal(true),
+          },
         },
         {
           provide: InstitutionsApi,
@@ -48,9 +63,9 @@ describe('SettingsPage', () => {
     vi.unstubAllGlobals();
   });
 
-  async function open(path: string) {
+  async function open(path: string, app = 'gastos') {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/gastos/configuracoes/${path}`, SettingsPage);
+    await harness.navigateByUrl(`/${app}/configuracoes/${path}`, SettingsPage);
     const element = harness.routeNativeElement!;
     const title = () => element.querySelector('.slide-view:not([hidden]) .title')?.textContent;
     const click = async (target: Element | null | undefined) => {
@@ -95,5 +110,26 @@ describe('SettingsPage', () => {
     await click(confirmation.querySelector('.danger'));
     expect(TestBed.inject(Router).url).toBe('/gastos/configuracoes/sobre');
     expect(title()).toBe('Sobre');
+  });
+
+  it('should show the settings of the fueling app in its own pages', async () => {
+    const { element, title, click, menuItem } = await open('sobre', 'abastecimentos');
+    const labels = () =>
+      [...element.querySelectorAll('.menu-label')].map(({ textContent }) => textContent);
+
+    expect(labels()).toEqual(['Carros', 'Aparência', 'Dados e backup', 'Sobre']);
+    expect(element.querySelector('.versions')?.textContent).toContain('1.0.0');
+
+    await click(menuItem('Carros'));
+
+    expect(TestBed.inject(Router).url).toBe('/abastecimentos/configuracoes/carros');
+    expect(title()).toBe('Carros');
+    expect(element.querySelector('app-cars-list')?.textContent).toContain('Celta');
+  });
+
+  it('should fall back to the first screen of the app for an unknown one', async () => {
+    const { title } = await open('metodos-pagamento', 'abastecimentos');
+
+    expect(title()).toBe('Carros');
   });
 });

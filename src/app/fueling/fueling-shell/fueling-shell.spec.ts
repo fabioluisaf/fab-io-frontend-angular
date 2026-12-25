@@ -35,6 +35,7 @@ describe('FuelingShell', () => {
       await fixture.whenStable();
     };
     const settings = () => element.querySelector<HTMLDialogElement>('app-settings-sheet dialog')!;
+
     return { element, click, settings };
   }
 
@@ -52,22 +53,36 @@ describe('FuelingShell', () => {
     expect(settings().open).toBe(true);
   });
 
-  it('should use the side navigation on the computer', async () => {
-    const { element, click, settings } = await render(true);
-    const labels = [...element.querySelectorAll('app-side-navigation .section .control')].map(
-      (control) => control.getAttribute('aria-label'),
+  it('should use the side navigation on the computer, with the settings as pages', async () => {
+    const { element } = await render(true);
+    const navigation = element.querySelector('app-side-navigation')!;
+    const links = [...navigation.querySelectorAll('.section > .control')].map((control) => [
+      control.getAttribute('aria-label'),
+      control.getAttribute('href'),
+    ]);
+
+    expect(element.querySelector('app-fueling-control-bar, app-settings-sheet')).toBeNull();
+    expect(links).toEqual([
+      ['Abastecimentos', '/abastecimentos'],
+      ['Configurações', '/abastecimentos/configuracoes'],
+      ['Voltar ao Fab.io', '/'],
+    ]);
+  });
+
+  it('should list the settings screens under the settings while expanded', async () => {
+    const { element, click } = await render(true);
+
+    await click(element.querySelector('app-side-navigation .toggle'));
+    const screens = [...element.querySelectorAll('app-side-navigation .subsection')].map(
+      (screen) => [screen.textContent?.trim(), screen.getAttribute('href')],
     );
 
-    expect(element.querySelector('app-fueling-control-bar')).toBeNull();
-    expect(labels).toEqual(['Abastecimentos', 'Configurações', 'Voltar ao Fab.io']);
-    expect(
-      element
-        .querySelector('app-side-navigation a[aria-label="Voltar ao Fab.io"]')
-        ?.getAttribute('href'),
-    ).toBe('/');
-
-    await click(element.querySelector('app-side-navigation button[aria-label="Configurações"]'));
-    expect(settings().open).toBe(true);
+    expect(screens).toEqual([
+      ['Carros', '/abastecimentos/configuracoes/carros'],
+      ['Aparência', '/abastecimentos/configuracoes/aparencia'],
+      ['Dados e backup', '/abastecimentos/configuracoes/dados'],
+      ['Sobre', '/abastecimentos/configuracoes/sobre'],
+    ]);
   });
 
   it('should remember the expanded menu', async () => {

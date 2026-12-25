@@ -9,18 +9,14 @@ import {
 } from '@lucide/angular';
 import { InvoiceCards } from '../invoices/invoice-cards';
 import { PlanningAttention } from '../planning/planning-attention';
-import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
+import { SETTINGS_ROOTS, settingsSubsections } from '../settings/settings-options';
 import { NavigationSection } from '../side-navigation/navigation-section';
 
 export function expensesSections(): Signal<readonly NavigationSection[]> {
   const attention = inject(PlanningAttention);
   const cards = inject(InvoiceCards).selection;
 
-  const settings = SETTINGS_MENUS.expenses.flat().map((screen) => ({
-    id: screen,
-    label: SETTINGS_TITLES[screen],
-    path: settingsUrl(screen),
-  }));
+  const settings = settingsSubsections('expenses');
 
   return computed(() => [
     {
@@ -52,7 +48,7 @@ export function expensesSections(): Signal<readonly NavigationSection[]> {
       id: 'settings',
       label: 'Configurações',
       icon: LucideSettings,
-      path: '/gastos/configuracoes',
+      path: SETTINGS_ROOTS.expenses,
       bottom: true,
       subsections: settings,
     },

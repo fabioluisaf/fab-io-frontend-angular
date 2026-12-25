@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LucideFuel, LucideHouse, LucideSettings } from '@lucide/angular';
+import { SETTINGS_ROOTS, settingsSubsections } from '../../settings/settings-options';
 import { SettingsSheet } from '../../settings/settings-sheet/settings-sheet';
 import { mediaMatches } from '../../shared/media-matches';
 import { WIDE_SCREEN_QUERY } from '../../shared/wide-screen';
@@ -21,20 +22,26 @@ import { FuelingStore } from '../fueling-store';
   host: { '[class.menu-expanded]': 'menu.expanded()' },
 })
 export class FuelingShell {
-  private readonly settingsSheet = viewChild.required(SettingsSheet);
   protected readonly editor = inject(FillEditor);
   protected readonly store = inject(FuelingStore);
   protected readonly wide = mediaMatches(WIDE_SCREEN_QUERY);
   protected readonly menu = sideMenu();
 
   protected readonly sections: readonly NavigationSection[] = [
-    { id: 'fills', label: 'Abastecimentos', icon: LucideFuel, path: '/abastecimentos' },
+    {
+      id: 'fills',
+      label: 'Abastecimentos',
+      icon: LucideFuel,
+      path: '/abastecimentos',
+      exact: true,
+    },
     {
       id: 'settings',
       label: 'Configurações',
       icon: LucideSettings,
+      path: SETTINGS_ROOTS.fueling,
       bottom: true,
-      choose: () => this.settingsSheet().open(),
+      subsections: settingsSubsections('fueling'),
     },
     {
       id: 'home',

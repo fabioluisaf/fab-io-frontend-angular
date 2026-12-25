@@ -36,11 +36,28 @@ export const SETTINGS_PATHS: Readonly<Record<SettingsScreen, string>> = {
   about: 'sobre',
 };
 
-export function settingsUrl(screen: SettingsScreen): string {
-  return `/gastos/configuracoes/${SETTINGS_PATHS[screen]}`;
+export const SETTINGS_ROOTS: Readonly<Record<SettingsApp, string>> = {
+  expenses: '/gastos/configuracoes',
+  stretching: '/alongamentos/configuracoes',
+  fueling: '/abastecimentos/configuracoes',
+};
+
+export function settingsUrl(screen: SettingsScreen, app: SettingsApp = 'expenses'): string {
+  return `${SETTINGS_ROOTS[app]}/${SETTINGS_PATHS[screen]}`;
 }
 
-export function settingsScreenOf(path: string): SettingsScreen {
-  const screens = Object.keys(SETTINGS_PATHS) as SettingsScreen[];
-  return screens.find((screen) => SETTINGS_PATHS[screen] === path) ?? 'account';
+export function settingsScreenOf(path: string, app: SettingsApp = 'expenses'): SettingsScreen {
+  const screens = SETTINGS_MENUS[app].flat();
+
+  return screens.find((screen) => SETTINGS_PATHS[screen] === path) ?? screens[0];
+}
+
+export function settingsSubsections(
+  app: SettingsApp,
+): { id: SettingsScreen; label: string; path: string }[] {
+  return SETTINGS_MENUS[app].flat().map((screen) => ({
+    id: screen,
+    label: SETTINGS_TITLES[screen],
+    path: settingsUrl(screen, app),
+  }));
 }

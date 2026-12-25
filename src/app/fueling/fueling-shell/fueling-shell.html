@@ -11,9 +11,9 @@
     (addRequested)="editor.create()"
     (settingsRequested)="settings.open()"
   />
+  <app-settings-sheet #settings app="fueling" [apiVersion]="store.apiVersion()" />
 }
 <div class="content">
   <router-outlet />
 </div>
 <app-fill-sheet />
-<app-settings-sheet #settings app="fueling" [apiVersion]="store.apiVersion()" />

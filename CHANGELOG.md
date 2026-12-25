@@ -7,7 +7,7 @@
 - Abastecimentos: a lista mostra só data, km rodados, litros, total e km/L. O resto aparece ao escolher um abastecimento: num painel ao lado no computador, numa gaveta no celular.
 - Abastecimentos: os carros ficam em Configurações > Carros, e o formulário já traz os preços do último abastecimento.
 - Abastecimentos: Configurações > Dados e backup baixa um CSV com todos os abastecimentos do carro, nas mesmas colunas da planilha.
-- Abastecimentos no computador: usa a barra lateral, como os Gastos, com "Configurações" e "Voltar ao Fab.io" no pé.
+- Abastecimentos no computador: mesma base dos Gastos. Barra lateral com "Configurações" e "Voltar ao Fab.io" no pé, e as Configurações em página, com as subtelas na barra lateral, em vez de gaveta.
 - A barra lateral passou a receber as seções de cada app, sem mudar nada nos Gastos.
 
 ## 3.3.0

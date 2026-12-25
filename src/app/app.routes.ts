@@ -3,6 +3,13 @@ import { Router, Routes } from '@angular/router';
 import { WIDE_SCREEN_QUERY } from './shared/wide-screen';
 import type { SettingsPage } from './settings/settings-page/settings-page';
 
+const leaveSettings = (
+  page: SettingsPage,
+  _route: unknown,
+  _state: unknown,
+  next: { url: string },
+) => page.canLeave(next.url);
+
 export const routes: Routes = [
   {
     path: '',
@@ -57,10 +64,7 @@ export const routes: Routes = [
       {
         path: 'configuracoes/:tela',
         title: 'Configurações',
-        canDeactivate: [
-          (page: SettingsPage, _route: unknown, _state: unknown, next: { url: string }) =>
-            page.canLeave(next.url),
-        ],
+        canDeactivate: [leaveSettings],
         loadComponent: () =>
           import('./settings/settings-page/settings-page').then((m) => m.SettingsPage),
       },
@@ -103,6 +107,15 @@ export const routes: Routes = [
         title: 'Abastecimentos',
         loadComponent: () =>
           import('./fueling/fueling-page/fueling-page').then((m) => m.FuelingPage),
+      },
+      { path: 'configuracoes', pathMatch: 'full', redirectTo: 'configuracoes/carros' },
+      {
+        path: 'configuracoes/:tela',
+        title: 'Configurações',
+        data: { app: 'fueling' },
+        canDeactivate: [leaveSettings],
+        loadComponent: () =>
+          import('./settings/settings-page/settings-page').then((m) => m.SettingsPage),
       },
     ],
   },
