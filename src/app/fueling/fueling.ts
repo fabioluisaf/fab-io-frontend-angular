@@ -19,6 +19,16 @@ export interface FillChanges {
   ethanolLiters: number;
 }
 
+export interface EthanolBreakdown {
+  tankLiters: number;
+  previousShare: number;
+  leftoverLiters: number;
+  leftoverEthanol: number;
+  addedEthanol: number;
+  gasolineBlend: number;
+  gasolineEthanol: number;
+}
+
 export interface Fill extends FillChanges {
   id: string;
   liters: number;
@@ -31,6 +41,7 @@ export interface Fill extends FillChanges {
   costPerKm: number | null;
   tankEthanolLiters: number;
   tankEthanolShare: number;
+  ethanolBreakdown: EthanolBreakdown;
 }
 
 export interface FillDraft {

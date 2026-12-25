@@ -21,9 +21,17 @@ describe('FuelingSummary', () => {
     fixture.componentRef.setInput('summary', { ...summary, ...changes });
     fixture.componentRef.setInput('tankLiters', 54);
     await fixture.whenStable();
-    const tiles = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.tile')];
+    const element: HTMLElement = fixture.nativeElement;
+    const info = element.querySelector('.tile:last-child .name app-ethanol-info .panel');
+    const explanation = info?.textContent?.replace(/\s+/g, ' ').trim();
 
-    return tiles.map((tile) => tile.textContent?.replace(/\s+/g, ' ').trim());
+    element.querySelector('app-ethanol-info')?.remove();
+
+    const tiles = [...element.querySelectorAll('.tile')].map((tile) =>
+      tile.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+
+    return Object.assign(tiles, { explanation });
   }
 
   it('should show the four numbers with what they are compared to', async () => {
@@ -37,6 +45,10 @@ describe('FuelingSummary', () => {
       /Gasto em \w+ ?R\$\s?193[.,]84 1 abastecimento; mês anterior R\$\s?560[.,]98/,
     );
     expect(ethanol).toMatch(/Álcool no tanque ?52[.,]1% 28[.,]1 L de 54 L, em /);
+  });
+
+  it('should explain the ethanol share of the latest fill', async () => {
+    expect((await render()).explanation).toMatch(/Do tanque cheio 28[.,]138 L ÷ 54 L 52[.,]11%/);
   });
 
   it('should tell when the recent consumption is above or equal to the average', async () => {

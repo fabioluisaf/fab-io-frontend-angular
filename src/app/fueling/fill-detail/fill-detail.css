@@ -46,6 +46,12 @@ dt {
   color: var(--color-text-muted);
 }
 
+.with-info {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 dd {
   margin: 0;
   font-weight: 600;

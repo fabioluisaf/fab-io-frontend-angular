@@ -11,8 +11,8 @@ describe('FillDetail', () => {
     const element: HTMLElement = fixture.nativeElement;
     const facts = Object.fromEntries(
       [...element.querySelectorAll('.fact')].map((fact) => [
-        fact.querySelector('dt')?.textContent,
-        fact.querySelector('dd')?.textContent?.replace(/\s+/g, ' ').trim(),
+        fact.querySelector('dt')?.firstChild?.textContent?.trim(),
+        fact.querySelector(':scope > dd')?.textContent?.replace(/\s+/g, ' ').trim(),
       ]),
     );
 
@@ -32,6 +32,13 @@ describe('FillDetail', () => {
     expect(facts['Custo por km']).toMatch(/0[.,]59/);
     expect(facts['Álcool no tanque']).toMatch(/^52[.,]1% \(28[.,]1 L\)$/);
     expect(element.querySelector<HTMLElement>('.tank-ethanol')?.style.inlineSize).toBe('52.11%');
+  });
+
+  it('should explain the ethanol share beside its name', async () => {
+    const { element } = await render(buildFill());
+    const info = element.querySelector('.fact:last-child dt app-ethanol-info');
+
+    expect(info?.querySelector('.panel')?.textContent).toMatch(/Sobrou no tanque\s+19[.,]609 L/);
   });
 
   it('should leave blank what the first fill of a single fuel does not have', async () => {

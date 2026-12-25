@@ -25,6 +25,15 @@ export interface FillDto {
   custoPorKm: number | null;
   alcoolNoTanque: number;
   fracaoAlcool: number;
+  contaAlcool: {
+    capacidadeTanque: number;
+    fracaoAnterior: number;
+    sobraNoTanque: number;
+    alcoolDaSobra: number;
+    alcoolAbastecido: number;
+    misturaGasolina: number;
+    alcoolDaGasolina: number;
+  };
 }
 
 export function toCar(dto: CarDto): Car {
@@ -63,6 +72,15 @@ export function toFill(dto: FillDto): Fill {
     costPerKm: dto.custoPorKm,
     tankEthanolLiters: dto.alcoolNoTanque,
     tankEthanolShare: dto.fracaoAlcool,
+    ethanolBreakdown: {
+      tankLiters: dto.contaAlcool.capacidadeTanque,
+      previousShare: dto.contaAlcool.fracaoAnterior,
+      leftoverLiters: dto.contaAlcool.sobraNoTanque,
+      leftoverEthanol: dto.contaAlcool.alcoolDaSobra,
+      addedEthanol: dto.contaAlcool.alcoolAbastecido,
+      gasolineBlend: dto.contaAlcool.misturaGasolina,
+      gasolineEthanol: dto.contaAlcool.alcoolDaGasolina,
+    },
   };
 }
 

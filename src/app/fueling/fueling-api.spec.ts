@@ -29,6 +29,15 @@ const FILL_DTO = {
   custoPorKm: 0.59,
   alcoolNoTanque: 28.138,
   fracaoAlcool: 0.5211,
+  contaAlcool: {
+    capacidadeTanque: 54,
+    fracaoAnterior: 0.5269,
+    sobraNoTanque: 19.609,
+    alcoolDaSobra: 10.333,
+    alcoolAbastecido: 10,
+    misturaGasolina: 0.32,
+    alcoolDaGasolina: 7.805,
+  },
 };
 
 describe('FuelingApi', () => {

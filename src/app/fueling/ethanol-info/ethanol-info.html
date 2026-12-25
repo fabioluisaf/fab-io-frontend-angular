@@ -1,0 +1,64 @@
+@let item = fill();
+@let parts = item.ethanolBreakdown;
+<button
+  type="button"
+  class="info"
+  aria-label="Como a porcentagem de álcool foi calculada"
+  [attr.popovertarget]="panelId"
+  [attr.aria-expanded]="open()"
+  [style.anchor-name]="anchorName"
+>
+  <svg lucideInfo aria-hidden="true"></svg>
+</button>
+<div
+  class="panel"
+  popover
+  [id]="panelId"
+  [style.position-anchor]="anchorName"
+  (toggle)="onToggle($event)"
+>
+  <p class="panel-title">
+    Como chega em {{ item.tankEthanolShare | percent: '1.1-1' }}
+    <span class="panel-date">{{ item.date | date: 'd MMM y' }}</span>
+  </p>
+  <dl class="steps">
+    <div class="step">
+      <dt>
+        Sobrou no tanque
+        <span class="how">
+          {{ parts.leftoverLiters | number: '1.3-3' }} L com
+          {{ parts.previousShare | percent: '1.1-2' }} de álcool
+        </span>
+      </dt>
+      <dd>{{ parts.leftoverEthanol | number: '1.3-3' }} L</dd>
+    </div>
+    <div class="step">
+      <dt>Álcool abastecido</dt>
+      <dd>{{ parts.addedEthanol | number: '1.3-3' }} L</dd>
+    </div>
+    <div class="step">
+      <dt>
+        Álcool da gasolina
+        <span class="how">
+          {{ item.gasolineLiters | number: '1.3-3' }} L com
+          {{ parts.gasolineBlend | percent: '1.0-1' }} de álcool
+        </span>
+      </dt>
+      <dd>{{ parts.gasolineEthanol | number: '1.3-3' }} L</dd>
+    </div>
+    <div class="step total">
+      <dt>Álcool no tanque</dt>
+      <dd>{{ item.tankEthanolLiters | number: '1.3-3' }} L</dd>
+    </div>
+    <div class="step">
+      <dt>
+        Do tanque cheio
+        <span class="how">
+          {{ item.tankEthanolLiters | number: '1.3-3' }} L ÷
+          {{ parts.tankLiters | number: '1.0-3' }} L
+        </span>
+      </dt>
+      <dd>{{ item.tankEthanolShare | percent: '1.2-2' }}</dd>
+    </div>
+  </dl>
+</div>

@@ -65,7 +65,7 @@
     <dd>{{ item.costPerKm !== null ? (item.costPerKm | currency: 'BRL') : '—' }}</dd>
   </div>
   <div class="fact divided">
-    <dt>Álcool no tanque</dt>
+    <dt class="with-info">Álcool no tanque <app-ethanol-info [fill]="item" /></dt>
     <dd>
       {{ item.tankEthanolShare | percent: '1.1-1' }}
       ({{ item.tankEthanolLiters | number: '1.1-1' }} L)

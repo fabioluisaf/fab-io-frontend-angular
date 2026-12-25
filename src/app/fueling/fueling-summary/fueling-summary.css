@@ -25,6 +25,12 @@
   font-weight: 600;
 }
 
+.with-info {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .value {
   margin: 0;
   font-size: calc(1.75rem * var(--font-scale));

@@ -38,7 +38,7 @@
     </dd>
   </div>
   <div class="tile">
-    <dt class="name">Álcool no tanque</dt>
+    <dt class="name with-info">Álcool no tanque <app-ethanol-info [fill]="data.latest" /></dt>
     <dd class="value">{{ data.latest.tankEthanolShare | percent: '1.1-1' }}</dd>
     <dd class="note">
       {{ data.latest.tankEthanolLiters | number: '1.1-1' }} L de {{ tankLiters() | number }} L, em

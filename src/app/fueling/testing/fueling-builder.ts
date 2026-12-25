@@ -23,6 +23,15 @@ export function buildFill(changes: Partial<Fill> = {}): Fill {
     costPerKm: 0.59,
     tankEthanolLiters: 28.138,
     tankEthanolShare: 0.5211,
+    ethanolBreakdown: {
+      tankLiters: 54,
+      previousShare: 0.5269,
+      leftoverLiters: 19.609,
+      leftoverEthanol: 10.333,
+      addedEthanol: 10,
+      gasolineBlend: 0.32,
+      gasolineEthanol: 7.805,
+    },
     ...changes,
   };
 }
