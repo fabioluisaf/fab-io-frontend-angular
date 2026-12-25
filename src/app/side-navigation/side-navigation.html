@@ -10,56 +10,34 @@
   </button>
 
   <ul class="sections" role="list">
-    @for (section of sections(); track section.id) {
+    @for (section of views(); track section.id) {
+      @let label =
+        section.count > 0 ? section.label + ', ' + section.count + ' para resolver' : section.label;
       <li
         class="section"
-        [class.footer]="section.id === 'settings'"
-        [class.upward]="section.id === 'settings' || section.id === 'home'"
+        [class.footer]="section.footer"
+        [class.upward]="section.bottom"
         (mouseenter)="openSection.set(section.id)"
         (mouseleave)="openSection.set(null)"
         (focusin)="openSection.set(section.id)"
         (focusout)="onFocusOut($event)"
       >
-        <a
-          #link="routerLinkActive"
-          class="control"
-          [routerLink]="section.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="section.id === 'home' ? exactMatch : prefixMatch"
-          ariaCurrentWhenActive="page"
-          [attr.aria-label]="
-            section.count > 0
-              ? section.label + ', ' + section.count + ' para resolver'
-              : section.label
-          "
-        >
-          @switch (section.id) {
-            @case ('home') {
-              <svg lucideHouse class="icon" aria-hidden="true"></svg>
-            }
-            @case ('calendar') {
-              <svg lucideCalendarDays class="icon" aria-hidden="true"></svg>
-            }
-            @case ('totals') {
-              <svg lucideChartPie class="icon" aria-hidden="true"></svg>
-            }
-            @case ('planning') {
-              <svg lucideRotateCw class="icon" aria-hidden="true"></svg>
-            }
-            @case ('invoices') {
-              <svg lucideReceipt class="icon" aria-hidden="true"></svg>
-            }
-            @case ('settings') {
-              <svg lucideSettings class="icon" aria-hidden="true"></svg>
-            }
-          }
-          @if (expanded()) {
-            <span class="label">{{ section.label }}</span>
-          }
-          @if (section.count > 0) {
-            <span class="badge" aria-hidden="true">{{ section.count }}</span>
-          }
-        </a>
+        @if (section.path !== undefined) {
+          <a
+            class="control"
+            [class.active]="section.active"
+            [routerLink]="section.path"
+            [attr.aria-current]="section.active ? 'page' : null"
+            [attr.aria-label]="label"
+            (click)="choose(section)"
+          >
+            <ng-container *ngTemplateOutlet="content; context: { $implicit: section }" />
+          </a>
+        } @else {
+          <button type="button" class="control" [attr.aria-label]="label" (click)="choose(section)">
+            <ng-container *ngTemplateOutlet="content; context: { $implicit: section }" />
+          </button>
+        }
         @if (expanded() || openSection() === section.id) {
           <div class="submenu" [class.flyout]="!expanded()">
             @if (!expanded()) {
@@ -71,13 +49,13 @@
                   <li>
                     <a
                       class="subsection"
-                      [class.active]="link.isActive && subsection.selected"
-                      [attr.aria-current]="link.isActive && subsection.selected ? 'true' : null"
+                      [class.active]="subsection.active"
+                      [attr.aria-current]="subsection.active ? 'true' : null"
                       [routerLink]="subsection.path"
                       (click)="choose(subsection)"
                     >
                       <span class="subsection-label">{{ subsection.label }}</span>
-                      @if (subsection.count > 0) {
+                      @if (subsection.count) {
                         <span class="badge">{{ subsection.count }}</span>
                       }
                     </a>
@@ -91,3 +69,13 @@
     }
   </ul>
 </nav>
+
+<ng-template #content let-section>
+  <svg class="icon" aria-hidden="true" [lucideIcon]="section.icon"></svg>
+  @if (expanded()) {
+    <span class="label">{{ section.label }}</span>
+  }
+  @if (section.count > 0) {
+    <span class="badge" aria-hidden="true">{{ section.count }}</span>
+  }
+</ng-template>

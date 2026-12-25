@@ -1,52 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
 import {
-  LucideCalendarDays,
-  LucideChartPie,
-  LucideHouse,
-  LucideMenu,
-  LucideReceipt,
-  LucideRotateCw,
-  LucideSettings,
-} from '@lucide/angular';
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { filter, map } from 'rxjs';
-import { InvoiceCards } from '../invoices/invoice-cards';
-import { PlanningAttention } from '../planning/planning-attention';
-import { SETTINGS_MENUS, SETTINGS_TITLES, settingsUrl } from '../settings/settings-options';
+import { NavigationSection, NavigationSubsection } from './navigation-section';
 
-type SectionId = 'home' | 'calendar' | 'totals' | 'planning' | 'invoices' | 'settings';
-
-interface Subsection {
-  id: string;
-  label: string;
-  path: string;
+interface SectionView extends NavigationSection {
+  active: boolean;
+  footer: boolean;
   count: number;
-  selected: boolean;
-  choose?: () => void;
-}
-
-interface Section {
-  id: SectionId;
-  label: string;
-  path: string;
-  count: number;
-  subsections: readonly Subsection[];
+  subsections: readonly (NavigationSubsection & { active: boolean })[];
 }
 
 @Component({
   selector: 'app-side-navigation',
-  imports: [
-    LucideCalendarDays,
-    LucideChartPie,
-    LucideHouse,
-    LucideMenu,
-    LucideReceipt,
-    LucideRotateCw,
-    LucideSettings,
-    RouterLink,
-    RouterLinkActive,
-  ],
+  imports: [LucideDynamicIcon, LucideMenu, NgTemplateOutlet, RouterLink],
   templateUrl: './side-navigation.html',
   styleUrl: './side-navigation.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,88 +34,49 @@ interface Section {
 })
 export class SideNavigation {
   private readonly router = inject(Router);
-  private readonly attention = inject(PlanningAttention);
-  private readonly cards = inject(InvoiceCards).selection;
 
-  private readonly url = toSignal(
+  private readonly path = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
-      map(({ urlAfterRedirects }) => urlAfterRedirects),
+      map(({ urlAfterRedirects }) => pathOf(urlAfterRedirects)),
     ),
-    { initialValue: this.router.url },
+    { initialValue: pathOf(this.router.url) },
   );
 
+  readonly sections = input.required<readonly NavigationSection[]>();
   readonly expanded = model(false);
 
-  protected readonly openSection = signal<SectionId | null>(null);
-  protected readonly exactMatch = { exact: true };
-  protected readonly prefixMatch = { exact: false };
+  protected readonly openSection = signal<string | null>(null);
 
-  private readonly cardSubsections = computed<Subsection[]>(() => {
-    const cards = this.cards.cards();
-    return cards.length < 2
-      ? []
-      : cards.map(({ id, name }) => ({
-          id,
-          label: name,
-          path: '/gastos/faturas',
-          count: 0,
-          selected: this.cards.cardId() === id,
-          choose: () => this.cards.cardId.set(id),
-        }));
+  protected readonly views = computed<SectionView[]>(() => {
+    const path = this.path();
+    const sections = this.sections();
+    const footer = sections.find(({ bottom }) => bottom);
+
+    return sections.map((section) => {
+      const active = section.path !== undefined && isAt(path, section.path, section.exact);
+
+      return {
+        ...section,
+        active,
+        footer: section === footer,
+        count: section.count ?? 0,
+        subsections: (section.subsections ?? []).map((subsection) => ({
+          ...subsection,
+          active: active && (subsection.selected ?? path === subsection.path),
+        })),
+      };
+    });
   });
-
-  private readonly settingsSubsections = computed<Subsection[]>(() =>
-    SETTINGS_MENUS.expenses.flat().map((screen) => ({
-      id: screen,
-      label: SETTINGS_TITLES[screen],
-      path: settingsUrl(screen),
-      count: 0,
-      selected: this.url() === settingsUrl(screen),
-    })),
-  );
-
-  protected readonly sections = computed<Section[]>(() => [
-    {
-      id: 'calendar',
-      label: 'Calendário',
-      path: '/gastos/calendario',
-      count: this.attention.total(),
-      subsections: [],
-    },
-    { id: 'totals', label: 'Totais', path: '/gastos/totais', count: 0, subsections: [] },
-    {
-      id: 'planning',
-      label: 'Recorrentes',
-      path: '/gastos/planejamento',
-      count: 0,
-      subsections: [],
-    },
-    {
-      id: 'invoices',
-      label: 'Faturas',
-      path: '/gastos/faturas',
-      count: 0,
-      subsections: this.cardSubsections(),
-    },
-    {
-      id: 'settings',
-      label: 'Configurações',
-      path: '/gastos/configuracoes',
-      count: 0,
-      subsections: this.settingsSubsections(),
-    },
-    { id: 'home', label: 'Voltar ao Fab.io', path: '/', count: 0, subsections: [] },
-  ]);
 
   protected toggle(): void {
     this.openSection.set(null);
     this.expanded.update((expanded) => !expanded);
   }
 
-  protected choose(subsection: Subsection): void {
+  protected choose(item: { choose?: () => void }): void {
     this.openSection.set(null);
-    subsection.choose?.();
+    item.choose?.();
   }
 
   protected onFocusOut(event: FocusEvent): void {
@@ -147,4 +85,12 @@ export class SideNavigation {
       this.openSection.set(null);
     }
   }
+}
+
+function pathOf(url: string): string {
+  return url.split(/[?#]/)[0];
+}
+
+function isAt(path: string, target: string, exact = false): boolean {
+  return path === target || (!exact && path.startsWith(`${target}/`));
 }

@@ -1,5 +1,9 @@
 @if (wide()) {
-  <app-side-navigation [expanded]="menuExpanded()" (expandedChange)="changeMenu($event)" />
+  <app-side-navigation
+    [sections]="sections()"
+    [expanded]="menu.expanded()"
+    (expandedChange)="menu.change($event)"
+  />
 } @else {
   <app-control-bar
     [pendingCount]="attention.total()"
