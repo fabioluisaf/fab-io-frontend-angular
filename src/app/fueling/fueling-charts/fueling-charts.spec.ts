@@ -38,6 +38,8 @@ describe('FuelingCharts', () => {
 
     expect(consumption.series()[0].points.map(({ value }) => value)).toEqual([10.542, 9.625]);
     expect(consumption.reference()).toBeCloseTo(662 / 68.782, 6);
+    expect(consumption.marks()).toBe('points');
+    expect(lines[1].marks()).toBe('line');
   });
 
   it('should plot the price of each fuel only when it was bought', async () => {

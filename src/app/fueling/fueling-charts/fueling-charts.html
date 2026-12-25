@@ -1,8 +1,9 @@
 <section class="chart" aria-labelledby="grafico-consumo">
   <h2 class="chart-title" id="grafico-consumo">Consumo</h2>
-  <p class="chart-note">Km por litro em cada abastecimento; tracejado é a média do período</p>
+  <p class="chart-note">Um ponto por abastecimento, em km/L; tracejado é a média do período</p>
   <app-line-chart
     label="Consumo em km por litro em cada abastecimento"
+    marks="points"
     [series]="consumption()"
     [reference]="averageConsumption()"
     [tickFormat]="whole"

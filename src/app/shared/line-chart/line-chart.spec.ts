@@ -53,6 +53,13 @@ describe('LineChart', () => {
     expect(element.querySelectorAll('.end-label, .reference, .tooltip')).toHaveLength(0);
   });
 
+  it('should draw separate points instead of a line when asked', async () => {
+    const { element } = await render({ series: [gasoline, ethanol], marks: 'points' });
+
+    expect(element.querySelectorAll('.line')).toHaveLength(0);
+    expect(element.querySelectorAll('.dot')).toHaveLength(5);
+  });
+
   it('should name the lines at their ends when asked', async () => {
     const { texts } = await render({ series: [gasoline, ethanol], endLabels: true });
 

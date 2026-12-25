@@ -37,22 +37,34 @@
       />
     }
     @for (line of chart.lines; track line.name) {
-      <path
-        class="line"
-        fill="none"
-        stroke-width="2"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-        [attr.stroke]="line.color"
-        [attr.d]="line.path"
-      />
-      <circle
-        class="ring"
-        r="4"
-        [attr.cx]="line.endX"
-        [attr.cy]="line.endY"
-        [attr.fill]="line.color"
-      />
+      @if (marks() === 'points') {
+        @for (dot of line.dots; track $index) {
+          <circle
+            class="ring dot"
+            r="4"
+            [attr.cx]="dot.x"
+            [attr.cy]="dot.y"
+            [attr.fill]="line.color"
+          />
+        }
+      } @else {
+        <path
+          class="line"
+          fill="none"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          [attr.stroke]="line.color"
+          [attr.d]="line.path"
+        />
+        <circle
+          class="ring"
+          r="4"
+          [attr.cx]="line.endX"
+          [attr.cy]="line.endY"
+          [attr.fill]="line.color"
+        />
+      }
       @if (endLabels()) {
         <text class="end-label" [attr.x]="area().right + 10" [attr.y]="line.labelY + 4">
           {{ line.name }}

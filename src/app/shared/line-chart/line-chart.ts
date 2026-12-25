@@ -39,6 +39,7 @@ export class LineChart {
   readonly series = input.required<readonly ChartSeries[]>();
   readonly reference = input<number | null>(null);
   readonly fromZero = input(false, { transform: booleanAttribute });
+  readonly marks = input<'line' | 'points'>('line');
   readonly endLabels = input(false, { transform: booleanAttribute });
   readonly tickFormat = input<(value: number) => string>(String);
   readonly valueFormat = input<(value: number) => string>(String);
@@ -84,6 +85,7 @@ export class LineChart {
                 `${index ? 'L' : 'M'}${round(x(time))} ${round(y(value))}`,
             )
             .join(''),
+          dots: points.map(({ time, value }) => ({ x: round(x(time)), y: round(y(value)) })),
           endX: x(last.time),
           endY: y(last.value),
           labelY: y(last.value),
