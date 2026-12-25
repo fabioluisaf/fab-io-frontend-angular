@@ -38,6 +38,15 @@
     }
     @for (line of chart.lines; track line.name) {
       @if (marks() === 'points') {
+        <path
+          class="link"
+          fill="none"
+          stroke-width="1"
+          stroke-opacity="0.45"
+          stroke-linejoin="round"
+          [attr.stroke]="line.color"
+          [attr.d]="line.path"
+        />
         @for (dot of line.dots; track $index) {
           <circle
             class="ring dot"

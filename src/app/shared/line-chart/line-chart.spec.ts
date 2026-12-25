@@ -53,11 +53,14 @@ describe('LineChart', () => {
     expect(element.querySelectorAll('.end-label, .reference, .tooltip')).toHaveLength(0);
   });
 
-  it('should draw separate points instead of a line when asked', async () => {
+  it('should draw separate points joined by a thin link when asked', async () => {
     const { element } = await render({ series: [gasoline, ethanol], marks: 'points' });
 
     expect(element.querySelectorAll('.line')).toHaveLength(0);
     expect(element.querySelectorAll('.dot')).toHaveLength(5);
+    expect(
+      [...element.querySelectorAll('.link')].map((link) => link.getAttribute('stroke-width')),
+    ).toEqual(['1', '1']);
   });
 
   it('should name the lines at their ends when asked', async () => {
