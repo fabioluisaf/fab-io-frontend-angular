@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.0
+- Abastecimentos: os gráficos de Consumo e de Gasto por mês ganharam a linha da média móvel exponencial (alfa 0,3), calculada sobre todo o histórico. Ao passar o mouse num ponto ou numa barra, o balão mostra também a média naquele ponto.
+
 ## 3.4.0
 - Precisa da API de abastecimentos 1.1.0 no ar: o nginx encaminha `/api/abastecimentos/` para ela (`ABASTECIMENTOS_URL`) e não sobe sem o serviço.
 - Novo app Abastecimentos na central: registra data, km, litros e preço de gasolina e álcool por carro.

@@ -27,7 +27,7 @@ describe('BarChart', () => {
       target.dispatchEvent(new Event(type));
       await fixture.whenStable();
     };
-    return { element, texts, dispatch };
+    return { fixture, element, texts, dispatch };
   }
 
   it('should draw one bar for each item from a zero baseline', async () => {
@@ -54,6 +54,32 @@ describe('BarChart', () => {
     await dispatch(element.querySelector('.plot')!, 'pointerleave');
 
     expect(element.querySelector('.tooltip, .dimmed')).toBeNull();
+  });
+
+  it('should draw the trend over the bars and tell its value under the pointer', async () => {
+    const { fixture, element, texts, dispatch } = await render(
+      bars.map((bar, index) => ({ ...bar, trend: 300 + index * 100, trendLabel: `R$ ${index}` })),
+    );
+    fixture.componentRef.setInput('trendName', 'Média móvel');
+
+    expect(element.querySelector('.trend')?.getAttribute('d')).toMatch(
+      /^M[\d.]+ 103L[\d.]+ 71\.3L/,
+    );
+    expect(element.querySelector('.trend-dot')).toBeNull();
+
+    await dispatch(element.querySelectorAll('.hit')[1], 'pointerenter');
+
+    expect(texts('.tooltip-row')[1]).toMatch(/Média móvel\s+R\$ 1/);
+    expect(element.querySelector('.trend-dot')?.getAttribute('cy')).toBeCloseTo(71.33, 1);
+  });
+
+  it('should leave the trend out when the bars have none', async () => {
+    const { element, texts, dispatch } = await render();
+
+    await dispatch(element.querySelectorAll('.hit')[1], 'pointerenter');
+
+    expect(element.querySelector('.trend, .trend-halo, .trend-dot')).toBeNull();
+    expect(texts('.tooltip-row')).toHaveLength(1);
   });
 
   it('should tell when there is nothing to draw', async () => {

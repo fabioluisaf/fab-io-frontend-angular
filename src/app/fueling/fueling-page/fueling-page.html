@@ -73,7 +73,7 @@
   @if (summary(); as data) {
     <app-fueling-summary [summary]="data" [tankLiters]="store.car()?.tankLiters ?? 0" />
   }
-  <app-fueling-charts [fills]="shown()" />
+  <app-fueling-charts [fills]="shown()" [history]="store.fills()" />
   <div class="history">
     <section class="list" aria-labelledby="lista-abastecimentos">
       <h2 class="section-heading" id="lista-abastecimentos">Abastecimentos do período</h2>

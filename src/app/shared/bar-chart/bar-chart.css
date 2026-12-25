@@ -11,3 +11,24 @@
     transition: none;
   }
 }
+
+.trend,
+.trend-halo,
+.trend-dot {
+  pointer-events: none;
+}
+
+.trend,
+.trend-halo {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend {
+  stroke-width: 2;
+}
+
+.trend-halo {
+  stroke: var(--color-surface);
+  stroke-width: 5;
+}

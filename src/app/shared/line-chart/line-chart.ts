@@ -21,6 +21,7 @@ export interface ChartSeries {
   name: string;
   color: string;
   points: readonly ChartPoint[];
+  trend?: boolean;
 }
 
 const HEIGHT = 220;
@@ -73,12 +74,13 @@ export class LineChart {
     const y = linearScale([ticks[0], ticks[ticks.length - 1]], [area.bottom, area.top]);
     const lines = this.series()
       .filter(({ points }) => points.length > 0)
-      .map(({ name, color, points }) => {
+      .map(({ name, color, points, trend }) => {
         const last = points[points.length - 1];
 
         return {
           name,
           color,
+          trend: trend ?? false,
           path: points
             .map(
               ({ time, value }, index) =>

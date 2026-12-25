@@ -9,12 +9,16 @@ import {
 } from '@angular/core';
 import { BarChart, ChartBar } from '../../shared/bar-chart/bar-chart';
 import { parseIsoDate } from '../../shared/iso-date';
+import { exponentialAverage } from '../../shared/chart/moving-average';
 import { ChartPoint, ChartSeries, LineChart } from '../../shared/line-chart/line-chart';
 import { Fill } from '../fueling';
 import { averageKmPerLiter, monthlySpending } from '../fueling-insights';
 
 const GASOLINE_COLOR = 'var(--color-chart-1)';
 const ETHANOL_COLOR = 'var(--color-chart-2)';
+const TREND_COLOR = 'var(--color-text)';
+const TREND_NAME = 'Média móvel';
+const TREND_ALPHA = 0.3;
 
 @Component({
   selector: 'app-fueling-charts',
@@ -27,6 +31,7 @@ export class FuelingCharts {
   private readonly locale = inject(LOCALE_ID);
 
   readonly fills = input.required<readonly Fill[]>();
+  readonly history = input.required<readonly Fill[]>();
 
   private readonly oldestFirst = computed(() => [...this.fills()].reverse());
 
@@ -40,6 +45,7 @@ export class FuelingCharts {
         (fill) => fill.kmPerLiter ?? 0,
       ),
     },
+    { name: TREND_NAME, color: TREND_COLOR, trend: true, points: this.consumptionTrend() },
   ]);
   protected readonly prices = computed<ChartSeries[]>(() => [
     {
@@ -69,9 +75,12 @@ export class FuelingCharts {
       ),
     },
   ]);
-  protected readonly spending = computed<ChartBar[]>(() =>
-    monthlySpending(this.fills()).map(({ month, total, count }) => {
+  protected readonly spending = computed<ChartBar[]>(() => {
+    const trend = this.spendingTrend();
+
+    return monthlySpending(this.fills()).map(({ month, total, count }) => {
       const date = parseIsoDate(month);
+      const average = trend.get(month);
 
       return {
         id: month,
@@ -80,9 +89,13 @@ export class FuelingCharts {
         value: total,
         valueLabel: this.currency(total),
         detail: `em ${count} ${count === 1 ? 'abastecimento' : 'abastecimentos'}`,
+        trend: average,
+        trendLabel: average === undefined ? undefined : this.currency(average),
       };
-    }),
-  );
+    });
+  });
+
+  protected readonly trendName = TREND_NAME;
 
   protected readonly gasolineColor = GASOLINE_COLOR;
   protected readonly ethanolColor = ETHANOL_COLOR;
@@ -93,6 +106,34 @@ export class FuelingCharts {
   protected readonly kmPerLiter = (value: number) =>
     `${formatNumber(value, this.locale, '1.2-2')} km/L`;
   protected readonly share = (value: number) => `${formatNumber(value, this.locale, '1.1-1')}%`;
+
+  private consumptionTrend(): ChartPoint[] {
+    const shown = new Set(this.fills().map(({ id }) => id));
+    const measured = [...this.history()].reverse().filter((fill) => fill.kmPerLiter !== null);
+    const averages = exponentialAverage(
+      measured.map((fill) => fill.kmPerLiter ?? 0),
+      TREND_ALPHA,
+    );
+
+    return measured
+      .map((fill, index) => ({
+        id: fill.id,
+        time: parseIsoDate(fill.date).getTime(),
+        value: averages[index],
+      }))
+      .filter(({ id }) => shown.has(id))
+      .map(({ time, value }) => ({ time, value }));
+  }
+
+  private spendingTrend(): Map<string, number> {
+    const months = monthlySpending(this.history());
+    const averages = exponentialAverage(
+      months.map(({ total }) => total),
+      TREND_ALPHA,
+    );
+
+    return new Map(months.map(({ month }, index) => [month, averages[index]]));
+  }
 
   private points(include: (fill: Fill) => boolean, value: (fill: Fill) => number): ChartPoint[] {
     return this.oldestFirst()

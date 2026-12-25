@@ -1,6 +1,8 @@
 <section class="chart" aria-labelledby="grafico-consumo">
   <h2 class="chart-title" id="grafico-consumo">Consumo</h2>
-  <p class="chart-note">Um ponto por abastecimento, em km/L; tracejado é a média do período</p>
+  <p class="chart-note">
+    Um ponto por abastecimento, em km/L; linha é a média móvel, tracejado a média do período
+  </p>
   <app-line-chart
     label="Consumo em km por litro em cada abastecimento"
     marks="points"
@@ -12,10 +14,11 @@
 </section>
 <section class="chart" aria-labelledby="grafico-gasto">
   <h2 class="chart-title" id="grafico-gasto">Gasto por mês</h2>
-  <p class="chart-note">Total pago nos abastecimentos de cada mês</p>
+  <p class="chart-note">Total pago nos abastecimentos de cada mês; linha é a média móvel</p>
   <app-bar-chart
     label="Total pago em abastecimentos por mês"
     [bars]="spending()"
+    [trendName]="trendName"
     [tickFormat]="whole"
   />
 </section>

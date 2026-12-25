@@ -41,6 +41,21 @@
         (pointerdown)="hoveredId.set(bar.id)"
       />
     }
+    @if (chart.trend) {
+      <path class="trend-halo" fill="none" [attr.d]="chart.trend" />
+      <path class="trend" fill="none" [attr.stroke]="trendColor()" [attr.d]="chart.trend" />
+    }
+    @if (hover(); as bar) {
+      @if (bar.trendY !== null) {
+        <circle
+          class="ring trend-dot"
+          r="5"
+          [attr.cx]="bar.center"
+          [attr.cy]="bar.trendY"
+          [attr.fill]="trendColor()"
+        />
+      }
+    }
   </svg>
   @if (hover(); as bar) {
     <div
@@ -54,6 +69,13 @@
           {{ bar.detail }}
         }
       </span>
+      @if (bar.trendLabel) {
+        <span class="tooltip-row">
+          <span class="swatch" [style.background-color]="trendColor()"></span>
+          {{ trendName() }}
+          <span class="tooltip-value">{{ bar.trendLabel }}</span>
+        </span>
+      }
     </div>
   }
 } @else {

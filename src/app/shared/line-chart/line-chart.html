@@ -37,7 +37,17 @@
       />
     }
     @for (line of chart.lines; track line.name) {
-      @if (marks() === 'points') {
+      @if (line.trend) {
+        <path
+          class="trend"
+          fill="none"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          [attr.stroke]="line.color"
+          [attr.d]="line.path"
+        />
+      } @else if (marks() === 'points') {
         <path
           class="link"
           fill="none"

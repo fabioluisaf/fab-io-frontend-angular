@@ -63,6 +63,23 @@ describe('LineChart', () => {
     ).toEqual(['1', '1']);
   });
 
+  it('should draw a trend as a plain line and tell its value under the pointer', async () => {
+    const trend: ChartSeries = { ...ethanol, name: 'Média móvel', color: 'white', trend: true };
+    const { element, texts, point } = await render({
+      series: [gasoline, trend],
+      marks: 'points',
+      valueFormat: (value: number) => value.toFixed(2),
+    });
+
+    expect(element.querySelectorAll('.trend')).toHaveLength(1);
+    expect(element.querySelectorAll('.dot')).toHaveLength(3);
+    expect(element.querySelectorAll('.link')).toHaveLength(1);
+
+    await point(580);
+
+    expect(texts('.tooltip-row')[1]).toMatch(/Média móvel\s+4\.14/);
+  });
+
   it('should name the lines at their ends when asked', async () => {
     const { texts } = await render({ series: [gasoline, ethanol], endLabels: true });
 

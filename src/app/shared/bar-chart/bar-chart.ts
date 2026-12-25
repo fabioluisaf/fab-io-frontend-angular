@@ -9,6 +9,8 @@ export interface ChartBar {
   value: number;
   valueLabel: string;
   detail?: string;
+  trend?: number;
+  trendLabel?: string;
 }
 
 const HEIGHT = 220;
@@ -26,6 +28,8 @@ export class BarChart {
   readonly label = input.required<string>();
   readonly bars = input.required<readonly ChartBar[]>();
   readonly color = input('var(--color-chart-1)');
+  readonly trendName = input('');
+  readonly trendColor = input('var(--color-text)');
   readonly tickFormat = input<(value: number) => string>(String);
 
   protected readonly height = HEIGHT;
@@ -45,24 +49,36 @@ export class BarChart {
       return null;
     }
     const area = this.area();
-    const ticks = niceTicks(0, Math.max(...bars.map(({ value }) => value)));
+    const ticks = niceTicks(
+      0,
+      Math.max(...bars.map(({ value, trend }) => Math.max(value, trend ?? 0))),
+    );
     const y = linearScale([0, ticks[ticks.length - 1]], [area.bottom, area.top]);
     const band = (area.right - area.left) / bars.length;
     const size = Math.max(Math.min(band - 2, MAX_BAR), 1);
     const every = Math.ceil(bars.length / MAX_TICKS);
     const format = this.tickFormat();
+    const center = (index: number) => area.left + band * (index + 0.5);
 
     return {
       band,
+      trend: bars
+        .flatMap(({ trend }, index) => (trend === undefined ? [] : [{ index, trend }]))
+        .map(
+          ({ index, trend }, position) =>
+            `${position ? 'L' : 'M'}${round(center(index))} ${round(y(trend))}`,
+        )
+        .join(''),
       yTicks: ticks.map((value) => ({ y: y(value), label: format(value) })),
       bars: bars.map((bar, index) => {
-        const center = area.left + band * (index + 0.5);
+        const middle = center(index);
 
         return {
           ...bar,
-          center,
-          start: center - band / 2,
-          path: barPath(center - size / 2, size, y(bar.value), area.bottom),
+          center: middle,
+          start: middle - band / 2,
+          trendY: bar.trend === undefined ? null : y(bar.trend),
+          path: barPath(middle - size / 2, size, y(bar.value), area.bottom),
           showTick: index % every === 0,
         };
       }),
@@ -74,6 +90,10 @@ export class BarChart {
 
     return this.layout()?.bars.find((bar) => bar.id === id) ?? null;
   });
+}
+
+function round(value: number): number {
+  return Math.round(value * 10) / 10;
 }
 
 function barPath(left: number, size: number, top: number, base: number): string {
