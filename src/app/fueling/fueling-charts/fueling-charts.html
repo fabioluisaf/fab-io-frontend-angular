@@ -27,6 +27,7 @@
   </p>
   <app-line-chart
     label="Preço do litro de gasolina e de álcool"
+    marks="points"
     endLabels
     [series]="prices()"
     [tickFormat]="price"
@@ -38,6 +39,7 @@
   <p class="chart-note">% do tanque depois de cada abastecimento</p>
   <app-line-chart
     label="Porcentagem de álcool no tanque depois de cada abastecimento"
+    marks="points"
     fromZero
     [series]="ethanol()"
     [tickFormat]="percent"
