@@ -50,7 +50,7 @@ describe('LineChart', () => {
       /^M44 [\d.]+L[\d.]+ [\d.]+L584 /,
     );
     expect(texts('.tick').slice(0, 5)).toEqual(['3.00', '4.00', '5.00', '6.00', '7.00']);
-    expect(element.querySelectorAll('.end-label, .reference, .tooltip')).toHaveLength(0);
+    expect(element.querySelectorAll('.end-label, .tooltip')).toHaveLength(0);
   });
 
   it('should draw separate points joined by a thin link when asked', async () => {
@@ -86,10 +86,9 @@ describe('LineChart', () => {
     expect(texts('.end-label')).toEqual(['Gasolina', 'Álcool']);
   });
 
-  it('should draw the reference and start from zero when asked', async () => {
-    const { element, texts } = await render({ series: [ethanol], reference: 4, fromZero: true });
+  it('should start from zero when asked', async () => {
+    const { texts } = await render({ series: [ethanol], fromZero: true });
 
-    expect(element.querySelector('.reference')).not.toBeNull();
     expect(texts('.tick')[0]).toBe('0');
   });
 

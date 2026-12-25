@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.5.1
+- Abastecimentos: o gráfico de Consumo deixou de mostrar a linha tracejada da média do período; fica só a média móvel.
+
 ## 3.5.0
 - Abastecimentos: os gráficos de Consumo e de Gasto por mês ganharam a linha da média móvel exponencial (alfa 0,3), calculada sobre todo o histórico. Ao passar o mouse num ponto ou numa barra, o balão mostra também a média naquele ponto.
 

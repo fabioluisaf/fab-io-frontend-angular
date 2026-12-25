@@ -12,7 +12,7 @@ import { parseIsoDate } from '../../shared/iso-date';
 import { exponentialAverage } from '../../shared/chart/moving-average';
 import { ChartPoint, ChartSeries, LineChart } from '../../shared/line-chart/line-chart';
 import { Fill } from '../fueling';
-import { averageKmPerLiter, monthlySpending } from '../fueling-insights';
+import { monthlySpending } from '../fueling-insights';
 
 const GASOLINE_COLOR = 'var(--color-chart-1)';
 const ETHANOL_COLOR = 'var(--color-chart-2)';
@@ -35,7 +35,6 @@ export class FuelingCharts {
 
   private readonly oldestFirst = computed(() => [...this.fills()].reverse());
 
-  protected readonly averageConsumption = computed(() => averageKmPerLiter(this.fills()));
   protected readonly consumption = computed<ChartSeries[]>(() => [
     {
       name: 'Consumo',

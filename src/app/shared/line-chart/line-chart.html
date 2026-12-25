@@ -25,17 +25,6 @@
         {{ tick.label }}
       </text>
     }
-    @if (chart.referenceY !== null) {
-      <line
-        class="reference"
-        stroke="var(--color-text-muted)"
-        stroke-dasharray="4 4"
-        [attr.x1]="area().left"
-        [attr.x2]="area().right"
-        [attr.y1]="chart.referenceY"
-        [attr.y2]="chart.referenceY"
-      />
-    }
     @for (line of chart.lines; track line.name) {
       @if (line.trend) {
         <path

@@ -35,12 +35,11 @@ describe('FuelingCharts', () => {
     expect(titles).toEqual(['Consumo', 'Gasto por mês', 'Preço do litro', 'Álcool no tanque']);
   });
 
-  it('should plot the consumption from the oldest fill, with the average as reference', async () => {
+  it('should plot the consumption from the oldest fill', async () => {
     const { lines } = await render();
     const [consumption] = lines;
 
     expect(consumption.series()[0].points.map(({ value }) => value)).toEqual([10.542, 9.625]);
-    expect(consumption.reference()).toBeCloseTo(662 / 68.782, 6);
     expect(lines.map((line) => line.marks())).toEqual(['points', 'points', 'points']);
   });
 

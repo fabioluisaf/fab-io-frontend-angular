@@ -38,7 +38,6 @@ export class LineChart {
 
   readonly label = input.required<string>();
   readonly series = input.required<readonly ChartSeries[]>();
-  readonly reference = input<number | null>(null);
   readonly fromZero = input(false, { transform: booleanAttribute });
   readonly marks = input<'line' | 'points'>('line');
   readonly endLabels = input(false, { transform: booleanAttribute });
@@ -101,7 +100,6 @@ export class LineChart {
         }
       });
     const format = this.tickFormat();
-    const reference = this.reference();
 
     return {
       x,
@@ -112,7 +110,6 @@ export class LineChart {
         x: x(time),
         label: formatDate(time, new Date(time).getMonth() === 0 ? 'MMM yy' : 'MMM', this.locale),
       })),
-      referenceY: reference === null ? null : y(reference),
     };
   });
 
