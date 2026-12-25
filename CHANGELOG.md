@@ -2,8 +2,11 @@
 
 ## 3.4.0 (em desenvolvimento)
 - Precisa da API de abastecimentos 1.0.0 no ar, com o `/api/abastecimentos/` no nginx.
-- Novo app Abastecimentos na central: registra data, km, litros e preço de gasolina e álcool por carro, e mostra consumo, custo por litro e por km, km rodados, intervalo e o álcool no tanque. No celular em cards, no computador em tabela.
+- Novo app Abastecimentos na central: registra data, km, litros e preço de gasolina e álcool por carro.
+- Abastecimentos: a tela tem um resumo (consumo recente, custo por km, gasto no mês e álcool no tanque), gráficos de consumo, gasto por mês, preço do litro e álcool no tanque, e a lista dos abastecimentos, tudo no período escolhido (6 meses, 12 meses ou tudo).
+- Abastecimentos: a lista mostra só data, km rodados, litros, total e km/L. O resto aparece ao escolher um abastecimento: num painel ao lado no computador, numa gaveta no celular.
 - Abastecimentos: os carros ficam em Configurações > Carros, e o formulário já traz os preços do último abastecimento.
+- Abastecimentos: Configurações > Dados e backup baixa um CSV com todos os abastecimentos do carro, nas mesmas colunas da planilha.
 - Abastecimentos no computador: usa a barra lateral, como os Gastos, com "Configurações" e "Voltar ao Fab.io" no pé.
 - A barra lateral passou a receber as seções de cada app, sem mudar nada nos Gastos.
 

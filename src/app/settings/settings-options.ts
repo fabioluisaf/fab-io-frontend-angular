@@ -11,7 +11,7 @@ export const SETTINGS_MENUS: Readonly<Record<SettingsApp, readonly (readonly Set
       ['appearance', 'data', 'about'],
     ],
     stretching: [['appearance', 'about']],
-    fueling: [['cars'], ['appearance', 'about']],
+    fueling: [['cars'], ['appearance', 'data', 'about']],
   };
 
 export const SETTINGS_TITLES: Readonly<Record<SettingsScreen, string>> = {

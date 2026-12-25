@@ -99,21 +99,25 @@
         <app-appearance-section />
       }
       @case ('data') {
-        <div class="backup">
-          <button
-            type="button"
-            class="add-button backup-button"
-            [disabled]="backupState() === 'loading'"
-            (click)="downloadBackup()"
-          >
-            <svg lucideDownload aria-hidden="true"></svg>
-            {{ backupState() === 'loading' ? 'Gerando backup…' : 'Baixar backup' }}
-          </button>
-          <p class="field-hint">Um arquivo .zip com uma planilha CSV de cada tabela.</p>
-          @if (backupState() === 'failed') {
-            <p class="form-error" role="alert">Não foi possível gerar o backup. Tente de novo.</p>
-          }
-        </div>
+        @if (app() === 'fueling') {
+          <app-fills-export />
+        } @else {
+          <div class="backup">
+            <button
+              type="button"
+              class="add-button backup-button"
+              [disabled]="backupState() === 'loading'"
+              (click)="downloadBackup()"
+            >
+              <svg lucideDownload aria-hidden="true"></svg>
+              {{ backupState() === 'loading' ? 'Gerando backup…' : 'Baixar backup' }}
+            </button>
+            <p class="field-hint">Um arquivo .zip com uma planilha CSV de cada tabela.</p>
+            @if (backupState() === 'failed') {
+              <p class="form-error" role="alert">Não foi possível gerar o backup. Tente de novo.</p>
+            }
+          </div>
+        }
       }
       @case ('about') {
         <dl class="versions">

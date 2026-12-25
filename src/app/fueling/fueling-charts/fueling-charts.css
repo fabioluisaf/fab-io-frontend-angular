@@ -1,0 +1,56 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.chart {
+  min-inline-size: 0;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background-color: var(--color-surface);
+}
+
+.chart-title {
+  margin: 0;
+  font-size: calc(1rem * var(--font-scale));
+}
+
+.chart-note {
+  margin: 0.125rem 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: calc(0.8125rem * var(--font-scale));
+}
+
+.legend {
+  display: flex;
+  gap: 0.875rem;
+}
+
+.legend-mark {
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.1875rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 0.125rem;
+  vertical-align: middle;
+}
+
+@media (max-width: 63.999rem) {
+  :host {
+    grid-template-columns: none;
+    grid-auto-columns: 88%;
+    grid-auto-flow: column;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .chart {
+    scroll-snap-align: start;
+  }
+}

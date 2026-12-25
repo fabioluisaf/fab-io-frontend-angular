@@ -1,0 +1,45 @@
+<section class="chart" aria-labelledby="grafico-consumo">
+  <h2 class="chart-title" id="grafico-consumo">Consumo</h2>
+  <p class="chart-note">Km por litro em cada abastecimento; tracejado é a média do período</p>
+  <app-line-chart
+    label="Consumo em km por litro em cada abastecimento"
+    [series]="consumption()"
+    [reference]="averageConsumption()"
+    [tickFormat]="whole"
+    [valueFormat]="kmPerLiter"
+  />
+</section>
+<section class="chart" aria-labelledby="grafico-gasto">
+  <h2 class="chart-title" id="grafico-gasto">Gasto por mês</h2>
+  <p class="chart-note">Total pago nos abastecimentos de cada mês</p>
+  <app-bar-chart
+    label="Total pago em abastecimentos por mês"
+    [bars]="spending()"
+    [tickFormat]="whole"
+  />
+</section>
+<section class="chart" aria-labelledby="grafico-preco">
+  <h2 class="chart-title" id="grafico-preco">Preço do litro</h2>
+  <p class="chart-note legend">
+    <span><span class="legend-mark" [style.background-color]="gasolineColor"></span>Gasolina</span>
+    <span><span class="legend-mark" [style.background-color]="ethanolColor"></span>Álcool</span>
+  </p>
+  <app-line-chart
+    label="Preço do litro de gasolina e de álcool"
+    endLabels
+    [series]="prices()"
+    [tickFormat]="price"
+    [valueFormat]="currency"
+  />
+</section>
+<section class="chart" aria-labelledby="grafico-alcool">
+  <h2 class="chart-title" id="grafico-alcool">Álcool no tanque</h2>
+  <p class="chart-note">% do tanque depois de cada abastecimento</p>
+  <app-line-chart
+    label="Porcentagem de álcool no tanque depois de cada abastecimento"
+    fromZero
+    [series]="ethanol()"
+    [tickFormat]="percent"
+    [valueFormat]="share"
+  />
+</section>

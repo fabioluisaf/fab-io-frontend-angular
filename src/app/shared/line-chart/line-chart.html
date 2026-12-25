@@ -1,0 +1,95 @@
+@if (layout(); as chart) {
+  <svg
+    class="plot"
+    role="img"
+    [attr.aria-label]="label()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+    (pointermove)="onPointer($event)"
+    (pointerdown)="onPointer($event)"
+    (pointerleave)="onLeave()"
+  >
+    @for (tick of chart.yTicks; track $index) {
+      <line
+        class="grid"
+        [attr.x1]="area().left"
+        [attr.x2]="area().right"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      <text class="tick" text-anchor="end" [attr.x]="area().left - 8" [attr.y]="tick.y + 4">
+        {{ tick.label }}
+      </text>
+    }
+    @for (tick of chart.xTicks; track $index) {
+      <text class="tick" text-anchor="middle" [attr.x]="tick.x" [attr.y]="height - 4">
+        {{ tick.label }}
+      </text>
+    }
+    @if (chart.referenceY !== null) {
+      <line
+        class="reference"
+        stroke="var(--color-text-muted)"
+        stroke-dasharray="4 4"
+        [attr.x1]="area().left"
+        [attr.x2]="area().right"
+        [attr.y1]="chart.referenceY"
+        [attr.y2]="chart.referenceY"
+      />
+    }
+    @for (line of chart.lines; track line.name) {
+      <path
+        class="line"
+        fill="none"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        [attr.stroke]="line.color"
+        [attr.d]="line.path"
+      />
+      <circle
+        class="ring"
+        r="4"
+        [attr.cx]="line.endX"
+        [attr.cy]="line.endY"
+        [attr.fill]="line.color"
+      />
+      @if (endLabels()) {
+        <text class="end-label" [attr.x]="area().right + 10" [attr.y]="line.labelY + 4">
+          {{ line.name }}
+        </text>
+      }
+    }
+    @if (hover(); as point) {
+      <line
+        class="crosshair"
+        stroke="var(--color-text-muted)"
+        [attr.x1]="point.x"
+        [attr.x2]="point.x"
+        [attr.y1]="area().top"
+        [attr.y2]="area().bottom"
+      />
+      @for (row of point.rows; track row.name) {
+        <circle class="ring" r="5" [attr.cx]="point.x" [attr.cy]="row.y" [attr.fill]="row.color" />
+      }
+    }
+  </svg>
+  @if (hover(); as point) {
+    <div
+      class="tooltip"
+      [style.inset-inline-start]="'clamp(4.5rem, ' + point.x + 'px, calc(100% - 4.5rem))'"
+    >
+      <span class="tooltip-title">{{ point.title }}</span>
+      @for (row of point.rows; track row.name) {
+        <span class="tooltip-row">
+          <span class="swatch" [style.background-color]="row.color"></span>
+          @if (point.rows.length > 1 || series().length > 1) {
+            {{ row.name }}
+          }
+          <span class="tooltip-value">{{ row.value }}</span>
+        </span>
+      }
+    </div>
+  }
+} @else {
+  <p class="empty">Sem dados no período</p>
+}

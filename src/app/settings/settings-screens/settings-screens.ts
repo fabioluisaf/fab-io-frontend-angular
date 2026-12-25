@@ -20,6 +20,7 @@ import { InstitutionForm } from '../../creation/institution-form/institution-for
 import { CarForm } from '../../fueling/car-form/car-form';
 import { CarsList } from '../../fueling/cars-list/cars-list';
 import { Car } from '../../fueling/fueling';
+import { FillsExport } from '../../fueling/fills-export/fills-export';
 import { FuelingStore } from '../../fueling/fueling-store';
 import { PaymentMethodForm } from '../../creation/payment-method-form/payment-method-form';
 import { Institution } from '../../payment-methods/institution';
@@ -27,6 +28,7 @@ import { InstitutionsList } from '../../payment-methods/institutions-list/instit
 import { PaymentMethod } from '../../payment-methods/payment-method';
 import { PaymentMethodsWallet } from '../../payment-methods/payment-methods-wallet/payment-methods-wallet';
 import { todayIsoDate } from '../../shared/iso-date';
+import { saveFile } from '../../shared/save-file';
 import { AccountSection } from '../account-section/account-section';
 import { AppearanceSection } from '../appearance-section/appearance-section';
 import { BackupApi } from '../backup-api';
@@ -72,6 +74,7 @@ function titleOf(screen: Screen | undefined): string {
 @Component({
   selector: 'app-settings-screens',
   imports: [
+    FillsExport,
     AccountSection,
     AppearanceSection,
     CarForm,
@@ -204,13 +207,4 @@ export class SettingsScreens {
   private afterRender(action: () => void): void {
     afterNextRender(action, { injector: this.injector });
   }
-}
-
-function saveFile(content: Blob, name: string): void {
-  const url = URL.createObjectURL(content);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
 }

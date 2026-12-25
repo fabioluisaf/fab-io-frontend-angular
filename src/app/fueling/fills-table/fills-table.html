@@ -1,52 +1,31 @@
-<div class="scroller">
-  <table class="table">
-    <thead>
-      <tr>
-        <th scope="col" class="text">Data</th>
-        <th scope="col">Km total</th>
-        <th scope="col">Gasolina (R$/L)</th>
-        <th scope="col">Gasolina (L)</th>
-        <th scope="col">Álcool (R$/L)</th>
-        <th scope="col">Álcool (L)</th>
-        <th scope="col">Total pago</th>
-        <th scope="col">Consumo (km/L)</th>
-        <th scope="col">Consumo (L/km)</th>
-        <th scope="col">Custo (R$/L)</th>
-        <th scope="col">Custo (R$/km)</th>
-        <th scope="col">Km rodados</th>
-        <th scope="col">Intervalo (dias)</th>
-        <th scope="col">Álcool no tanque (L)</th>
-        <th scope="col">% álcool</th>
-        <th scope="col"><span class="visually-hidden">Ações</span></th>
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col" class="text">Data</th>
+      <th scope="col">Rodou</th>
+      <th scope="col">Litros</th>
+      <th scope="col">Total</th>
+      <th scope="col">km/L</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (fill of fills(); track fill.id) {
+      <tr [class.selected]="fill.id === selectedId()">
+        <th scope="row" class="text">
+          <button
+            type="button"
+            class="row-button"
+            [attr.aria-pressed]="fill.id === selectedId()"
+            (click)="selected.emit(fill)"
+          >
+            {{ fill.date | date: 'd MMM y' }}
+          </button>
+        </th>
+        <td>{{ fill.distance !== null ? (fill.distance | number) + ' km' : '—' }}</td>
+        <td>{{ fill.liters | number: '1.1-1' }} L</td>
+        <td class="strong">{{ fill.totalPaid | currency: 'BRL' }}</td>
+        <td>{{ fill.kmPerLiter !== null ? (fill.kmPerLiter | number: '1.1-1') : '—' }}</td>
       </tr>
-    </thead>
-    <tbody>
-      @for (fill of fills(); track fill.id) {
-        <tr>
-          <th scope="row" class="text">{{ fill.date | date: 'dd/MM/y' }}</th>
-          <td>{{ fill.odometer | number }}</td>
-          <td>{{ fill.gasolineLiters > 0 ? (fill.gasolinePrice | number: '1.2-3') : '—' }}</td>
-          <td>{{ fill.gasolineLiters > 0 ? (fill.gasolineLiters | number: '1.3-3') : '—' }}</td>
-          <td>{{ fill.ethanolLiters > 0 ? (fill.ethanolPrice | number: '1.2-3') : '—' }}</td>
-          <td>{{ fill.ethanolLiters > 0 ? (fill.ethanolLiters | number: '1.3-3') : '—' }}</td>
-          <td class="strong">{{ fill.totalPaid | currency: 'BRL' }}</td>
-          <td>{{ fill.kmPerLiter !== null ? (fill.kmPerLiter | number: '1.3-3') : '—' }}</td>
-          <td>{{ fill.litersPerKm !== null ? (fill.litersPerKm | number: '1.4-4') : '—' }}</td>
-          <td>{{ fill.costPerLiter | number: '1.2-2' }}</td>
-          <td>{{ fill.costPerKm !== null ? (fill.costPerKm | number: '1.2-2') : '—' }}</td>
-          <td>{{ fill.distance !== null ? (fill.distance | number) : '—' }}</td>
-          <td>{{ fill.days ?? '—' }}</td>
-          <td>{{ fill.tankEthanolLiters | number: '1.3-3' }}</td>
-          <td>{{ fill.tankEthanolShare | percent: '1.2-2' }}</td>
-          <td class="actions">
-            <app-actions-menu
-              [label]="'Ações do abastecimento de ' + (fill.date | date: 'dd/MM/y')"
-              (editRequested)="editRequested.emit(fill)"
-              (deleteRequested)="deleteRequested.emit(fill)"
-            />
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+    }
+  </tbody>
+</table>

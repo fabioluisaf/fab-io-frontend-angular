@@ -3,17 +3,9 @@
   min-inline-size: 0;
 }
 
-.scroller {
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background-color: var(--color-surface);
-}
-
 .table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: calc(0.875rem * var(--font-scale));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -25,6 +17,10 @@ td {
   text-align: end;
 }
 
+tbody tr {
+  position: relative;
+}
+
 tbody tr:last-child > * {
   border-block-end: 0;
 }
@@ -32,12 +28,6 @@ tbody tr:last-child > * {
 thead th {
   color: var(--color-text-muted);
   font-size: calc(0.75rem * var(--font-scale));
-  font-weight: 600;
-  white-space: normal;
-  vertical-align: bottom;
-}
-
-tbody th {
   font-weight: 600;
 }
 
@@ -49,13 +39,37 @@ tbody th {
   font-weight: 600;
 }
 
-.actions {
-  padding-block: 0;
-  padding-inline: 0 0.25rem;
+.row-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row-button::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.row-button:focus-visible {
+  outline: none;
+}
+
+.row-button:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.selected {
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 @media (hover: hover) {
-  tbody tr:hover {
+  tbody tr:not(.selected):hover {
     background-color: var(--color-hover);
   }
 }

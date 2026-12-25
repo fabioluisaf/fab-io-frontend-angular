@@ -1,0 +1,16 @@
+<button
+  type="button"
+  class="add-button"
+  [disabled]="!store.fillsLoaded() || store.fills().length === 0"
+  (click)="download()"
+>
+  <svg lucideDownload aria-hidden="true"></svg>
+  Baixar CSV
+</button>
+<p class="field-hint">
+  @if (store.car(); as car) {
+    Uma planilha CSV com todos os abastecimentos de {{ car.name }}, nas mesmas colunas da planilha.
+  } @else {
+    Cadastre um carro para baixar os abastecimentos dele.
+  }
+</p>

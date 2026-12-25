@@ -61,24 +61,64 @@
     Nenhum abastecimento ainda. Use o botão {{ wide() ? 'Novo abastecimento' : '+' }} para registrar
     o primeiro.
   </p>
-} @else if (wide()) {
-  <app-fills-table
-    [fills]="store.fills()"
-    (editRequested)="editor.edit($event)"
-    (deleteRequested)="confirmDelete($event)"
-  />
 } @else {
-  <ul class="fills" role="list">
-    @for (fill of store.fills(); track fill.id) {
-      <li>
-        <app-fill-card
-          [fill]="fill"
-          (editRequested)="editor.edit(fill)"
-          (deleteRequested)="confirmDelete(fill)"
+  <app-segmented-selector
+    class="period"
+    label="Período"
+    memoryKey="abastecimentos-periodo"
+    [options]="periods"
+    [value]="period()"
+    (valueChange)="choosePeriod($event)"
+  />
+  @if (summary(); as data) {
+    <app-fueling-summary [summary]="data" [tankLiters]="store.car()?.tankLiters ?? 0" />
+  }
+  <app-fueling-charts [fills]="shown()" />
+  <div class="history">
+    <section class="list" aria-labelledby="lista-abastecimentos">
+      <h2 class="section-heading" id="lista-abastecimentos">Abastecimentos do período</h2>
+      @if (shown().length === 0) {
+        <p class="status">Nenhum abastecimento neste período.</p>
+      } @else if (wide()) {
+        <app-fills-table
+          [fills]="shown()"
+          [selectedId]="selected()?.id ?? null"
+          (selected)="select($event)"
         />
-      </li>
+      } @else {
+        <ul class="fills" role="list">
+          @for (fill of shown(); track fill.id) {
+            <li>
+              <app-fill-card [fill]="fill" (opened)="select(fill)" />
+            </li>
+          }
+        </ul>
+      }
+    </section>
+    @if (wide()) {
+      @if (selected(); as fill) {
+        <aside class="detail" aria-label="Detalhes do abastecimento">
+          <app-fill-detail
+            [fill]="fill"
+            (editRequested)="edit(fill)"
+            (deleteRequested)="confirmDelete(fill)"
+          />
+        </aside>
+      }
     }
-  </ul>
+  </div>
+}
+
+@if (!wide()) {
+  <app-bottom-sheet label="Detalhes do abastecimento">
+    @if (selected(); as fill) {
+      <app-fill-detail
+        [fill]="fill"
+        (editRequested)="edit(fill)"
+        (deleteRequested)="confirmDelete(fill)"
+      />
+    }
+  </app-bottom-sheet>
 }
 
 <app-confirm-dialog />

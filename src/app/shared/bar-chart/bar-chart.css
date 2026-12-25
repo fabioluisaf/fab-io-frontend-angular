@@ -1,0 +1,13 @@
+.bar {
+  transition: opacity var(--motion-duration-fast) ease;
+}
+
+.dimmed {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,48 @@
+@let data = summary();
+<dl class="tiles">
+  <div class="tile">
+    <dt class="name">Consumo recente</dt>
+    <dd class="value">
+      @if (data.recentKmPerLiter !== null) {
+        {{ data.recentKmPerLiter | number: '1.1-1' }} <span class="unit">km/L</span>
+      } @else {
+        —
+      }
+    </dd>
+    <dd class="note">
+      @if (consumptionGap(); as gap) {
+        {{ (gap < 0 ? -gap : gap) | number: '1.1-1' }} {{ gap < 0 ? 'abaixo' : 'acima' }} da média
+        do período ({{ data.periodKmPerLiter | number: '1.1-1' }})
+      } @else if (consumptionGap() === 0) {
+        Igual à média do período
+      } @else {
+        Aparece a partir do segundo abastecimento
+      }
+    </dd>
+  </div>
+  <div class="tile">
+    <dt class="name">Custo por km</dt>
+    <dd class="value">
+      {{ data.recentCostPerKm !== null ? (data.recentCostPerKm | currency: 'BRL') : '—' }}
+    </dd>
+    <dd class="note">
+      Últimos {{ recentFills }} abastecimentos, {{ data.recentDistance | number }} km
+    </dd>
+  </div>
+  <div class="tile">
+    <dt class="name">Gasto em {{ data.month + '-01' | date: 'MMMM' }}</dt>
+    <dd class="value">{{ data.monthSpent | currency: 'BRL' }}</dd>
+    <dd class="note">
+      {{ data.monthFills }} {{ data.monthFills === 1 ? 'abastecimento' : 'abastecimentos' }}; mês
+      anterior {{ data.previousMonthSpent | currency: 'BRL' }}
+    </dd>
+  </div>
+  <div class="tile">
+    <dt class="name">Álcool no tanque</dt>
+    <dd class="value">{{ data.latest.tankEthanolShare | percent: '1.1-1' }}</dd>
+    <dd class="note">
+      {{ data.latest.tankEthanolLiters | number: '1.1-1' }} L de {{ tankLiters() | number }} L, em
+      {{ data.latest.date | date: 'd MMM y' }}
+    </dd>
+  </div>
+</dl>

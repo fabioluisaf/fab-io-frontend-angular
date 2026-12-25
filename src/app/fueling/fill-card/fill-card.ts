@@ -1,17 +1,16 @@
-import { CurrencyPipe, DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { ActionsMenu } from '../../shared/actions-menu/actions-menu';
+import { LucideChevronRight } from '@lucide/angular';
 import { Fill } from '../fueling';
 
 @Component({
   selector: 'app-fill-card',
-  imports: [ActionsMenu, CurrencyPipe, DatePipe, DecimalPipe, PercentPipe],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, LucideChevronRight],
   templateUrl: './fill-card.html',
   styleUrl: './fill-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FillCard {
   readonly fill = input.required<Fill>();
-  readonly editRequested = output<void>();
-  readonly deleteRequested = output<void>();
+  readonly opened = output<void>();
 }

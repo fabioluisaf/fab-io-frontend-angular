@@ -1,0 +1,61 @@
+@if (layout(); as chart) {
+  <svg
+    class="plot"
+    role="img"
+    [attr.aria-label]="label()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+    (pointerleave)="hoveredId.set(null)"
+  >
+    @for (tick of chart.yTicks; track $index) {
+      <line
+        class="grid"
+        [attr.x1]="area().left"
+        [attr.x2]="area().right"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      <text class="tick" text-anchor="end" [attr.x]="area().left - 8" [attr.y]="tick.y + 4">
+        {{ tick.label }}
+      </text>
+    }
+    @for (bar of chart.bars; track bar.id) {
+      <path
+        class="bar"
+        [class.dimmed]="hoveredId() !== null && hoveredId() !== bar.id"
+        [attr.fill]="color()"
+        [attr.d]="bar.path"
+      />
+      @if (bar.showTick) {
+        <text class="tick" text-anchor="middle" [attr.x]="bar.center" [attr.y]="height - 4">
+          {{ bar.tick }}
+        </text>
+      }
+      <rect
+        class="hit"
+        fill="transparent"
+        y="0"
+        [attr.x]="bar.start"
+        [attr.width]="chart.band"
+        [attr.height]="height"
+        (pointerenter)="hoveredId.set(bar.id)"
+        (pointerdown)="hoveredId.set(bar.id)"
+      />
+    }
+  </svg>
+  @if (hover(); as bar) {
+    <div
+      class="tooltip"
+      [style.inset-inline-start]="'clamp(5.5rem, ' + bar.center + 'px, calc(100% - 5.5rem))'"
+    >
+      <span class="tooltip-title">{{ bar.label }}</span>
+      <span class="tooltip-row">
+        <span class="tooltip-value">{{ bar.valueLabel }}</span>
+        @if (bar.detail) {
+          {{ bar.detail }}
+        }
+      </span>
+    </div>
+  }
+} @else {
+  <p class="empty">Sem dados no período</p>
+}
