@@ -1,3 +1,25 @@
+.day-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.week-entries {
+  --entry-size: 1.375em;
+
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.week-entries > * {
+  flex: none;
+}
+
+.unfit {
+  visibility: hidden;
+}
+
 .group-title {
   display: flex;
   align-items: center;
@@ -114,12 +136,16 @@
 }
 
 @container week-days (min-height: 32rem) {
+  .week-entries {
+    --entry-size: clamp(1.375em, (100cqb - 6.5em) / 10 - 0.125em, 5.5rem);
+  }
+
   .entry {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: center;
     gap: 0.125em 0.5em;
-    block-size: clamp(1.375em, (100cqb - 6.5em) / 10 - 0.125em, 5.5rem);
+    block-size: var(--entry-size);
     padding: 0.25em 0.5em;
     border-radius: 0.5em;
   }
@@ -156,9 +182,20 @@
   block-size: 2.75em;
 }
 
+.week-entries .day-footer {
+  position: absolute;
+  inset: var(--entries-end) 0 auto;
+  block-size: var(--entry-size);
+  margin-block-start: 0.25em;
+}
+
 .entries .entry-ghost,
 .day-footer .entry-ghost {
   block-size: 2.75em;
+}
+
+.week-entries .day-footer .entry-ghost {
+  block-size: 100%;
 }
 
 .more {
@@ -172,6 +209,16 @@
 
 .ghost-slot {
   display: grid;
+}
+
+.week-entries > .ghost-slot {
+  flex: 0 1 var(--entry-size);
+  min-block-size: 0;
+}
+
+.week-entries > .ghost-slot .entry-ghost {
+  block-size: auto;
+  min-block-size: 0;
 }
 
 .entry.entry-ghost {

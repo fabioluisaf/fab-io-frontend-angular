@@ -96,68 +96,81 @@
         <span class="day-total"> {{ day.estimated ? '~' : '' }}{{ day.total | currency }} </span>
       }
     </div>
-    @for (group of entryGroups(shown); track group.title) {
-      @if (group.title) {
-        <h3 class="group-title wavy-title">{{ group.title }}</h3>
-      }
-      <ul class="entries" role="list">
-        @for (entry of group.entries; track entry.key) {
-          <li
-            class="entry"
-            [class]="entry.state"
-            [class.recurring]="entry.recurring"
-            [style.--institution-color]="entry.institutionColor"
-            [style.--payment-color]="entry.paymentColor"
-            [title]="entry.name"
-          >
-            @if (entry.recurring) {
-              <app-arrow-shape [dashed]="entry.state !== 'realized'" />
-            }
-            <span class="entry-name">{{ entry.name }}</span>
-            @if (spokenDetails(entry); as details) {
-              <span class="visually-hidden">{{ details }}</span>
-            }
-            <span class="entry-amount">
-              {{ entry.estimated ? '~' : '' }}{{ entry.amount | currency: 'BRL' : '' }}
-            </span>
-            @if (view() === 'week') {
-              <span class="entry-detail entry-summary">
-                {{ entry.category }} · {{ entry.institutionName }} · {{ entry.paymentLabel }}
-              </span>
-              <span class="entry-detail entry-category">{{ entry.category }}</span>
-              <span class="entry-detail entry-origin">
-                {{ entry.institutionName }} · {{ entry.paymentLabel }}
-              </span>
-            }
-          </li>
+    <div
+      #fit="fittingEntries"
+      class="day-entries"
+      [class.week-entries]="view() === 'week'"
+      [appFittingEntries]="view() === 'week' ? shown : null"
+    >
+      @let fits = fit.count() >= shown.length;
+      @for (group of entryGroups(shown); track group.title) {
+        @if (group.title) {
+          <h3 class="group-title wavy-title" [class.unfit]="group.start >= fit.count()">
+            {{ group.title }}
+          </h3>
         }
-        @if (view() === 'month' && shown.length < monthDayEntries) {
-          <li class="ghost-slot">
+        <ul class="entries" role="list">
+          @for (entry of group.entries; track entry.key) {
+            <li
+              class="entry"
+              [class]="entry.state"
+              [class.recurring]="entry.recurring"
+              [class.unfit]="group.start + $index >= fit.count()"
+              [style.--institution-color]="entry.institutionColor"
+              [style.--payment-color]="entry.paymentColor"
+              [title]="entry.name"
+            >
+              @if (entry.recurring) {
+                <app-arrow-shape [dashed]="entry.state !== 'realized'" />
+              }
+              <span class="entry-name">{{ entry.name }}</span>
+              @if (spokenDetails(entry); as details) {
+                <span class="visually-hidden">{{ details }}</span>
+              }
+              <span class="entry-amount">
+                {{ entry.estimated ? '~' : '' }}{{ entry.amount | currency: 'BRL' : '' }}
+              </span>
+              @if (view() === 'week') {
+                <span class="entry-detail entry-summary">
+                  {{ entry.category }} · {{ entry.institutionName }} · {{ entry.paymentLabel }}
+                </span>
+                <span class="entry-detail entry-category">{{ entry.category }}</span>
+                <span class="entry-detail entry-origin">
+                  {{ entry.institutionName }} · {{ entry.paymentLabel }}
+                </span>
+              }
+            </li>
+          }
+          @if (view() === 'month' && shown.length < monthDayEntries) {
+            <li class="ghost-slot">
+              <ng-container
+                [ngTemplateOutlet]="ghost"
+                [ngTemplateOutletContext]="{ $implicit: day }"
+              />
+            </li>
+          }
+        </ul>
+      }
+      @if (view() === 'week' && fits) {
+        <div class="ghost-slot">
+          <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
+        </div>
+      }
+      @if (view() === 'week' || shown.length >= monthDayEntries) {
+        @let left = day.entries.length - (fits ? shown.length : fit.count());
+        <div class="day-footer" [style.--entries-end.px]="fit.end()">
+          @if (left > 0) {
+            <span class="more">+ {{ left }} {{ left === 1 ? 'gasto' : 'gastos' }}</span>
+          }
+          @if (view() === 'month' || !fits) {
             <ng-container
               [ngTemplateOutlet]="ghost"
               [ngTemplateOutletContext]="{ $implicit: day }"
             />
-          </li>
-        }
-      </ul>
-    }
-    @if (view() === 'month') {
-      @if (shown.length >= monthDayEntries) {
-        <div class="day-footer">
-          @if (day.entries.length > shown.length) {
-            <span class="more"
-              >+ {{ day.entries.length - shown.length }}
-              {{ day.entries.length - shown.length === 1 ? 'gasto' : 'gastos' }}</span
-            >
           }
-          <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
         </div>
       }
-    } @else {
-      <div class="ghost-slot">
-        <ng-container [ngTemplateOutlet]="ghost" [ngTemplateOutletContext]="{ $implicit: day }" />
-      </div>
-    }
+    </div>
   </section>
 </ng-template>
 

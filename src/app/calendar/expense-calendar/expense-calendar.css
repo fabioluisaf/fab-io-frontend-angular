@@ -118,6 +118,7 @@
 
 .day:has(.week-header) {
   position: relative;
+  overflow: hidden;
 }
 
 .today:has(.week-header)::before {

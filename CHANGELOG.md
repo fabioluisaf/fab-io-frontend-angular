@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.6.0
+- Calendário, visão de semana: cada dia mostra só os gastos que cabem na tela, sem rolagem, e "+ x gastos" logo abaixo da lista diz quantos faltam. Com o mouse em cima, o botão de novo gasto aparece nesse lugar, como no mês.
+
 ## 3.5.1
 - Abastecimentos: o gráfico de Consumo deixou de mostrar a linha tracejada da média do período; fica só a média móvel.
 

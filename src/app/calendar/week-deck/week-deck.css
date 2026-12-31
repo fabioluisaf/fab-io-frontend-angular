@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   flex: 1;
-  grid-auto-rows: minmax(100%, auto);
+  grid-auto-rows: 100%;
   gap: 1px;
   container: week-days / size;
 }

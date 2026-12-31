@@ -30,6 +30,7 @@ import {
 } from '../calendar';
 import { dayAddition } from '../day-addition';
 import { DayDeck } from '../day-deck/day-deck';
+import { FittingEntries } from '../fitting-entries/fitting-entries';
 import { MonthDeck } from '../month-deck/month-deck';
 import { PeriodTotal } from '../period-total/period-total';
 import { WeekDeck } from '../week-deck/week-deck';
@@ -63,6 +64,7 @@ const MONTH_DAY_ENTRIES = 3;
 
 interface EntryGroup {
   title: string | null;
+  start: number;
   entries: readonly CalendarEntry[];
 }
 
@@ -73,6 +75,7 @@ interface EntryGroup {
     CurrencyPipe,
     DatePipe,
     DayDeck,
+    FittingEntries,
     LucidePlus,
     MonthDeck,
     NgTemplateOutlet,
@@ -113,11 +116,13 @@ export class ExpenseCalendar {
 
   protected entryGroups(entries: readonly CalendarEntry[]): EntryGroup[] {
     if (this.view() !== 'week') {
-      return [{ title: null, entries }];
+      return [{ title: null, start: 0, entries }];
     }
+    const realized = entries.filter(({ state }) => state === 'realized');
+    const planned = entries.filter(({ state }) => state !== 'realized');
     return [
-      { title: null, entries: entries.filter(({ state }) => state === 'realized') },
-      { title: 'Planejados', entries: entries.filter(({ state }) => state !== 'realized') },
+      { title: null, start: 0, entries: realized },
+      { title: 'Planejados', start: realized.length, entries: planned },
     ].filter((group) => group.entries.length > 0);
   }
 
